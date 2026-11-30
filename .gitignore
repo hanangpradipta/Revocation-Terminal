@@ -1,6 +1,9 @@
 # Dependensi npm (dipasang ulang dengan: npm ci)
 node_modules/
 
+# Berkas powers of tau 72 MB: diunduh ulang dengan npm run ptau:download
+build/ptau/
+
 # Cache dan artefak kompilasi Hardhat (dibuat ulang otomatis)
 build/hardhat-cache/
 build/hardhat-artifacts/

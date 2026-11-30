@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-11-30T17:11:35.452Z",
+  "ptau": {
+    "file": "build/ptau/powersOfTau28_hez_final_16.ptau",
+    "sha256": "1c401abb57c9ce531370f3015c3e75c0892e0f32b8b1e94ace0f6682d9695922"
+  },
+  "beacon": {
+    "label": "revocation-terminal/beacon/20261130",
+    "hex": "0bf3e53f6596a53ac42f8f7405d1bc4629178962804471780fe37c7b2a78eb70",
+    "iterationsExp": 10
+  },
+  "contributions": 1,
+  "results": [
+    {
+      "depth": 8,
+      "r1cs": {
+        "file": "build/circuits/d8/nonRevocation_d8.r1cs",
+        "sha256": "7422b95c170dd1bdb6d4e23218264ecae0e02411a29ecd165bc655aec565dabd"
+      },
+      "zkey": {
+        "file": "build/keys/d8/nonRevocation_d8_final.zkey",
+        "bytes": 3383854,
+        "sha256": "4e41c5103984694034eb8e8ea39781318e7da2c5f08a704c1467829d666d4d4e"
+      },
+      "vkey": {
+        "file": "build/keys/d8/verification_key.json",
+        "bytes": 3284,
+        "sha256": "5118088e2f937e9e9bd8f326a0fdfa096318b2cb4eeb83c262ba8462bf403d6e"
+      },
+      "verifierSol": {
+        "file": "contracts/verifiers/Verifier_d8.sol",
+        "sha256": "f54a0af0d60c8539ccf3a5dce09fc48c546e439253c2dd081339428ed33e1f43"
+      }
+    },
+    {
+      "depth": 16,
+      "r1cs": {
+        "file": "build/circuits/d16/nonRevocation_d16.r1cs",
+        "sha256": "a38c2ed80995fe198973d6210729c7d62de73b0b709c4fac4b195c2fe98e4556"
+      },
+      "zkey": {
+        "file": "build/keys/d16/nonRevocation_d16_final.zkey",
+        "bytes": 5457264,
+        "sha256": "4c92d3964bf4330cf6941267d35cda4998520531f8467e6fb849a0e27aae6513"
+      },
+      "vkey": {
+        "file": "build/keys/d16/verification_key.json",
+        "bytes": 3291,
+        "sha256": "21544a470ad08383166a33c70ce1c9f8885c939cf2796f49124c2f3b44cc1689"
+      },
+      "verifierSol": {
+        "file": "contracts/verifiers/Verifier_d16.sol",
+        "sha256": "4b5bec133976b6cf76f1b4ef1006c4f76b13f09ebef20c029a2d0a460a3c9ba6"
+      }
+    },
+    {
+      "depth": 24,
+      "r1cs": {
+        "file": "build/circuits/d24/nonRevocation_d24.r1cs",
+        "sha256": "d6ba5cec794fb000be98fc4f224b00eb9e52658616131447469b94a385b06175"
+      },
+      "zkey": {
+        "file": "build/keys/d24/nonRevocation_d24_final.zkey",
+        "bytes": 7006384,
+        "sha256": "8b8a2855ff5c3ce97a9a34eac8a6e87bb46238dba65a72ad7877ec1088925231"
+      },
+      "vkey": {
+        "file": "build/keys/d24/verification_key.json",
+        "bytes": 3289,
+        "sha256": "5ab3a02f64de98e75619ff4d7c3b9f1cf2d36b637c1a989766b257e89de84b24"
+      },
+      "verifierSol": {
+        "file": "contracts/verifiers/Verifier_d24.sol",
+        "sha256": "0ff7bfbbd93ad2dcfafed1829dd27d82d6e1faf851725f946d4e4cc1979378fb"
+      }
+    },
+    {
+      "depth": 32,
+      "r1cs": {
+        "file": "build/circuits/d32/nonRevocation_d32.r1cs",
+        "sha256": "1cc4bc70f8cd4a6de71d557c0d0a8385d1efaaec67404494b437b0f0a976f4f0"
+      },
+      "zkey": {
+        "file": "build/keys/d32/nonRevocation_d32_final.zkey",
+        "bytes": 9604080,
+        "sha256": "935ae4d10ddd771a891c4289de8ffc1b586456440d93bc3edd3c5a316fa35aaa"
+      },
+      "vkey": {
+        "file": "build/keys/d32/verification_key.json",
+        "bytes": 3289,
+        "sha256": "89d4dfffb54e715c3cb7243518a7044185c83a03c950e37327a727b5cb212248"
+      },
+      "verifierSol": {
+        "file": "contracts/verifiers/Verifier_d32.sol",
+        "sha256": "fc1f7f951b982f3a833eb2b837920ea92e5c6202d4400b28261119fdd0ca69ac"
+      }
+    }
+  ]
+}

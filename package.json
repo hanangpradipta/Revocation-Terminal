@@ -10,11 +10,15 @@
   "scripts": {
     "circuit:compile": "node scripts/01-compile-circuits.js",
     "circuit:lint": "node scripts/02-lint-circuit.js",
+    "ptau:download": "node scripts/03-download-ptau.js",
+    "setup:groth16": "node scripts/04-trusted-setup.js",
     "fase0": "node scripts/00-fondasi.js",
     "fase1": "node scripts/fase1-peragaan.js",
+    "fase2": "hardhat run scripts/fase2-peragaan.js",
     "test": "hardhat test",
     "test:fase0": "hardhat test test/fase0-common.test.js",
-    "test:fase1": "hardhat test test/fase1-circuit.test.js"
+    "test:fase1": "hardhat test test/fase1-circuit.test.js",
+    "test:fase2": "hardhat test test/fase2-setup.test.js"
   },
   "dependencies": {
     "circomlib": "2.0.5",

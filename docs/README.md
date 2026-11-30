@@ -16,5 +16,6 @@ Setiap dokumen berstruktur sama:
 |---|---|---|
 | 0 | [fase-0-fondasi.md](fase-0-fondasi.md) | ✔ |
 | 1 | [fase-1-sirkuit.md](fase-1-sirkuit.md) | ✔ |
+| 2 | [fase-2-trusted-setup.md](fase-2-trusted-setup.md) | ✔ |
 
 Dokumen fase berikutnya ditambahkan satu per satu setelah fase sebelumnya Anda pahami.

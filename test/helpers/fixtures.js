@@ -6,6 +6,7 @@
  * Data yang dihasilkan fiktif (Bab III 3.4: tidak memakai data kredensial nyata).
  *
  * FASE 1 menambah makeValidInput, revokeRandom, dan makeRevokedCredential.
+ * FASE 2 menambah makeIsOld0AttackInput (input serangan isOld0 untuk uji tingkat bukti).
  */
 
 const { // fungsi fondasi yang dibutuhkan pembantu
@@ -17,6 +18,8 @@ const { // fungsi fondasi yang dibutuhkan pembantu
   computeContext, // ctx
   addressToField, // alamat → bilangan
   buildCircuitInput, // menyusun input sirkuit (fase 1)
+  poseidonHash, // hash Poseidon (dipakai menyusun input serangan isOld0, fase 2)
+  FIELD_P, // orde lapangan BN254 (dipakai menghitung invers modular, fase 2)
 } = require("../../src/common"); // diambil dari src/common
 
 /** Alamat contoh issuer dan verifier (format alamat Ethereum sah, bukan akun nyata). */
@@ -98,7 +101,46 @@ async function makeRevokedCredential(tree) { // membuat kredensial yang sudah di
   }
 }
 
+/** Invers modular x^(-1) di lapangan BN254 (teorema Fermat kecil: x^(p-2)). */
+function inverse(x) { // dipakai menyusun input serangan isOld0
+  let result = 1n; // hasil perhitungan
+  let base = ((x % FIELD_P) + FIELD_P) % FIELD_P; // pastikan 0 <= base < p
+  let e = FIELD_P - 2n; // eksponen p - 2
+  while (e > 0n) { // perpangkatan cepat (square-and-multiply)
+    if (e & 1n) result = (result * base) % FIELD_P; // kalikan bila bit terendah 1
+    base = (base * base) % FIELD_P; // kuadratkan dasar
+    e >>= 1n; // geser eksponen satu bit
+  }
+  return result; // hasil invers
+}
+
+/**
+ * Menyusun input SERANGAN isOld0 untuk kredensial yang SUDAH DICABUT (keputusan 1c).
+ * Penyerang memakai lintasan inklusi asli, mengarang daun palsu (oldKey = C + 1), lalu
+ * memilih isOld0 = t sehingga (1 - t) * Hash1(daun palsu) = Hash1(C, 1) (daun asli).
+ * Pada sirkuit utama (tanpa constraint isOld0 biner) semua constraint tetap terpenuhi.
+ * Isi fungsi ini sama dengan buildAttackInput di test/fase1-circuit.test.js.
+ * @param {RevocationTree} tree pohon tempat cred sudah dicabut
+ * @param {object} cred hasil makeRevokedCredential
+ * @param {bigint} ctx nilai konteks sesi
+ */
+async function makeIsOld0AttackInput(tree, cred, ctx) { // menyusun input serangan isOld0
+  const inc = await tree.getInclusionPath(cred.C); // lintasan inklusi nyata
+  const fakeOldKey = cred.C + 1n; // key lain mana pun, asal bukan C
+  const fakeOldValue = 1n; // value daun palsu
+  const realLeaf = await poseidonHash([cred.C, 1n, 1n]); // Hash1(C, 1) = Poseidon(C, 1, 1): daun asli
+  const fakeLeaf = await poseidonHash([fakeOldKey, fakeOldValue, 1n]); // daun palsu
+  const t = (((1n - realLeaf * inverse(fakeLeaf)) % FIELD_P) + FIELD_P) % FIELD_P; // isOld0 "ajaib" (bukan 0 atau 1)
+  return buildCircuitInput({ // susun input serangan
+    ...cred, // salin semua nilai kredensial yang dicabut
+    root: inc.root, // root dari lintasan inklusi
+    ctx, // konteks sesi
+    path: { siblings: inc.siblings, oldKey: fakeOldKey, oldValue: fakeOldValue, isOld0: t }, // lintasan inklusi dengan isOld0 pilihan penyerang
+  });
+}
+
 module.exports = { // fungsi & konstanta yang dipakai file tes
+  makeIsOld0AttackInput, // penyusun input serangan isOld0 (fase 2)
   revokeRandom, // pengisi pohon
   makeRevokedCredential, // pembuat kredensial dicabut
   makeValidInput, // pembuat input sah

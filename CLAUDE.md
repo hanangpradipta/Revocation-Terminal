@@ -19,7 +19,16 @@ Prototipe modul pencabutan kredensial digital pendidikan (Sparse Merkle Tree + G
 | 1b | Layanan lintasan memakai C **dan** h = Poseidon(s) | Disetujui. Perlu 1 kalimat di 3.2.2 |
 | 1c | Constraint `isOld0 * (isOld0 - 1) === 0` | **Peneliti memilih TIDAK menambahkan** (ikuti Algoritma 3.1 persis). Jangan menambahkannya ke sirkuit utama tanpa persetujuan. Celahnya dibuktikan di tes dan dicatat sebagai keterbatasan Bab IV. Varian uji pembanding ada di `circuits/test/nonRevocationDiperbaiki.circom` |
 
-Jumlah constraint sirkuit utama: 7.682 / 11.954 / 16.226 / **20.498** (d = 8/16/24/32), selisih 534 per level. Versi lama (dengan constraint isOld0) 20.499; bila naskah masih menulis 20.499, ganti.
+Keputusan fase 2 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
+
+| No | Penambahan di luar Bab III | Status |
+|---|---|---|
+| 2a | Kunci proving (±25 MB, `build/keys/`) di-commit ke repositori; ptau (72 MB) tidak | Menunggu persetujuan |
+| 2b | Hash R1CS dicatat di `results/fase2-setup.json` agar kunci basi terdeteksi | Menunggu persetujuan |
+| 2c | Kontrak Verifier diuji di EVM lokal sejak fase 2 (Bab III menempatkannya di fase Registry) | Menunggu persetujuan |
+| 2d | Uji TAMBAHAN: serangan isOld0 pada **bukti sungguhan** (celah 1c lolos sampai verifier off-chain dan kontrak Verifier) | Menunggu persetujuan |
+
+Jumlah constraint sirkuit utama: 7.682 / 11.954 / 16.226 / **20.498** (d = 8/16/24/32), selisih 534 per level. Versi lama (dengan constraint isOld0) 20.499; bila naskah masih menulis 20.499, ganti. Kunci di repositori lama tidak cocok dengan sirkuit ini; kunci fase 2 dibuat ulang dari R1CS 20.498.
 
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
@@ -30,7 +39,9 @@ Rekomendasi yang belum disetujui/dikerjakan:
 - Fase 6: tambahkan uji yang mengukur seberapa banyak yang dipelajari holder sah dari lintasannya sendiri.
 - Fase 1 dokumen bagian 8: tambahkan catatan ini di samping keputusan 1c, bila peneliti setuju.
 
-Eksploitabilitas celah isOld0 di sistem lengkap: penyerang butuh siblings jalur C, sedangkan layanan issuer tidak melayani kredensial dicabut (1b). Seberapa mudah mendapatkan siblings dari sumber lain **belum dianalisis**.
+Eksploitabilitas celah isOld0 di sistem lengkap: penyerang butuh siblings jalur C, sedangkan layanan issuer tidak melayani kredensial dicabut (1b). Seberapa mudah mendapatkan siblings dari sumber lain **belum dianalisis**. Fase 2 membuktikan bahwa bukti Groth16 dari witness serangan diterima `groth16.verify` dan kontrak `Groth16Verifier_d8` (EVM lokal); syarat root terdaftar di Registry baru dapat diuji setelah fase 3.
+
+Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revocation-terminal/beacon/20261130`), jadi keamanan setup asumtif; beacon tidak menambah keacakan. Usulan kalimat keterbatasan ada di `docs/fase-2-trusted-setup.md` bagian 8 dan 9.
 
 ## Status fase
 
@@ -38,7 +49,7 @@ Eksploitabilitas celah isOld0 di sistem lengkap: penyerang butuh siblings jalur 
 |---|---|---|
 | 0 | Fondasi: field, Poseidon, s/h/C/ctx, pohon pencabutan + genesis | ✔ |
 | 1 | Sirkuit `NonRevocation(d)`, Circomspect, serangan isOld0 | ✔ (menunggu peneliti) |
-| 2 | Trusted setup Groth16, kunci, kontrak Verifier | belum |
+| 2 | Trusted setup Groth16, kunci, kontrak Verifier, bukti sungguhan | ✔ (menunggu peneliti) |
 | 3 | Kontrak `RevocationRegistry` (W = 2) | belum |
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | belum |
 | 5 | Alur end-to-end di terminal | belum |
@@ -51,7 +62,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` · `npm run fase0` · `npm run fase1` · `npm run test:fase0` · `npm run test:fase1` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`).
+`npm ci` · `npm test` (68 tes) · `npm run fase0` · `npm run fase1` · `npm run fase2` · `npm run test:fase0` · `npm run test:fase1` · `npm run test:fase2` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 
