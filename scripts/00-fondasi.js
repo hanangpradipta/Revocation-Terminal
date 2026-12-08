@@ -41,60 +41,61 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   judul("1. Rahasia holder s dan h = Poseidon(s)   [field.js, commitment.js, poseidon.js]");  // mencetak judul langkah 1
   const s = common.generateSecret(); // holder membuat rahasia acak 248 bit
   const h = await common.hashSecret(s); // holder menghitung h = Poseidon(s)
-  nilai("s (rahasia holder)", `${singkat(s)}   < 2^248 ? ${s < 2n ** 248n}`);  // s harus < 2^248 (pasti di dalam lapangan BN254)
-  nilai("h = Poseidon(s)", singkat(h));  // h hasil hash Poseidon dari s
-  nilai("batas lapangan BN254", `${singkat(common.FIELD_P)}   h < batas ? ${h < common.FIELD_P}`);  // h juga harus < batas lapangan
-  console.log("   ✔ hanya h yang nanti dikirim ke issuer; dari h tidak bisa kembali ke s (hash satu arah).");  // penjelasan arti langkah 1
+  nilai("s (rahasia holder) = ", `${s}   < 2^248 ? ${s < 2n ** 248n}`);  // s harus < 2^248 (pasti di dalam field BN254)
+  nilai("h = Poseidon(s) = ", h);  // h hasil hash Poseidon dari s
+  nilai("batas field BN254 = ", `${common.FIELD_P}   h < batas ? ${h < common.FIELD_P}`);  // h juga harus < batas field
+  // console.log("   ✔ hanya h yang nanti dikirim ke issuer; dari h tidak bisa kembali ke s (hash satu arah).");  // penjelasan arti langkah 1
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
-  judul("2. credId dan commitment C = Poseidon(credId, issuerId, schemaId, h)   [Persamaan 3.1]");  // mencetak judul langkah 2
+  judul("2. credId dan commitment C = Poseidon(credId, issuerId, schemaId, h) schemaId 1 = Ijazah, 2 = Sertifikat ");  // mencetak judul langkah 2
   const credId = common.generateCredId(); // issuer membuat nomor kredensial acak
   const issuerId = common.addressToField(ISSUER); // alamat issuer dijadikan bilangan
   const schemaId = 1n; // 1 = ijazah
   const C = await common.computeCommitment({ credId, issuerId, schemaId, h }); // issuer menghitung C
-  nilai("credId", singkat(credId));  // credId yang dipakai
-  nilai("issuerId", `${ISSUER}  →  ${singkat(issuerId)}`);  // alamat issuer dan bentuk bilangannya
-  nilai("schemaId", String(schemaId));  // jenis kredensial (1 = ijazah)
-  nilai("C", singkat(C));  // commitment C hasil Persamaan 3.1
+  nilai("credId = ", credId);  // credId yang dipakai
+  nilai("issuerId = ", `${ISSUER}  →  ${issuerId}`);  // alamat issuer dan bentuk bilangannya
+  nilai("schemaId = ", String(schemaId));  // jenis kredensial (1 = ijazah)
+  nilai("C", C);  // commitment C hasil Persamaan 3.1
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
-  judul("3. Holder menghitung ulang C dari s miliknya sendiri   [BPS-1 langkah 7]");  // mencetak judul langkah 3
+  judul("3. Holder menghitung ulang C dari s miliknya sendiri");  // mencetak judul langkah 3 [BPS-1 langkah 7]
   const C2 = await common.computeCommitment({ credId, issuerId, schemaId, h: await common.hashSecret(s) }); // holder hitung ulang
-  nilai("C dari issuer", singkat(C));  // C yang dibuat issuer
-  nilai("C hitungan holder", singkat(C2));  // C yang dihitung ulang holder
-  nilai("sama?", String(C === C2));  // harus true bila rahasia holder cocok
-  console.log("   ✔ bila tidak sama, holder menolak VC (rahasianya tidak cocok).");  // penjelasan arti langkah 3
+  nilai("C dari issuer = ", C);  // C yang dibuat issuer
+  nilai("C holder = ", C2);  // C yang dihitung ulang holder
+  nilai("C == C Holder : ", String(C === C2));  // harus true bila rahasia holder cocok
+  // console.log("   ✔ bila tidak sama, holder menolak VC (rahasianya tidak cocok).");  // penjelasan arti langkah 3
 
   // ── Langkah 4 ──────────────────────────────────────────────────────────────
-  judul("4. Mengubah SATU masukan saja mengubah C sepenuhnya");  // mencetak judul langkah 4
+  judul("4. Pembuktian merubah 1 angka saja pada komponen C akan merubah nilai C");  // mencetak judul langkah 4
   const Cberbeda = await common.computeCommitment({ credId: credId + 1n, issuerId, schemaId, h }); // credId + 1
-  nilai("C (credId + 1)", singkat(Cberbeda));  // C bila credId diganti
-  nilai("sama dengan C asli?", String(Cberbeda === C));  // harus false: C berubah total
-  console.log("   ✔ C mengikat keempat masukannya sekaligus.");  // penjelasan arti langkah 4
+  nilai("C yang diubah (credId + 1) = ", Cberbeda);  // C bila credId diganti
+  nilai("C Asli = ", C);  // C bila credId diganti
+  nilai("C yang diubah == C Asli : ", String(Cberbeda === C));  // harus false: C berubah total
+  // console.log("   ✔ C mengikat keempat masukannya sekaligus.");  // penjelasan arti langkah 4
 
   // ── Langkah 5 ──────────────────────────────────────────────────────────────
-  judul("5. nonce dan ctx = Poseidon(nonce, verifierId)   [context.js, Persamaan 3.3]");  // mencetak judul langkah 5
+  judul("5. nonce dan ctx = Poseidon(nonce, verifierId)   [context.js]");  // mencetak judul langkah 5 Persamaan 3.3
   const nonce = common.generateNonce(); // verifier membuat nonce sesi
   const ctxA = await common.computeContext(nonce, common.addressToField(VERIFIER_A)); // ctx untuk verifier A
   const ctxB = await common.computeContext(nonce, common.addressToField(VERIFIER_B)); // ctx untuk verifier B, nonce sama
   const ctxBaru = await common.computeContext(common.generateNonce(), common.addressToField(VERIFIER_A)); // ctx sesi lain di verifier A
-  nilai("ctx (verifier A)", singkat(ctxA));  // ctx untuk verifier A
-  nilai("ctx (verifier B)", `${singkat(ctxB)}   sama dengan A? ${ctxB === ctxA}`);  // ctx untuk verifier B harus berbeda
-  nilai("ctx (sesi baru, A)", `${singkat(ctxBaru)}   sama dengan A? ${ctxBaru === ctxA}`);  // ctx untuk sesi baru harus berbeda
-  console.log("   ✔ bukti yang terikat ke ctx tidak bisa dipakai di verifier lain (F5) atau sesi lain (F6).");  // penjelasan arti langkah 5
+  nilai("ctx A (verifier A)", ctxA);  // ctx untuk verifier A
+  nilai("ctx B (verifier B)", `${ctxB}   Ctx A == Ctx B : ${ctxB === ctxA}`);  // ctx untuk verifier B harus berbeda
+  nilai("ctx A (di session berbeda)", `${ctxBaru}   Ctx A di session berbeda == ctx A sebelumnya : ${ctxBaru === ctxA}`);  // ctx untuk sesi baru harus berbeda
+  // console.log("   ✔ bukti yang terikat ke ctx tidak bisa dipakai di verifier lain (F5) atau sesi lain (F6).");  // penjelasan arti langkah 5
 
   // ── Langkah 6 ──────────────────────────────────────────────────────────────
-  judul("6. Pohon pencabutan dan daun genesis   [revocationTree.js, keputusan 1a]");  // mencetak judul langkah 6
+  judul("6. Pohon pencabutan dan daun genesis   [revocationTree.js]");  // mencetak judul langkah 6 keputusan 1a
   const kosong = await newMemEmptyTrie(); // pohon kosong asli circomlib
   nilai("root pohon kosong circomlib", String(kosong.F.toObject(kosong.root)));  // root pohon kosong circomlib adalah 0
   const tree = await common.RevocationTree.create(32); // pohon kita: sudah berisi daun genesis
   const rootAwal = tree.root; // root sebelum ada pencabutan
-  nilai("root pohon kita (genesis)", singkat(rootAwal));  // root pohon kita tidak 0 karena ada daun genesis
-  console.log("   ✔ root 0 akan ditolak kontrak (fase 3), maka pohon diberi daun genesis agar root ≠ 0.");  // penjelasan alasan keputusan 1a
-  nilai("C sudah dicabut?", String(await tree.isRevoked(C)));  // sebelum dicabut: false
+  nilai("root + daun genesis", rootAwal);  // root pohon kita tidak 0 karena ada daun genesis
+  // console.log("   ✔ root 0 akan ditolak kontrak (fase 3), maka pohon diberi daun genesis agar root ≠ 0.");  // penjelasan alasan keputusan 1a
+  nilai("isRevoked(c) = ", String(await tree.isRevoked(C)));  // sebelum dicabut: false
   await tree.revoke(C); // issuer mencabut kredensial ini
-  nilai("setelah revoke(C)", `root berubah? ${tree.root !== rootAwal}   dicabut? ${await tree.isRevoked(C)}`);  // setelah dicabut: root berubah dan isRevoked true
-  nilai("revoke(C) lagi", `mengembalikan ${await tree.revoke(C)} (sudah ada, tidak terjadi apa-apa)`);  // mencabut dua kali: kedua kalinya mengembalikan false
+  nilai("tree.revoke(C)", `isRevoked(c) = ${tree.root !== rootAwal}   dicabut? ${await tree.isRevoked(C)}`);  // setelah dicabut: root berubah dan isRevoked true
+  nilai("tree.revoke(C) 2 : ", ` ${await tree.revoke(C)}`);  // mencabut dua kali: kedua kalinya mengembalikan false
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
   judul("7. Lintasan non-inklusi   [BPS-2, bahan sirkuit fase 1]");  // mencetak judul langkah 7
@@ -108,11 +109,11 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
     await tree.getNonInclusionWitness(C); // C yang SUDAH dicabut
     nilai("lintasan untuk C dicabut", "ADA (tidak diharapkan!)");  // jika sampai di sini, ada yang salah
   } catch (e) {  // galat adalah hasil yang diharapkan
-    nilai("lintasan untuk C dicabut", `TIDAK ADA → "${e.message}"`);  // tampilkan pesan galatnya
+    nilai("lintasan untuk C dicabut", `TIDAK ADA → "${e.message}"`);  // tampilkan pesan galatnya (nilai() butuh dua argumen: nama dan isi)
   }
-  console.log("   ✔ inilah dasar uji F4: kredensial yang dicabut tidak bisa membuktikan non-inklusi.");  // penjelasan arti langkah 7
+  // console.log("   ✔ inilah dasar uji F4: kredensial yang dicabut tidak bisa membuktikan non-inklusi.");  // penjelasan arti langkah 7
 
-  console.log("\nSelesai. Semua langkah di atas dijalankan oleh fungsi di src/common/.\n");  // penutup peragaan
+  // console.log("\nSelesai. Semua langkah di atas dijalankan oleh fungsi di src/common/.\n");  // penutup peragaan
   process.exit(0); // keluar eksplisit agar proses tidak menunggu sisa pekerjaan latar belakang
 }
 

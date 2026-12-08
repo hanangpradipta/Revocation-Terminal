@@ -108,10 +108,10 @@ async function main() { // fungsi utama: kompilasi semua kedalaman
 
   console.log("\nJumlah constraint per kedalaman:"); // ringkasan di terminal
   console.table(rows); // tampilkan tabel jumlah constraint
-  console.log("Selisih constraint per level (Persamaan 3.5):"); // judul tabel selisih
+  console.log("Selisih constraint per level:"); // judul tabel selisih
   console.table(deltas); // tampilkan tabel selisih
   console.log(`Pertumbuhan linear (Δ1 = Δ2 = Δ3): ${linear ? "YA" : "TIDAK"}`); // tampilkan kesimpulan linear atau tidak
-  console.log("Hasil disimpan di results/fase1-constraints.json"); // tampilkan lokasi berkas hasil
+  console.log("Result saved at results/fase1-constraints.json"); // tampilkan lokasi berkas hasil
   process.exit(0); // snarkjs membiarkan worker thread hidup; keluar secara eksplisit
 }
 
