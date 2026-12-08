@@ -30,6 +30,15 @@ Keputusan fase 2 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat
 
 Jumlah constraint sirkuit utama: 7.682 / 11.954 / 16.226 / **20.498** (d = 8/16/24/32), selisih 534 per level. Versi lama (dengan constraint isOld0) 20.499; bila naskah masih menulis 20.499, ganti. Kunci di repositori lama tidak cocok dengan sirkuit ini; kunci fase 2 dibuat ulang dari R1CS 20.498.
 
+Keputusan fase 3 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
+
+| No | Penambahan di luar Bab III | Status |
+|---|---|---|
+| 3a | Gas awal `updateRoot` (4 kondisi, total dan eksekusi) dicatat di `results/fase3-gas.json`; Bab III menempatkan pengukuran resmi di fase 7 | Menunggu persetujuan |
+| 3b | Uji "ledger tidak memuat C, ctx, bukti" di fase 3; pengujian privasi resmi P1–P5 di fase 6 | Menunggu persetujuan |
+
+Catatan teknis fase 3: `ethers` menyimpan permintaan baca identik 250 ms sehingga pembacaan setelah transaksi cepat bisa basi; tes dan peragaan memakai `new BrowserProvider(hre.network.provider, undefined, { cacheTimeout: -1 })`. Gas total `updateRoot` bergantung sedikit pada byte nol di root; bandingkan gas **eksekusi** (gas total dikurangi `gasIntrinsik`). Gas awal: eksekusi 48.776 / 34.476 / 14.576 / 11.776 (issuer baru / root berubah / root tetap pertama / root tetap berturut-turut). `updateRoot` menerima root apa pun dari issuer (issuer dipercaya).
+
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
 **Kebocoran terbatas ke holder lewat lintasan non-inklusi.** Bila jalur C berakhir di daun lain (`isOld0 = 0`), lintasan memuat `oldKey`/`oldValue` daun itu: daun genesis (publik, tidak sensitif) **atau commitment C milik kredensial yang sudah dicabut**. Yang bocor hanya nilai C (tanpa atribut/identitas), hanya ke holder yang memiliki h, dan tidak ke verifier (input privat sirkuit). Holder yang meminta berulang dapat mengumpulkan beberapa C yang dicabut dan memperkirakan jumlah pencabutan; bila ia mengenal C milik orang lain, ia dapat memastikan orang itu dicabut. **Belum diperiksa** apakah Bab III sudah membahasnya. Uji P3 yang direncanakan hanya memeriksa blockchain dan pihak tanpa autentikasi, jadi tidak mencakup ini.
@@ -50,7 +59,7 @@ Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revo
 | 0 | Fondasi: field, Poseidon, s/h/C/ctx, pohon pencabutan + genesis | ✔ |
 | 1 | Sirkuit `NonRevocation(d)`, Circomspect, serangan isOld0 | ✔ (menunggu peneliti) |
 | 2 | Trusted setup Groth16, kunci, kontrak Verifier, bukti sungguhan | ✔ (menunggu peneliti) |
-| 3 | Kontrak `RevocationRegistry` (W = 2) | belum |
+| 3 | Kontrak `RevocationRegistry` (W = 2), check() eth_call, gas awal | ✔ (menunggu peneliti) |
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | belum |
 | 5 | Alur end-to-end di terminal | belum |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 | belum |
@@ -62,7 +71,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` (68 tes) · `npm run fase0` · `npm run fase1` · `npm run fase2` · `npm run test:fase0` · `npm run test:fase1` · `npm run test:fase2` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (85 tes) · `npm run fase0` … `fase3` · `npm run test:fase0` … `test:fase3` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 
@@ -73,7 +82,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Gaya peragaan terminal (permintaan peneliti)
 
-Peragaan harus menampilkan **bukti teknis nyata per langkah** (nilai antara, perhitungan ulang, pesan galat asli, baris kode sumber), bukan kalimat keterangan tetap seperti "✔ ...". Peragaan fase 1 (`scripts/lib/replika-sirkuit.js`) dan fase 2 (`scripts/lib/replika-groth16.js`) sudah memakai gaya ini; fase 0 belum diubah ke gaya yang sama. Peneliti sudah mengedit peragaan fase 0 sendiri (nilai penuh, tanpa kalimat ✔); jangan menimpanya. Berkas di komputer peneliti berakhiran baris CRLF (Windows); perbedaan CRLF di `git diff` bukan perubahan isi (gunakan `--ignore-cr-at-eol`). Hash berkas teks (.sol, .json) harus lewat `sha256Berkas` (`src/common/berkas.js`) yang menormalkan CRLF → LF; pemeriksaan hash mentah akan gagal di Windows. Uji perilaku Windows dengan mengganti `\n` menjadi `\r\n` (jangan `sed s/$/\r/`, itu menambah `\r` pada baris terakhir tanpa newline).
+Peragaan harus menampilkan **bukti teknis nyata per langkah** (nilai antara, perhitungan ulang, pesan galat asli, baris kode sumber), bukan kalimat keterangan tetap seperti "✔ ...". Peragaan fase 1 (`scripts/lib/replika-sirkuit.js`), fase 2 (`scripts/lib/replika-groth16.js`), dan fase 3 (`src/chain/inspeksi.js`) sudah memakai gaya ini; fase 0 belum diubah ke gaya yang sama. Peneliti sudah mengedit peragaan fase 0 sendiri (nilai penuh, tanpa kalimat ✔); jangan menimpanya. Berkas di komputer peneliti berakhiran baris CRLF (Windows); perbedaan CRLF di `git diff` bukan perubahan isi (gunakan `--ignore-cr-at-eol`). Hash berkas teks (.sol, .json) harus lewat `sha256Berkas` (`src/common/berkas.js`) yang menormalkan CRLF → LF; pemeriksaan hash mentah akan gagal di Windows. Uji perilaku Windows dengan mengganti `\n` menjadi `\r\n` (jangan `sed s/$/\r/`, itu menambah `\r` pada baris terakhir tanpa newline).
 
 ## Kebiasaan penjelasan
 

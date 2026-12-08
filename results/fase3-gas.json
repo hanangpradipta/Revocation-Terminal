@@ -1,0 +1,22 @@
+{
+  "catatan": "gas dari receipt transaksi di Hardhat Network lokal; pengukuran resmi Tabel 3.9 dilakukan di fase 7",
+  "depth": 32,
+  "updateRoot": {
+    "pertama": 70340,
+    "berubah": 56052,
+    "tetapPertama": 36152,
+    "tetapBerturut": 33352
+  },
+  "updateRootEksekusi": {
+    "pertama": 48776,
+    "berubah": 34476,
+    "tetapPertama": 14576,
+    "tetapBerturut": 11776
+  },
+  "checkViaEstimateGas": 235979,
+  "lingkungan": {
+    "solc": "0.8.28",
+    "optimizerRuns": 200,
+    "hardfork": "osaka"
+  }
+}
