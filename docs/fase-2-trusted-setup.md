@@ -108,7 +108,8 @@ powersOfTau28_hez_final_16.ptau (fase 1, publik)  +  nonRevocation_d32.r1cs (dar
 scripts/
   03-download-ptau.js          unduh ptau + cek hash BLAKE2b-512
   04-trusted-setup.js          setup fase 2 untuk 4 kedalaman
-  fase2-peragaan.js            peragaan 8 langkah (npm run fase2)
+  fase2-peragaan.js            peragaan 8 langkah (npm run fase2), menampilkan bukti teknis tiap langkah
+  lib/replika-groth16.js       replika verifikasi Groth16 di JavaScript dan pemanggil precompile EVM
 src/common/
   paths.js                     (diperluas) lokasi ptau, kunci, kontrak Verifier
   zk.js                        (diperluas) generateProof, verifikasi, format kontrak
@@ -180,8 +181,37 @@ test/
 
 ### Peragaan `scripts/fase2-peragaan.js`
 
-| Langkah | Baris | Yang diperagakan |
+Setiap langkah mencetak nilai yang dihitung, bukan kalimat keterangan tetap.
+
+| Bagian | Baris | Penjelasan |
 |---|---|---|
+| `deployVerifier(provider, depth)` | 63 | Memasang kontrak Verifier hasil kompilasi di EVM lokal |
+| `cetakGalat(galat)` | 83 | Memetakan pesan galat sirkuit ke baris `.circom` (memakai `lacakGalat` fase 1) |
+| `semuaJalur(...)` | 92 | Memeriksa satu bukti lewat **lima jalur**: replika JavaScript, precompile EVM, kontrak, snarkjs |
+| Langkah 1 | 109 | Hash zkey, R1CS, vkey, kontrak; beacon dihitung ulang; 22 konstanta kontrak dicocokkan dengan vkey; `zkey verify` langsung bila ptau ada |
+| Langkah 2 | 158 | Witness lalu `groth16.prove` secara bertahap; isi bukti; titik pada kurva; ukuran |
+| Langkah 3 | 184 | Uraian `vk_x` dan pemeriksaan pairing di JavaScript, dibandingkan dengan snarkjs |
+| Langkah 4 | 200 | Kontrak diulang lewat precompile `ecMul`, `ecAdd`, dan `pairing` |
+| Langkah 5 | 219 | `C`, `root`, atau `ctx` + 1: `vk_x` berubah, pairing gagal di semua jalur |
+| Langkah 6 | 233 | Perbandingan α, β, γ, δ, IC antara kunci d = 8 dan d = 32 |
+| Langkah 7 | 253 | `s` salah: tahap tempat berhenti, galat asli, baris sumber |
+| Langkah 8 | 274 | **TAMBAHAN**: aritmetika `t`, bukti dari witness serangan, diterima semua jalur |
+| Ringkasan | 302 | ✅ bila hasil sesuai harapan **dan** semua jalur sepakat |
+
+### `scripts/lib/replika-groth16.js`
+
+| Fungsi | Baris | Penjelasan |
+|---|---|---|
+| `hitungVkx(vkey, publicSignals)` | 46 | `vk_x = IC0 + C·IC1 + root·IC2 + ctx·IC3` di JavaScript, beserta tiap suku |
+| `titikBukti(proof)` | 60 | Apakah titik A, B, C pada kurva BN254 |
+| `pairingJs(vkey, proof, vkx)` | 67 | `e(−A,B)·e(α,β)·e(vk_x,γ)·e(C,δ) = 1` di JavaScript |
+| `vkxDiEvm(provider, vkey, publicSignals)` | 90 | Menghitung `vk_x` langsung di EVM dengan `eth_call` ke precompile 0x07 (ecMul) dan 0x06 (ecAdd) |
+| `pairingDiEvm(provider, vkey, proof, vkx)` | 115 | Memanggil precompile 0x08 dengan 768 byte (4 pasang × 192 byte), sama dengan yang dikirim kontrak |
+| `cocokkanKontrak(solFile, vkey)` | 132 | Membandingkan 22 konstanta `uint256` di `Verifier.sol` dengan verification key |
+
+Replika ini **bukan** bagian sistem; ia hanya alat peragaan. Kebenarannya diuji setiap peragaan dijalankan: bila replika, precompile, kontrak, dan snarkjs berbeda jawaban, ringkasan menandai ❌. Pustaka `ffjavascript` (0.3.1, versi yang sama dengan snarkjs) kini dicatat eksplisit di `package.json`.
+
+---|---|---|
 | 1 | 82 | Hasil setup dan pencocokan hash empat kedalaman |
 | 2 | 103 | Holder membuat bukti Groth16 (d = 32) |
 | 3 | 118 | Verifikasi off-chain |
@@ -322,17 +352,17 @@ Mulai fase ini, `hardhat test` dan `hardhat run` **mengompilasi kontrak** lebih 
 
 | Langkah | Yang perlu Anda lihat |
 |---|---|
-| 1 | Empat baris `d = …`, masing-masing berakhir `✔ cocok` (hash berkas sama dengan catatan) |
-| 2 | Tiga public signal singkat dan **tidak ada** `s` atau witness privat |
-| 3 | `groth16.verify  true` |
-| 4 | `verifyProof(a, b, c, [C, root, ctx])  true` oleh kontrak |
-| 5 | Tiga baris, masing-masing `off-chain DITOLAK · on-chain DITOLAK` |
-| 6 | Kunci d = 8 `DITERIMA`, kunci d = 32 `DITOLAK` |
-| 7 | `bukti dengan s salah dapat dibuat?  false` |
-| 8 | `⚠ CELAH 1c` (ini perilaku yang **diharapkan**, bukan kegagalan) |
-| Ringkasan | Sepuluh baris ✅ |
+| 1 | Per kedalaman: hash zkey dan R1CS `✔ true`, `IC 4 titik (1 + 3)`, dan `22/22 konstanta uint256 sama`. Beacon dihitung ulang dari label. Bila ptau ada: `zkey verify langsung`, dengan sidik jari sirkuit (`Circuit hash`) dan daftar kontribusi (#1 peneliti, #2 beacon) asli dari snarkjs |
+| 2 | Witness dan `groth16.prove` dipisah; isi bukti hanya `pi_a, pi_b, pi_c, protocol, curve`; titik A, B, C pada kurva; 256 byte sebagai argumen kontrak |
+| 3 | `vk_x` beserta tiga suku `pub_i · IC_i`; pairing replika `true` dan sama dengan `snarkjs groth16.verify` |
+| 4 | Kontrak `true`; rangkaian `0x07 ecMul` dan `0x06 ecAdd` yang mengulang isi kontrak; `vk_x EVM = vk_x JavaScript`; `0x08 pairing` menerima 768 byte dan mengembalikan `1` |
+| 5 | Untuk `C`, `root`, `ctx`: `vk_x` berubah, lalu pairing JavaScript, precompile, kontrak, dan snarkjs semuanya `false` |
+| 6 | α, β, γ sama di d = 8 dan d = 32, sedangkan δ dan semua titik IC berbeda; bukti d = 8 benar di kunci d = 8 dan salah di kunci d = 32 |
+| 7 | Proses berhenti di tahap `calculateWitness`, `groth16.prove` tidak pernah dijalankan; galat asli menunjuk `nonRevocation.circom:60` |
+| 8 | `t ∉ {0,1}` tetapi `(1 − t) × palsu = asli`; bukti dari witness serangan diterima kelima jalur (**perilaku yang diharapkan**, bukan kegagalan) |
+| Ringkasan | ✅ bila hasil sesuai harapan dan semua jalur sepakat |
 
-Angka waktu, ukuran, dan gas di peragaan berbeda setiap kali dan di setiap komputer; jangan dikutip ke Bab IV.
+Angka acak, waktu, ukuran, dan gas berbeda setiap kali dan di setiap komputer; jangan dikutip ke Bab IV. Bila ptau tidak ada di komputer Anda, bagian `zkey verify langsung` dilewati dengan petunjuk (`npm run ptau:download`).
 
 ### 10.4 Keluaran `npm run test:fase2` yang diharapkan
 
