@@ -1,32 +1,56 @@
 /**
- * fase1-peragaan.js — PERAGAAN FASE 1 di terminal.
+ * fase1-peragaan.js — Peragaan FASE 1 di terminal: sirkuit NonRevocation(d).
  *
- * Menjalankan sirkuit NonRevocation(d) dengan witness yang benar dan yang sengaja salah,
- * lalu mencetak apakah sirkuit menerima atau menolaknya:
- *   1. ukuran sirkuit (jumlah constraint per kedalaman)         Bab III 3.3.3, Tabel 3.9
- *   2. witness SAH: kredensial aktif diterima
- *   3. rahasia s salah → ditolak                                 uji F7
- *   4. C milik kredensial lain → ditolak
- *   5. root palsu → ditolak
- *   6. kredensial DICABUT tidak punya lintasan; lintasan palsu ditolak    uji F4
- *   7. serangan isOld0 non-biner: BERHASIL pada sirkuit utama (keputusan 1c), ditolak pada varian diperbaiki
+ * Berbeda dari versi awal, setiap langkah di sini MENAMPILKAN BUKTI TEKNISNYA, bukan hanya
+ * "diterima" atau "ditolak". Untuk setiap skenario peragaan:
+ *   1. menghitung ulang ketiga aturan sirkuit di JavaScript (scripts/lib/replika-sirkuit.js) dan
+ *      mencetak nilai antaranya: C′, simpul demi simpul sampai root′, ctx × ctx,
+ *   2. menjalankan sirkuit sungguhan (.wasm) dan, bila ditolak, mencetak PESAN GALAT ASLI beserta
+ *      baris kode sumber .circom yang gagal (dibaca dari berkas, bukan ditulis tangan),
+ *   3. mencocokkan jawaban replika dengan jawaban sirkuit (dan dengan isi witness).
+ * Kalimat keterangan tidak ditulis tetap; yang tercetak adalah hasil perhitungan.
  *
- * Cara menjalankan:  npm run fase1
- * Semua data fiktif dan acak; angka C, root, ctx berbeda setiap dijalankan.
+ * Aturan proyek: nilai s dan h TIDAK pernah dicetak. Angka yang tercetak (C, root, ctx, dan seterusnya)
+ * berbeda setiap dijalankan karena nilai acak.
+ *
+ * Cara menjalankan:  npm run fase1        (nilai penuh; PENUH=1 juga untuk sel tabel,
+ *                                          RINGKAS=1 untuk memendekkan semua bilangan panjang)
  */
 
-const fs = require("fs"); // membaca hasil kompilasi (results/fase1-constraints.json)
+const fs = require("fs"); // membaca berkas hasil kompilasi dan sumber .circom
 const path = require("path"); // menyusun alamat berkas
-const snarkjs = require("snarkjs"); // wtns.check: memeriksa semua constraint
+const crypto = require("crypto"); // hash SHA-256 berkas .r1cs
+const snarkjs = require("snarkjs"); // r1cs.info, wtns.check, wtns.exportJson
 const common = require("../src/common"); // semua fungsi fondasi + zk fase 1
+const R = require("./lib/replika-sirkuit"); // replika JavaScript tiga aturan sirkuit
+const fx = require("../test/helpers/fixtures"); // pembantu: revokeRandom (isi pohon) dan makeRevokedCredential
+
+const ISSUER = "0x1000000000000000000000000000000000000001"; // issuer contoh (fiktif)
+const VERIFIER = "0x00000000000000000000000000000000000000aa"; // verifier contoh (fiktif)
+const WASM_DIPERBAIKI = path.join(common.ROOT, "build", "circuits", "test", "nonRevocationDiperbaiki_js", "nonRevocationDiperbaiki.wasm"); // varian uji + constraint isOld0 biner
+
+/* ---------- pencetak ---------- */
 
 /** Menyingkat bilangan panjang: 10 digit awal … 6 digit akhir. */
 const singkat = (x) => { // fungsi pembantu: memendekkan bilangan panjang
   const s = String(x); // ubah ke teks
   return s.length > 20 ? `${s.slice(0, 10)}…${s.slice(-6)}` : s; // bilangan pendek dicetak utuh
 };
-const judul = (teks) => console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 70 - teks.length))}`); // judul langkah
-const nilai = (nama, isi) => console.log(`   ${nama.padEnd(42)} ${isi}`); // satu pasang nama–isi
+const ANGKA = (x) => (process.env.RINGKAS ? singkat(x) : String(x)); // bilangan penting: penuh kecuali RINGKAS=1
+const SEL = (x) => (process.env.PENUH ? String(x) : singkat(x)); // sel tabel: ringkas kecuali PENUH=1
+const judul = (teks) => console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 74 - teks.length))}`); // judul langkah
+const baris = (nama, isi) => console.log(`   ${nama.padEnd(34)} ${isi}`); // satu pasang nama–isi
+const sub = (teks) => console.log(`   ▸ ${teks}`); // sub-judul di dalam langkah
+const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
+const ms = (t0) => `${Math.round(performance.now() - t0)} ms`; // selisih waktu sejak t0
+
+const cacheBerkas = new Map(); // isi berkas yang sudah dibaca
+/** Teks sebuah baris kode sumber (nomor baris mulai dari 1). */
+function kodeBaris(berkas, nomor) { // membaca satu baris dari berkas sumber
+  const p = path.join(common.ROOT, berkas); // alamat lengkap
+  if (!cacheBerkas.has(p)) cacheBerkas.set(p, fs.readFileSync(p, "utf8").split(/\r?\n/)); // baca sekali
+  return cacheBerkas.get(p)[nomor - 1].trim().replace(/\s*\/\/.*$/, ""); // buang komentar di ujung baris
+}
 
 /** Menjalankan fungsi sambil menyenyapkan keluaran konsol (sirkuit mencetak "ERROR" saat menolak input). */
 async function senyap(fn) { // menjalankan fungsi tanpa keluaran konsol
@@ -41,48 +65,113 @@ async function senyap(fn) { // menjalankan fungsi tanpa keluaran konsol
   }
 }
 
-/** Mencoba menghitung witness; mengembalikan "DITERIMA" atau "DITOLAK". */
-async function coba(depth, input, wasmPath) { // mencoba satu input pada sirkuit
-  try { // coba hitung witness
-    await senyap(() => common.calculateWitness(depth, input, wasmPath)); // hitung witness; galat bila ada constraint dilanggar
-    return "DITERIMA"; // semua constraint terpenuhi
-  } catch { // galat berarti sirkuit menolak
-    return "DITOLAK"; // sirkuit menolak
-  }
-}
-
-/** Invers modular di lapangan prima (untuk menyusun input serangan). */
-function inv(x) { // invers modular, dipakai menyusun serangan
-  const p = common.FIELD_P; // orde lapangan BN254
-  let hasil = 1n, dasar = ((x % p) + p) % p, e = p - 2n; // x^(p-2) = x^(-1) mod p
+/** Invers modular di field BN254 (teorema Fermat kecil), untuk menyusun serangan isOld0. */
+function inv(x) { // x^(p-2) mod p
+  let hasil = 1n, dasar = R.mod(x), e = common.FIELD_P - 2n; // nilai awal
   while (e > 0n) { // perpangkatan cepat
-    if (e & 1n) hasil = (hasil * dasar) % p; // kalikan bila bit terendah 1
-    dasar = (dasar * dasar) % p; // kuadratkan dasar
+    if (e & 1n) hasil = (hasil * dasar) % common.FIELD_P; // kalikan bila bit terendah 1
+    dasar = (dasar * dasar) % common.FIELD_P; // kuadratkan dasar
     e >>= 1n; // geser eksponen satu bit
   }
   return hasil; // hasil invers
 }
 
+/** Menjalankan sirkuit sungguhan dan mengembalikan jawaban, witness, waktu, dan pesan galat aslinya. */
+async function jalankan(depth, input, wasm) { // satu percobaan pada sirkuit
+  const t0 = performance.now(); // mulai hitung waktu
+  try { // coba hitung witness
+    const witness = await senyap(() => common.calculateWitness(depth, input, wasm)); // galat bila ada aturan dilanggar
+    return { diterima: true, witness, galat: null, waktu: ms(t0) }; // semua aturan terpenuhi
+  } catch (e) { // galat berarti sirkuit menolak
+    return { diterima: false, witness: null, galat: String(e.message), waktu: ms(t0) }; // simpan pesan galat asli
+  }
+}
+
+/** Mencetak pesan galat asli sirkuit dan jejaknya ke baris kode sumber. */
+function cetakGalat(galat) { // memetakan pesan galat ke baris sumber
+  const pesan = galat.split("\n")[0].replace(/\s+/g, " ").trim(); // pesan pertama, satu baris
+  baris("  pesan galat sirkuit", pesan); // tampilkan pesan asli
+  for (const b of R.lacakGalat(galat)) baris(`  ↳ ${b.template}`, `${b.berkas}:${b.baris}   ${b.kode.replace(/\s*\/\/.*$/, "")}`); // tiap bingkai dengan teks barisnya
+}
+
+/**
+ * Mencetak nilai antara aturan dari hasil replika.
+ * rinci: cetak juga jenis ujung lintasan (isOld0, oldKey, nilai ujung); ctx3: cetak juga aturan 3.
+ */
+function cetakAturan(ev, input, { varian, rinci, ctx3 } = {}) { // tampilkan nilai antara tiap aturan
+  sub(`Aturan 1 · circuits/nonRevocation.circom:60 · ${kodeBaris("circuits/nonRevocation.circom", 60)}`); // baris sumber aturan 1
+  baris("  C′ (dihitung ulang)", ANGKA(ev.cPrime)); // C′ dari replika
+  baris("  C  (input publik)", ANGKA(input.C)); // C dari input
+  baris("  C′ === C", tf(ev.aturan1)); // keputusan aturan 1
+  sub(`Aturan 2 · circuits/nonRevocation.circom:67–78 · SMTVerifier mode non-inklusi`); // aturan 2
+  if (rinci) { // jenis ujung lintasan
+    baris("  isOld0", singkat(input.isOld0)); // 1 = ujung kosong, 0 = ujung daun lain
+    baris("  oldKey", BigInt(input.oldKey) === 0n ? "0" : singkat(input.oldKey)); // kunci daun lain di ujung
+    baris("  tingkat ujung / nilai ujung", `${ev.panjang} / ${ANGKA(ev.ujung)}`); // tempat dan nilai ujung lintasan
+  }
+  baris("  root′ (naik dari ujung)", ANGKA(ev.rootPrime)); // root′ dari replika
+  baris("  root  (input publik)", ANGKA(input.root)); // root dari input
+  baris("  root′ === root", tf(ev.aturan2Root)); // keputusan aturan 2 bagian root
+  baris("  keysOk (harus 0)", `${singkat(ev.keysOk)}   ${tf(ev.aturan2Kunci)}`); // oldKey tidak boleh sama dengan C
+  if (ctx3) { // aturan 3 hanya dicetak bila diminta (nilainya sama di semua skenario)
+    sub(`Aturan 3 · circuits/nonRevocation.circom:86 · ${kodeBaris("circuits/nonRevocation.circom", 86)}`); // aturan 3
+    baris("  ctx × ctx mod p", ANGKA(ev.ctxKuadrat)); // kuadrat ctx
+  }
+  if (varian) { // varian uji: tambahan constraint isOld0 biner
+    sub(`Tambahan varian · circuits/test/nonRevocationDiperbaiki.circom:41 · ${kodeBaris("circuits/test/nonRevocationDiperbaiki.circom", 41)}`); // baris tambahan varian
+    baris("  isOld0 × (isOld0 − 1) mod p", `${ANGKA(varian.nilai)}   ${tf(varian.nilai === 0n)}`); // hasil perkalian
+  }
+}
+
+/**
+ * Satu skenario lengkap: replika JavaScript → sirkuit sungguhan → pencocokan jawaban.
+ * @returns {Promise<{replika: boolean, sirkuit: boolean, witness: any}>}
+ */
+async function skenario(depth, input, { wasm, varian, rinci } = {}) { // replika, sirkuit, lalu cocokkan
+  const ev = await R.evaluasi(input); // hitung ulang aturan 1, 2, 3
+  const extra = varian ? { nilai: R.mod(BigInt(input.isOld0) * (BigInt(input.isOld0) - 1n)) } : null; // constraint tambahan varian
+  cetakAturan(ev, input, { varian: extra, rinci }); // cetak nilai antara
+  const replika = ev.aturan1 && ev.aturan2Root && ev.aturan2Kunci && (!extra || extra.nilai === 0n); // keputusan replika
+  sub(`Sirkuit sungguhan · calculateWitness(${depth}, input${wasm ? ", varian" : ""})`); // jalankan .wasm
+  const r = await jalankan(depth, input, wasm); // jawaban sirkuit
+  baris("  jawaban sirkuit", `${r.diterima ? "DITERIMA" : "DITOLAK"}   (${r.waktu})`); // diterima atau ditolak
+  if (!r.diterima) cetakGalat(r.galat); // pesan galat asli dan jejak baris
+  baris("  replika ⇄ sirkuit", `replika ${replika ? "menerima" : "menolak"}, sirkuit ${r.diterima ? "menerima" : "menolak"}   ${tf(replika === r.diterima)}`); // pencocokan
+  return { replika, sirkuit: r.diterima, witness: r.witness, ev }; // hasil untuk ringkasan
+}
+
 async function main() { // fungsi utama: seluruh peragaan
-  const ISSUER = "0x1000000000000000000000000000000000000001"; // issuer contoh (fiktif)
-  const VERIFIER = "0x00000000000000000000000000000000000000aa"; // verifier contoh (fiktif)
-  const hasil = []; // ringkasan akhir: [langkah, hasil nyata, hasil diharapkan]
+  const hasil = []; // ringkasan akhir: [nama, jawaban sirkuit, harapan, replika sama?]
+  const catat = (nama, s, harap) => hasil.push({ nama, sirkuit: s.sirkuit ? "DITERIMA" : "DITOLAK", harap, cocok: s.replika === s.sirkuit }); // satu baris ringkasan
 
   // ── Langkah 1 ──────────────────────────────────────────────────────────────
-  judul("1. Ukuran sirkuit   [circuits/nonRevocation.circom, Bab III 3.3.3]"); // mencetak judul langkah 1
-  const ukuran = JSON.parse(fs.readFileSync(path.join(common.ROOT, "results", "fase1-constraints.json"), "utf8")); // hasil npm run circuit:compile
-  for (const r of ukuran.rows) nilai(`d = ${r.depth}`, `${String(r.constraints).padStart(6)} constraint   ${r.publicInputs} input publik, ${r.privateInputs} input privat`); // satu baris per kedalaman
-  nilai("selisih per level", ukuran.deltas.map((d) => d.deltaPerLevel).join(" / ") + `   linear? ${ukuran.linear}`); // Persamaan 3.5
-  console.log("   ✔ setiap tambahan 1 level pohon menambah tepat 534 constraint: biaya bukti naik linear, bukan eksponensial."); // penjelasan arti langkah 1
+  judul("1. Ukuran sirkuit, diukur langsung dari berkas .r1cs"); // mencetak judul langkah 1
+  const ukur = []; // hasil ukur tiap kedalaman
+  for (const d of common.DEPTHS) { // d = 8, 16, 24, 32
+    const p = common.circuitPaths(d); // lokasi berkas kedalaman ini
+    const info = await snarkjs.r1cs.info(p.r1cs); // membaca header .r1cs (bukan dari JSON)
+    ukur.push({ d, n: info.nConstraints }); // simpan untuk menghitung selisih
+    const sha = crypto.createHash("sha256").update(fs.readFileSync(p.r1cs)).digest("hex").slice(0, 12); // hash berkas
+    baris(`d = ${d}`, `${String(info.nConstraints).padStart(6)} constraint · ${info.nVars} sinyal · ${info.nPubInputs} publik + ${info.nPrvInputs} privat · ${(fs.statSync(p.r1cs).size / 1e6).toFixed(2)} MB · sha256 ${sha}…`); // satu baris per kedalaman
+  }
+  const selisih = []; // selisih per level
+  for (let k = 0; k < ukur.length - 1; k++) { // tiap pasangan berurutan
+    const a = ukur[k], b = ukur[k + 1]; // dua kedalaman bertetangga
+    selisih.push((b.n - a.n) / (b.d - a.d)); // (N2 − N1) / (d2 − d1)
+    baris(`Δ ${a.d}→${b.d}`, `(${b.n} − ${a.n}) / (${b.d} − ${a.d}) = ${selisih[k]}`); // tampilkan perhitungannya
+  }
+  const linear = selisih.every((x) => x === selisih[0]); // linear bila semua selisih sama
+  const json = JSON.parse(fs.readFileSync(path.join(common.ROOT, "results", "fase1-constraints.json"), "utf8")); // catatan hasil kompilasi
+  const cocokJson = json.rows.every((r, i) => r.constraints === ukur[i].n); // pengukuran sekarang = catatan?
+  baris("selisih sama (linear)?", tf(linear)); // kriteria H1 untuk constraint
+  baris("cocok results/fase1-constraints.json?", tf(cocokJson)); // pengukuran langsung vs catatan
+  hasil.push({ nama: "ukuran sirkuit linear", sirkuit: linear && cocokJson ? "LINEAR" : "TIDAK", harap: "LINEAR", cocok: true }); // catat untuk ringkasan
 
   // ── Persiapan umum ─────────────────────────────────────────────────────────
   const issuerId = common.addressToField(ISSUER); // alamat issuer sebagai bilangan
   const tree = await common.RevocationTree.create(32); // pohon d = 32 (konfigurasi utama)
-  for (let i = 0; i < 5; i++) { // isi pohon dengan 5 pencabutan acak agar lintasan realistis
-    const c = await common.computeCommitment({ credId: common.generateCredId(), issuerId, schemaId: 1n, h: await common.hashSecret(common.generateSecret()) }); // C acak untuk satu pencabutan
-    await tree.revoke(c); // sisipkan ke pohon
-  }
-  const s = common.generateSecret(); // rahasia holder
+  await fx.revokeRandom(tree, 40); // isi pohon dengan 40 pencabutan acak agar lintasan memiliki beberapa tingkat
+  const s = common.generateSecret(); // rahasia holder (tidak pernah dicetak)
   const credId = common.generateCredId(); // nomor kredensial
   const C = await common.computeCommitment({ credId, issuerId, schemaId: 1n, h: await common.hashSecret(s) }); // commitment kredensial AKTIF
   const nonce = common.generateNonce(); // nonce sesi
@@ -91,82 +180,108 @@ async function main() { // fungsi utama: seluruh peragaan
   const input = common.buildCircuitInput({ C, root: path32.root, ctx, credId, issuerId, schemaId: 1n, s, path: path32 }); // input sirkuit yang SAH
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
-  judul("2. Witness SAH: kredensial aktif   [Constraint 1, 2, 3]"); // mencetak judul langkah 2
-  nilai("input publik C", singkat(input.C)); // commitment
-  nilai("input publik root", singkat(input.root)); // root pohon
-  nilai("input publik ctx", singkat(input.ctx)); // konteks sesi
-  nilai("input privat", "credId, issuerId, schemaId, s, 32 siblings, oldKey, oldValue, isOld0"); // tidak dicetak nilainya
-  const wtns = await senyap(() => common.calculateWitness(32, input)); // hitung witness
-  const semua = await snarkjs.wtns.check(common.circuitPaths(32).r1cs, { type: "mem", data: wtns }); // periksa SEMUA constraint R1CS
-  nilai("seluruh constraint R1CS terpenuhi?", String(semua)); // harus true
-  hasil.push(["witness sah", semua ? "DITERIMA" : "DITOLAK", "DITERIMA"]); // catat hasil untuk ringkasan akhir
-  console.log("   ✔ holder benar-benar mengetahui s, dan C tidak ada di pohon: sirkuit menerimanya."); // penjelasan arti langkah 2
+  judul("2. Witness SAH, d = 32: dari input sampai seluruh constraint terpenuhi"); // mencetak judul langkah 2
+  sub("Input publik (common.buildCircuitInput)"); // asal input
+  baris("  C", ANGKA(input.C)); // commitment
+  baris("  root", ANGKA(input.root)); // root pohon
+  baris("  ctx", ANGKA(input.ctx)); // konteks sesi
+  sub("Masukan Poseidon aturan 1"); // bahan C′
+  baris("  credId", SEL(input.credId)); // nomor kredensial
+  baris("  issuerId", `${ISSUER} → ${SEL(input.issuerId)}`); // alamat issuer dan bentuk bilangannya
+  baris("  schemaId", input.schemaId); // jenis kredensial
+  baris("  h = Poseidon(s)", "(tidak dicetak: s dan h dirahasiakan)"); // sesuai aturan proyek
+  const ev2 = await R.evaluasi(input); // replika untuk input sah
+  cetakAturan(ev2, input, { rinci: true, ctx3: true }); // nilai antara tiga aturan
+  sub(`Naik dari ujung ke akar (${ev2.panjang} tingkat berisi sibling bukan nol dari ${input.siblings.length})`); // jejak lintasan
+  const bitPath = Array.from({ length: ev2.panjang }, (_, i) => R.bitKunci(input.C, i)).join(" "); // bit kunci yang dipakai
+  baris("  bit kunci C (tingkat 0..)", ev2.panjang ? bitPath : "(tidak ada: ujung di akar)"); // 0 = kiri, 1 = kanan
+  for (const l of ev2.langkah) baris(`  tingkat ${l.tingkat}  bit ${l.bit}`, `Poseidon(${l.bit ? "sibling, simpul" : "simpul, sibling"})  sibling ${SEL(l.sibling)} → ${SEL(l.hasil)}`); // satu baris per tingkat
+  sub("Mesin .wasm dan pemeriksa .r1cs"); // dua alat dari fase 1
+  const r2 = await jalankan(32, input); // sirkuit sungguhan
+  baris("  calculateWitness(32, input)", `${r2.diterima ? "DITERIMA" : "DITOLAK"}   (${r2.waktu})`); // jawaban sirkuit
+  let semua = false; // hasil wtns.check
+  if (r2.diterima) { // witness hanya ada bila diterima
+    const w = await snarkjs.wtns.exportJson({ type: "mem", data: r2.witness }); // seluruh nilai sinyal
+    baris("  jumlah nilai di witness", `${w.length}   (sama dengan "sinyal" d = 32 di langkah 1: ${w.length === (await snarkjs.r1cs.info(common.circuitPaths(32).r1cs)).nVars ? "ya" : "tidak"})`); // witness vs header r1cs
+    baris("  w[1], w[2], w[3]", `${tf(BigInt(w[1]) === BigInt(input.C))} C · ${tf(BigInt(w[2]) === BigInt(input.root))} root · ${tf(BigInt(w[3]) === BigInt(input.ctx))} ctx   (urutan input publik)`); // urutan public signal
+    const semuaIdx = (v) => w.map((x, i) => (i > 3 && BigInt(x) === v ? i : -1)).filter((i) => i >= 0); // semua indeks sinyal turunan (lewati input publik) yang bernilai v
+    const daftar = (ix) => (ix.length ? ix.map((i) => `w[${i}]`).join(", ") : "TIDAK DITEMUKAN"); // teks daftar indeks
+    baris("  C′ replika = w[1] (C)?", `${tf(BigInt(w[1]) === ev2.cPrime)}   (aturan 1 memaksa C′ sama dengan C)`); // hitungan JS vs nilai di witness
+    baris("  root′ replika muncul di", `${daftar(semuaIdx(ev2.rootPrime))}   (sinyal turunan milik .wasm)`); // nilai hitungan JS = nilai hitungan .wasm
+    baris("  ctx × ctx replika muncul di", `${daftar(semuaIdx(ev2.ctxKuadrat))}   (sinyal turunan milik .wasm)`); // nilai hitungan JS = nilai hitungan .wasm
+    semua = await snarkjs.wtns.check(common.circuitPaths(32).r1cs, { type: "mem", data: r2.witness }); // periksa SEMUA constraint R1CS
+  }
+  baris("  wtns.check (semua constraint)", tf(semua)); // harus true
+  baris("  replika ⇄ sirkuit", `${tf((ev2.aturan1 && ev2.aturan2Root && ev2.aturan2Kunci) === r2.diterima)}`); // pencocokan
+  hasil.push({ nama: "witness sah (d = 32)", sirkuit: semua ? "DITERIMA" : "DITOLAK", harap: "DITERIMA", cocok: (ev2.aturan1 && ev2.aturan2Root && ev2.aturan2Kunci) === r2.diterima }); // catat untuk ringkasan
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
-  judul("3. Rahasia s salah   [Constraint 1, uji F7]"); // mencetak judul langkah 3
-  const salahS = { ...input, s: (s + 1n).toString() }; // s diganti → Poseidon(...) ≠ C
-  const r3 = await coba(32, salahS); // coba witness
-  nilai("sirkuit", r3); // tampilkan hasil
-  hasil.push(["s salah (F7)", r3, "DITOLAK"]); // catat hasil untuk ringkasan akhir
-  console.log("   ✔ VC yang dicuri tanpa rahasia s tidak bisa dipakai membuat bukti."); // penjelasan arti langkah 3
+  judul("3. Rahasia s salah (s + 1)   [uji F7]"); // mencetak judul langkah 3
+  baris("yang diubah", "input.s → s + 1 (nilai tidak dicetak)"); // hanya satu nilai diubah
+  catat("s salah (F7)", await skenario(32, { ...input, s: (s + 1n).toString() }), "DITOLAK"); // jalankan skenario dan catat
 
   // ── Langkah 4 ──────────────────────────────────────────────────────────────
-  judul("4. C milik kredensial lain (meminjam commitment)   [Constraint 1]"); // mencetak judul langkah 4
-  const lain = await common.computeCommitment({ credId: common.generateCredId(), issuerId, schemaId: 1n, h: await common.hashSecret(common.generateSecret()) }); // C kredensial lain
-  const r4 = await coba(32, { ...input, C: lain.toString() }); // C publik diganti, rahasia tetap milik sendiri
-  nilai("sirkuit", r4); // tampilkan hasil
-  hasil.push(["C milik orang lain", r4, "DITOLAK"]); // catat hasil untuk ringkasan akhir
-  console.log("   ✔ bukti terikat ke C: tidak bisa memakai C kredensial lain."); // penjelasan arti langkah 4
+  judul("4. C milik kredensial lain (meminjam commitment)"); // mencetak judul langkah 4
+  const lain = await common.computeCommitment({ credId: common.generateCredId(), issuerId, schemaId: 1n, h: await common.hashSecret(common.generateSecret()) }); // C kredensial orang lain
+  baris("yang diubah", "input.C → C kredensial lain; s, lintasan, dan root tetap milik sendiri"); // hanya C publik diganti
+  catat("C milik orang lain", await skenario(32, { ...input, C: lain.toString() }), "DITOLAK"); // jalankan skenario dan catat
 
   // ── Langkah 5 ──────────────────────────────────────────────────────────────
-  judul("5. Root palsu   [Constraint 2]"); // mencetak judul langkah 5
-  const r5 = await coba(32, { ...input, root: (BigInt(input.root) + 1n).toString() }); // root publik diubah
-  nilai("sirkuit", r5); // tampilkan hasil
-  hasil.push(["root palsu", r5, "DITOLAK"]); // catat hasil untuk ringkasan akhir
-  console.log("   ✔ lintasan hanya cocok dengan root yang benar; root karangan ditolak."); // penjelasan arti langkah 5
+  judul("5. Root palsu (root + 1)"); // mencetak judul langkah 5
+  baris("yang diubah", "input.root → root + 1; s dan lintasan tetap benar"); // hanya root publik diganti
+  catat("root palsu", await skenario(32, { ...input, root: (BigInt(input.root) + 1n).toString() }), "DITOLAK"); // jalankan skenario dan catat
 
   // ── Langkah 6 ──────────────────────────────────────────────────────────────
-  judul("6. Kredensial DICABUT   [uji F4]"); // mencetak judul langkah 6
+  judul("6. Kredensial DICABUT (d = 8)   [uji F4]"); // mencetak judul langkah 6
   const t8 = await common.RevocationTree.create(8); // pohon d = 8 untuk langkah 6 dan 7
-  const cabut = { s: common.generateSecret(), credId: common.generateCredId() }; // kredensial yang akan dicabut
-  const Ccabut = await common.computeCommitment({ credId: cabut.credId, issuerId, schemaId: 1n, h: await common.hashSecret(cabut.s) }); // C-nya
-  await t8.revoke(Ccabut); // issuer mencabutnya
-  let adaLintasan = true; // apakah pohon mau menyusun lintasan?
-  try { await t8.getNonInclusionWitness(Ccabut); } catch { adaLintasan = false; } // seharusnya melempar galat
-  nilai("lintasan non-inklusi tersedia?", String(adaLintasan)); // harus false
-  hasil.push(["dicabut: lintasan jujur", adaLintasan ? "ADA" : "TIDAK ADA", "TIDAK ADA"]); // catat: pohon menolak menyusun lintasan
-  const inc = await t8.getInclusionPath(Ccabut); // penyerang memakai lintasan INKLUSI asli
+  await fx.revokeRandom(t8, 12); // pencabutan lain agar lintasan memiliki beberapa tingkat
+  const cabut = await fx.makeRevokedCredential(t8); // kredensial yang SUDAH DICABUT (s dan h tidak dicetak)
+  const ditemukan = await t8.smt.find(cabut.C); // telusuri pohon ke posisi C
+  baris("smt.find(C).found", `${ditemukan.found}   (C ada di pohon pada tingkat ${ditemukan.siblings.length}, nilai daun ${t8.F.toObject(ditemukan.foundValue)})`); // bukti C ada di pohon
+  let galatPohon = null; // pesan galat bila pohon menolak
+  try { await t8.getNonInclusionWitness(cabut.C); } catch (e) { galatPohon = e.message; } // seharusnya melempar galat
+  baris("getNonInclusionWitness(C)", galatPohon ? `GALAT "${galatPohon}"` : "menghasilkan lintasan (tidak diharapkan)"); // pohon menolak
+  hasil.push({ nama: "dicabut: lintasan jujur", sirkuit: galatPohon ? "TIDAK ADA" : "ADA", harap: "TIDAK ADA", cocok: true }); // catat untuk ringkasan
+  const inc = await t8.getInclusionPath(cabut.C); // penyerang memakai lintasan INKLUSI asli
   const ctx8 = await common.computeContext(nonce, common.addressToField(VERIFIER)); // ctx untuk pohon d = 8
-  const palsu1 = common.buildCircuitInput({ C: Ccabut, root: inc.root, ctx: ctx8, credId: cabut.credId, issuerId, schemaId: 1n, s: cabut.s, path: { siblings: inc.siblings, oldKey: 0n, oldValue: 0n, isOld0: 1n } }); // mengaku "ujung lintasan kosong"
-  const palsu2 = common.buildCircuitInput({ C: Ccabut, root: inc.root, ctx: ctx8, credId: cabut.credId, issuerId, schemaId: 1n, s: cabut.s, path: { siblings: inc.siblings, oldKey: Ccabut, oldValue: 1n, isOld0: 0n } }); // mengaku "ujung lintasan = daun lain" padahal itu C sendiri
-  const r6a = await coba(8, palsu1); // coba pemalsuan pertama
-  const r6b = await coba(8, palsu2); // coba pemalsuan kedua
-  nilai("lintasan inklusi dipalsukan (isOld0 = 1)", r6a); // tampilkan hasil pemalsuan pertama
-  nilai("lintasan inklusi dipalsukan (isOld0 = 0)", r6b); // tampilkan hasil pemalsuan kedua
-  hasil.push(["pemalsuan isOld0 = 1", r6a, "DITOLAK"], ["pemalsuan isOld0 = 0", r6b, "DITOLAK"]); // catat dua hasil untuk ringkasan akhir
-  console.log("   ✔ kredensial yang dicabut tidak bisa menyusun bukti non-inklusi dengan cara-cara sederhana."); // penjelasan arti langkah 6
+  const dasar8 = { C: cabut.C, root: inc.root, ctx: ctx8, credId: cabut.credId, issuerId, schemaId: 1n, s: cabut.s }; // nilai tetap kedua pemalsuan
+  sub("Pemalsuan A: lintasan inklusi dengan isOld0 = 1 (mengaku ujung kosong)"); // pemalsuan pertama
+  catat("pemalsuan isOld0 = 1", await skenario(8, common.buildCircuitInput({ ...dasar8, path: { siblings: inc.siblings, oldKey: 0n, oldValue: 0n, isOld0: 1n } }), { rinci: true }), "DITOLAK"); // jalankan dan catat
+  sub("Pemalsuan B: lintasan inklusi dengan oldKey = C, isOld0 = 0 (mengaku daun lain)"); // pemalsuan kedua
+  catat("pemalsuan isOld0 = 0", await skenario(8, common.buildCircuitInput({ ...dasar8, path: { siblings: inc.siblings, oldKey: cabut.C, oldValue: 1n, isOld0: 0n } }), { rinci: true }), "DITOLAK"); // jalankan dan catat
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
-  judul("7. Serangan isOld0 NON-BINER   [keputusan 1c]"); // mencetak judul langkah 7
-  const fakeKey = Ccabut + 1n; // key daun palsu
-  const daunAsli = await common.poseidonHash([Ccabut, 1n, 1n]); // Hash1(C, 1): daun C yang sesungguhnya
-  const daunPalsu = await common.poseidonHash([fakeKey, 1n, 1n]); // Hash1(fakeKey, 1)
-  const t = (((1n - daunAsli * inv(daunPalsu)) % common.FIELD_P) + common.FIELD_P) % common.FIELD_P; // isOld0 "ajaib" supaya (1 − t)·daunPalsu = daunAsli
-  const serangan = common.buildCircuitInput({ C: Ccabut, root: inc.root, ctx: ctx8, credId: cabut.credId, issuerId, schemaId: 1n, s: cabut.s, path: { siblings: inc.siblings, oldKey: fakeKey, oldValue: 1n, isOld0: t } }); // penyerang memilih isOld0 = t
-  nilai("isOld0 yang dipilih penyerang", singkat(t) + "   (bukan 0 dan bukan 1)"); // tampilkan isOld0 pilihan penyerang
-  const utama = await coba(8, serangan); // sirkuit utama: Algoritma 3.1 persis
-  const diperbaiki = await coba(8, serangan, path.join(common.ROOT, "build", "circuits", "test", "nonRevocationDiperbaiki_js", "nonRevocationDiperbaiki.wasm")); // varian + constraint isOld0 biner
-  nilai("SIRKUIT UTAMA (Bab III persis)", `${utama}   ⚠ CELAH`); // hasil pada sirkuit utama
-  nilai("varian uji + isOld0·(isOld0−1) = 0", diperbaiki); // hasil pada varian diperbaiki
-  hasil.push(["serangan isOld0: sirkuit utama", utama, "DITERIMA (celah 1c)"], ["serangan isOld0: varian diperbaiki", diperbaiki, "DITOLAK"]); // catat dua hasil untuk ringkasan akhir
-  console.log("   ⚠ pada sirkuit utama, kredensial yang SUDAH DICABUT lolos. Ini keterbatasan yang Anda putuskan untuk dicatat (keputusan 1c)."); // peringatan: celah keputusan 1c
-  console.log("   ✔ satu baris tambahan menutupnya, terbukti pada varian uji. Sirkuit utama sengaja tidak diubah."); // penjelasan: satu baris menutup celah
+  judul("7. Serangan isOld0 NON-BINER (d = 8)   [keputusan 1c]"); // mencetak judul langkah 7
+  const fakeKey = cabut.C + 1n; // key daun palsu (bukan C, agar keysOk lolos)
+  const daunAsli = await R.hashDaun(cabut.C, 1n); // Hash1(C, 1): daun C yang sesungguhnya
+  const daunPalsu = await R.hashDaun(fakeKey, 1n); // Hash1(C + 1, 1): daun palsu
+  const t = R.mod(1n - daunAsli * inv(daunPalsu)); // isOld0 "ajaib": (1 − t) × daunPalsu = daunAsli
+  baris("daun asli  Hash1(C, 1)", ANGKA(daunAsli)); // nilai yang harus dicapai
+  baris("daun palsu Hash1(C+1, 1)", ANGKA(daunPalsu)); // nilai yang tersedia bagi penyerang
+  baris("t = 1 − asli × palsu⁻¹ mod p", ANGKA(t)); // isOld0 pilihan penyerang
+  baris("t ∈ {0, 1}?", tf(t === 0n || t === 1n)); // bukan biner
+  baris("(1 − t) × palsu mod p", ANGKA(R.mod((1n - t) * daunPalsu))); // harus sama dengan daun asli
+  baris("  = daun asli?", tf(R.mod((1n - t) * daunPalsu) === daunAsli)); // pembuktian aritmetika
+  baris("st_iold + st_i0 = (1 − t) + t", `${ANGKA(R.mod(1n - t + t))}   ${tf(R.mod(1n - t + t) === 1n)}   (smtverifier.circom:92, lolos untuk t apa pun)`); // pemeriksaan jumlah status
+  const serangan = common.buildCircuitInput({ ...dasar8, path: { siblings: inc.siblings, oldKey: fakeKey, oldValue: 1n, isOld0: t } }); // penyerang memilih isOld0 = t
+  sub("Sirkuit UTAMA (Algoritma 3.1 persis)"); // sirkuit utama
+  const utama = await skenario(8, serangan, { rinci: true }); // replika dan sirkuit
+  const lengkap = utama.witness ? await snarkjs.wtns.check(common.circuitPaths(8).r1cs, { type: "mem", data: utama.witness }) : false; // semua constraint R1CS?
+  baris("  wtns.check (semua constraint)", tf(lengkap)); // bukti seluruh constraint terpenuhi
+  catat("serangan isOld0: sirkuit utama", utama, "DITERIMA (celah 1c)"); // catat untuk ringkasan
+  sub("Varian uji + isOld0 × (isOld0 − 1) = 0"); // varian diperbaiki
+  const varian = await skenario(8, serangan, { wasm: WASM_DIPERBAIKI, varian: true, rinci: true }); // replika dan sirkuit varian
+  catat("serangan isOld0: varian diperbaiki", varian, "DITOLAK"); // catat untuk ringkasan
 
   // ── Ringkasan ──────────────────────────────────────────────────────────────
   judul("Ringkasan"); // mencetak judul ringkasan
-  for (const [nama, nyata, harap] of hasil) console.log(`   ${harap.startsWith(nyata) ? "✅" : "❌"} ${nama.padEnd(36)} ${nyata.padEnd(10)} (diharapkan ${harap})`); // ✅ bila hasil nyata sama dengan awal teks harapan
-  console.log("\nSelesai. Fase 2 akan membuat kunci Groth16 agar sirkuit ini bisa menghasilkan bukti sungguhan.\n"); // penutup peragaan
-  process.exit(hasil.every(([, n, h]) => h.startsWith(n)) ? 0 : 1); // kode keluar 0 bila semua sesuai
+  for (const h of hasil) { // satu baris per skenario
+    const sesuai = h.harap.startsWith(h.sirkuit) || h.harap === h.sirkuit; // hasil sirkuit sesuai harapan?
+    console.log(`   ${sesuai && h.cocok ? "✅" : "❌"} ${h.nama.padEnd(36)} ${h.sirkuit.padEnd(10)} (diharapkan ${h.harap}; replika JS ${h.cocok ? "sama" : "BERBEDA"})`); // ✅ bila sesuai harapan dan replika sama dengan sirkuit
+  }
+  const baik = hasil.filter((h) => (h.harap.startsWith(h.sirkuit) || h.harap === h.sirkuit) && h.cocok).length; // skenario yang sesuai harapan dan sama dengan replika
+  console.log(`\n${baik} dari ${hasil.length} skenario sesuai harapan dan sama dengan replika JavaScript.\n`); // penutup berdasarkan hitungan
+  process.exit(baik === hasil.length ? 0 : 1); // kode keluar 0 bila semua sesuai
 }
 
 main().catch((e) => { // galat tak terduga → tampilkan dan keluar dengan kode 1

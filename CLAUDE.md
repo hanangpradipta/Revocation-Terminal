@@ -71,6 +71,10 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 - Akhiri pesan commit dengan baris `Co-Authored-By: …` dan `Claude-Session: …` sesuai pengingat sesi.
 - Peneliti memakai Windows 11 + WSL2 Ubuntu (Node via nvm, tanpa sudo npm). Folder lokal peneliti: `~/Revocation-Terminal`.
 
+## Gaya peragaan terminal (permintaan peneliti)
+
+Peragaan harus menampilkan **bukti teknis nyata per langkah** (nilai antara, perhitungan ulang, pesan galat asli, baris kode sumber), bukan kalimat keterangan tetap seperti "✔ ...". Peragaan fase 1 sudah memakai gaya ini (`scripts/lib/replika-sirkuit.js`); fase 0 dan fase 2 belum diubah ke gaya yang sama. Peneliti sudah mengedit peragaan fase 0 sendiri (nilai penuh, tanpa kalimat ✔); jangan menimpanya. Berkas di komputer peneliti berakhiran baris CRLF (Windows); perbedaan CRLF di `git diff` bukan perubahan isi (gunakan `--ignore-cr-at-eol`).
+
 ## Kebiasaan penjelasan
 
 Peneliti belajar sambil jalan dan sering meminta penjelasan ulang yang lebih sederhana. Mulai dari analogi dan contoh kecil, baru istilah teknis. Cocokkan penjelasan dengan keluaran nyata dari peragaan.

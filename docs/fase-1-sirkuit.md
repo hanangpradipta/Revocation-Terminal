@@ -126,9 +126,10 @@ BPS-3: Holder menyusun input = C, root, ctx + credId, issuerId, schemaId, s + li
 | 4 | `src/common/paths.js` | Ditambah `circuitPaths(depth)` |
 | 5 | `scripts/01-compile-circuits.js` | Kompilasi 4 kedalaman, hitung constraint dan selisih |
 | 6 | `scripts/02-lint-circuit.js` | Menjalankan Circomspect |
-| 7 | `scripts/fase1-peragaan.js` | Peragaan 7 langkah di terminal (`npm run fase1`) |
-| 8 | `test/fase1-circuit.test.js`, `test/helpers/fixtures.js` | 16 tes dan pembantu |
-| 9 | `circuits/test/nonRevocationDiperbaiki.circom` | **Varian uji**: sirkuit yang sama + satu constraint, hanya sebagai pembanding |
+| 7 | `scripts/fase1-peragaan.js` | Peragaan 7 langkah di terminal (`npm run fase1`) yang menampilkan **nilai antara, pesan galat asli, dan baris kode sumber** setiap langkah |
+| 8 | `scripts/lib/replika-sirkuit.js` | Replika JavaScript tiga aturan sirkuit; dipakai peragaan untuk menghitung ulang C′, root′, dan ctx × ctx, serta memetakan pesan galat ke baris `.circom` |
+| 9 | `test/fase1-circuit.test.js`, `test/helpers/fixtures.js` | 16 tes dan pembantu |
+| 10 | `circuits/test/nonRevocationDiperbaiki.circom` | **Varian uji**: sirkuit yang sama + satu constraint, hanya sebagai pembanding |
 
 Hasil: `build/circuits/d{8,16,24,32}/` (`.r1cs`, `.wasm`), `build/circuits/test/` (varian uji), `results/fase1-constraints.json`, `results/fase1-circomspect.txt`.
 
@@ -164,8 +165,41 @@ Hasil: `build/circuits/d{8,16,24,32}/` (`.r1cs`, `.wasm`), `build/circuits/test/
 |---|---|---|
 | `01-compile-circuits.js` | Menulis berkas `main` per d, memanggil `circom --r1cs --wasm --sym`, membaca jumlah constraint (`snarkjs.r1cs.info`), menghitung selisih per level, mengompilasi varian uji | `build/circuits/`, `results/fase1-constraints.json` |
 | `02-lint-circuit.js` | Menjalankan `circomspect` pada sirkuit, menyimpan laporan, gagal hanya bila ada `error` | `results/fase1-circomspect.txt` |
-| `fase1-peragaan.js` | Menjalankan sirkuit dengan witness benar dan salah, mencetak diterima atau ditolak | Terminal |
+| `fase1-peragaan.js` | Untuk tiap skenario: menghitung ulang aturan di JavaScript, menjalankan sirkuit sungguhan, mencetak pesan galat asli beserta baris sumbernya, lalu mencocokkan keduanya | Terminal |
 
+### `scripts/fase1-peragaan.js`
+
+| Bagian | Baris | Penjelasan |
+|---|---|---|
+| `kodeBaris(berkas, nomor)` | 49 | Membaca teks satu baris dari berkas `.circom`; dipakai agar baris sumber yang dicetak **tidak ditulis tangan** |
+| `jalankan(depth, input, wasm)` | 80 | Menjalankan `calculateWitness`, mengembalikan jawaban, witness, waktu, dan **pesan galat asli** |
+| `cetakGalat(galat)` | 91 | Mencetak pesan galat dan setiap bingkai tumpukannya beserta teks barisnya |
+| `cetakAturan(ev, input, opsi)` | 101 | Mencetak nilai antara aturan 1, 2, 3 dari replika |
+| `skenario(depth, input, opsi)` | 130 | Satu skenario: replika → sirkuit sungguhan → pencocokan jawaban |
+| Langkah 1 | 147 | Membaca `.r1cs` langsung (`snarkjs.r1cs.info`), menghitung Δ, mencocokkan dengan `results/fase1-constraints.json` |
+| Langkah 2 | 182 | Input sah: aturan 1, 2, 3, jejak naik ke akar, jumlah nilai di witness, lokasi nilai replika di witness, `wtns.check` |
+| Langkah 3–5 | 218, 223, 229 | `s` salah, `C` orang lain, root palsu |
+| Langkah 6 | 234 | Kredensial dicabut: `smt.find`, galat pohon, dua pemalsuan |
+| Langkah 7 | 253 | Serangan `isOld0`: aritmetika `t`, sirkuit utama, dan varian |
+
+### `scripts/lib/replika-sirkuit.js`
+
+| Fungsi | Baris | Penjelasan | Sumber aturan |
+|---|---|---|---|
+| `hashDaun(key, value)` | 26 | `Poseidon(key, value, 1)` | `smthash_poseidon.circom` |
+| `hashSimpul(kiri, kanan)` | 29 | `Poseidon(kiri, kanan)` | `smthash_poseidon.circom` |
+| `bitKunci(key, i)` | 32 | Bit ke-i kunci: 0 = kiri, 1 = kanan | `smtverifier.circom` baris 108 |
+| `panjangLintasan(siblings)` | 38 | Tingkat ujung = indeks sibling bukan nol terdalam + 1 | `smtlevins.circom` |
+| `hitungCPrime(...)` | 48 | Aturan 1; `h` dihitung di dalam dan **tidak dikembalikan** | `nonRevocation.circom` baris 51–60 |
+| `nilaiUjung(...)` | 54 | `(1 − isOld0) × Hash1(oldKey, oldValue)` | `smtverifierlevel.circom` baris 68–70 |
+| `naikKeAkar(key, ujung, siblings)` | 64 | Menghitung root′ tingkat demi tingkat dan mengembalikan jejaknya | `smtverifierlevel.circom` baris 58–70 |
+| `keysOk(...)` | 79 | `(1 − isOld0) × [oldKey = key]`, harus 0 | `smtverifier.circom` baris 117–128 |
+| `ctxKuadrat(ctx)` | 84 | `ctx × ctx` | `nonRevocation.circom` baris 86 |
+| `evaluasi(input)` | 90 | Menjalankan semuanya untuk satu input | — |
+| `petaTemplate()` | 126 | Peta nama template → berkas `.circom` (folder `circuits/` didahulukan, lalu circomlib) | — |
+| `lacakGalat(pesan)` | 145 | Mengubah pesan galat sirkuit menjadi daftar `{template, berkas, baris, kode}` | — |
+
+Replika ini **bukan** bagian sistem. Ia hanya alat peragaan untuk memperlihatkan dari mana hasil sirkuit berasal. Kebenarannya diuji setiap peragaan dijalankan: bila replika dan sirkuit berbeda jawaban, ringkasan menandai ❌.
 ### Pembantu di tes
 
 | Fungsi | Penjelasan |
@@ -342,18 +376,32 @@ npm run circuit:lint
 
 ### 9.4 Cara membaca keluaran `npm run fase1`
 
-| Langkah | Yang dilihat | Artinya |
-|---|---|---|
-| 1 | Tabel constraint, `534 / 534 / 534`, `linear? true` | Biaya bukti naik linear terhadap kedalaman (H1) |
-| 2 | `seluruh constraint R1CS terpenuhi? true` | Holder yang jujur diterima |
-| 3 | `DITOLAK` | Tanpa `s` yang benar, bukti tidak bisa dibuat (F7) |
-| 4 | `DITOLAK` | Tidak bisa meminjam `C` kredensial lain |
-| 5 | `DITOLAK` | Root karangan tidak cocok dengan lintasan |
-| 6 | `lintasan … tersedia? false`, dua pemalsuan `DITOLAK` | Dasar uji F4 |
-| 7 | **Sirkuit utama `DITERIMA ⚠ CELAH`**, varian `DITOLAK` | Konsekuensi keputusan 1c |
-| Ringkasan | ✅ untuk setiap baris | Hasil nyata sama dengan yang diharapkan |
+Setiap langkah mencetak **bukti teknisnya**, bukan hanya jawaban. Bacalah menurut pola berikut.
 
-Angka acak (C, root, ctx, `isOld0` penyerang) berbeda setiap kali.
+| Bagian di layar | Dari mana | Cara membacanya |
+|---|---|---|
+| `▸ Aturan 1 · circuits/nonRevocation.circom:60 · hashC.out === C;` | Baris itu dibaca dari berkas `.circom` saat dijalankan | Nomor baris dan teks aturan yang sedang diperiksa |
+| `C′ (dihitung ulang)` dan `C (input publik)` | Replika JavaScript (`hitungCPrime`) | Bila berbeda (`✘ false`), aturan 1 gagal |
+| `root′ (naik dari ujung)` dan `root (input publik)` | Replika (`naikKeAkar`) | Bila berbeda, aturan 2 gagal |
+| `keysOk (harus 0)` | Replika (`keysOk`) | `1` berarti `oldKey` sama dengan `C` pada `isOld0 = 0`: ditolak |
+| `jawaban sirkuit  DITOLAK` | `calculateWitness` pada `.wasm` sungguhan | Jawaban mesin yang sebenarnya |
+| `pesan galat sirkuit` dan baris `↳` | Pesan galat asli `.wasm`, dipetakan ke baris sumber `.circom` | Tumpukan panggilan dari yang terdalam; baris terdalam adalah aturan yang melanggar |
+| `replika ⇄ sirkuit  ✔ true` | Perbandingan keputusan replika dengan jawaban sirkuit | Menunjukkan hitungan JavaScript sama dengan perilaku sirkuit |
+
+Per langkah:
+
+| Langkah | Yang perlu Anda lihat |
+|---|---|
+| 1 | Jumlah constraint, sinyal, dan input **dibaca langsung dari `.r1cs`**; tiga selisih dihitung di layar (`(11954 − 7682) / (16 − 8) = 534`) dan dicocokkan dengan `results/fase1-constraints.json` |
+| 2 | Tiga aturan dengan nilainya; tabel **naik ke akar** (tingkat, bit kunci, sibling, hasil); `w[1], w[2], w[3]` = `C, root, ctx`; `root′` dan `ctx × ctx` hitungan JavaScript **ditemukan di witness** milik `.wasm`; `wtns.check` |
+| 3 | Hanya aturan 1 yang `✘`; baris galat menunjuk `nonRevocation.circom:60` |
+| 4 | Aturan 1 `✘` karena `C′` dihitung dari `s` milik sendiri, sedangkan `C` publik milik orang lain |
+| 5 | Hanya aturan 2 yang `✘`; galat menelusuri tiga bingkai sampai `smtverifier.circom:134` |
+| 6 | `smt.find(C).found = true`, galat pohon, pemalsuan A gagal di root′, pemalsuan B lolos root′ tetapi gagal di `keysOk` (`smtverifier.circom:128`) |
+| 7 | `t` dihitung dari dua hash daun; `(1 − t) × palsu = asli`; `st_iold + st_i0 = 1`; sirkuit utama menerima dan `wtns.check` true; varian gagal di `nonRevocationDiperbaiki.circom:41` |
+| Ringkasan | ✅ bila hasil sesuai harapan **dan** replika sama dengan sirkuit |
+
+Pilihan tampilan: `RINGKAS=1 npm run fase1` memendekkan bilangan panjang, `PENUH=1 npm run fase1` mencetak sel tabel tanpa dipendekkan. Nilai `s` dan `h` **tidak pernah dicetak**. Angka acak (C, root, ctx, `isOld0` penyerang) berbeda setiap kali.
 
 ### 9.5 Keluaran `npm run test:fase1` yang diharapkan
 
