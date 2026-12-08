@@ -1,0 +1,9 @@
+# Berkas biner: jangan pernah diubah git (konversi akhir baris akan merusak hash dan kunci)
+*.zkey binary
+*.r1cs binary
+*.wasm binary
+*.ptau binary
+
+# Berkas teks hasil trusted setup: selalu LF agar hash di results/fase2-setup.json sama di semua sistem
+*.sol text eol=lf
+build/keys/**/*.json text eol=lf

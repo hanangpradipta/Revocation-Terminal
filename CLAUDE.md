@@ -73,7 +73,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Gaya peragaan terminal (permintaan peneliti)
 
-Peragaan harus menampilkan **bukti teknis nyata per langkah** (nilai antara, perhitungan ulang, pesan galat asli, baris kode sumber), bukan kalimat keterangan tetap seperti "✔ ...". Peragaan fase 1 (`scripts/lib/replika-sirkuit.js`) dan fase 2 (`scripts/lib/replika-groth16.js`) sudah memakai gaya ini; fase 0 belum diubah ke gaya yang sama. Peneliti sudah mengedit peragaan fase 0 sendiri (nilai penuh, tanpa kalimat ✔); jangan menimpanya. Berkas di komputer peneliti berakhiran baris CRLF (Windows); perbedaan CRLF di `git diff` bukan perubahan isi (gunakan `--ignore-cr-at-eol`).
+Peragaan harus menampilkan **bukti teknis nyata per langkah** (nilai antara, perhitungan ulang, pesan galat asli, baris kode sumber), bukan kalimat keterangan tetap seperti "✔ ...". Peragaan fase 1 (`scripts/lib/replika-sirkuit.js`) dan fase 2 (`scripts/lib/replika-groth16.js`) sudah memakai gaya ini; fase 0 belum diubah ke gaya yang sama. Peneliti sudah mengedit peragaan fase 0 sendiri (nilai penuh, tanpa kalimat ✔); jangan menimpanya. Berkas di komputer peneliti berakhiran baris CRLF (Windows); perbedaan CRLF di `git diff` bukan perubahan isi (gunakan `--ignore-cr-at-eol`). Hash berkas teks (.sol, .json) harus lewat `sha256Berkas` (`src/common/berkas.js`) yang menormalkan CRLF → LF; pemeriksaan hash mentah akan gagal di Windows. Uji perilaku Windows dengan mengganti `\n` menjadi `\r\n` (jangan `sed s/$/\r/`, itu menambah `\r` pada baris terakhir tanpa newline).
 
 ## Kebiasaan penjelasan
 

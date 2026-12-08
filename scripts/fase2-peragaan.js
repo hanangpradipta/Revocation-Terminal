@@ -43,7 +43,7 @@ const baris = (nama, isi) => console.log(`   ${nama.padEnd(40)} ${isi}`); // sat
 const sub = (teks) => console.log(`   ▸ ${teks}`); // sub-judul di dalam langkah
 const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
 const ms = (t0) => `${Math.round(performance.now() - t0)} ms`; // selisih waktu sejak t0, dalam milidetik
-const sha256 = (file) => crypto.createHash("sha256").update(fs.readFileSync(path.join(common.ROOT, file))).digest("hex"); // hash berkas (alamat relatif)
+const sha256 = (file) => common.sha256Berkas(path.join(common.ROOT, file)); // hash berkas (alamat relatif); berkas teks dinormalkan ke LF agar tahan CRLF Windows
 const sepakat = (...v) => v.every((x) => x === v[0]); // apakah semua jalur memberi jawaban yang sama?
 
 /** Menjalankan fungsi sambil menyenyapkan keluaran konsol (sirkuit mencetak "ERROR" saat menolak input). */

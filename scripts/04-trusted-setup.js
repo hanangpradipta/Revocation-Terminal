@@ -33,6 +33,7 @@ const path = require("path"); // menyusun alamat berkas
 const crypto = require("crypto"); // entropi acak dan hash SHA-256
 const { execFileSync } = require("child_process"); // menjalankan snarkjs versi baris perintah
 const { ROOT, DEPTHS, PTAU_FILE, circuitPaths } = require("../src/common/paths"); // lokasi berkas
+const { sha256Berkas } = require("../src/common/berkas"); // hash berkas yang tahan perbedaan CRLF/LF
 
 /** Lokasi program baris perintah snarkjs di node_modules. */
 const SNARKJS_CLI = path.join(ROOT, "node_modules", "snarkjs", "build", "cli.cjs"); // berkas yang dijalankan Node.js
@@ -52,9 +53,9 @@ function snarkjs(args) { // membungkus pemanggilan snarkjs CLI
   execFileSync(process.execPath, [SNARKJS_CLI, ...args], { stdio: "inherit" }); // process.execPath = program node yang sedang berjalan
 }
 
-/** Hash SHA-256 sebuah berkas, untuk dicatat di results/fase2-setup.json. */
+/** Hash SHA-256 sebuah berkas, untuk dicatat di results/fase2-setup.json (berkas teks dinormalkan ke LF). */
 function sha256File(file) { // hash berkas
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"); // hash heksadesimal
+  return sha256Berkas(file); // berkas teks (.sol, .json) di-hash setelah CRLF → LF; berkas biner apa adanya
 }
 
 /** Menjalankan seluruh langkah setup untuk satu kedalaman; mengembalikan catatan hash. */

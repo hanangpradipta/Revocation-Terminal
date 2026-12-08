@@ -19,7 +19,6 @@
 
 const fs = require("fs"); // membaca berkas
 const path = require("path"); // menyusun alamat berkas
-const crypto = require("crypto"); // hash SHA-256
 const { expect } = require("chai"); // pernyataan tes
 const hre = require("hardhat"); // lingkungan Hardhat: jaringan lokal dan hasil kompilasi kontrak
 const { ethers } = require("ethers"); // ethers.js: mendeploy dan memanggil kontrak
@@ -32,6 +31,7 @@ const { // fungsi yang dipakai, dari src/common
   verifyProofOffChain, // pemeriksa bukti off-chain
   loadVerificationKey, // pembaca verification key
   toSolidityProof, // pengubah format bukti untuk kontrak
+  sha256Berkas, // hash berkas yang tahan perbedaan CRLF/LF
 } = require("../src/common"); // semua diambil dari pintu masuk src/common/index.js
 const { // pembantu tes
   makeCredential, // membuat kredensial
@@ -45,7 +45,7 @@ const { // pembantu tes
 const setupRecord = JSON.parse(fs.readFileSync(path.join(ROOT, "results", "fase2-setup.json"), "utf8")); // catatan resmi trusted setup
 
 /** Hash SHA-256 berkas (alamat relatif terhadap folder utama), untuk dicocokkan dengan catatan setup. */
-const sha256 = (file) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, file))).digest("hex"); // hash heksadesimal
+const sha256 = (file) => sha256Berkas(path.join(ROOT, file)); // hash heksadesimal; berkas teks dinormalkan ke LF agar tahan CRLF Windows
 
 /**
  * Mendeploy kontrak Verifier hasil kompilasi Hardhat ke jaringan lokal (di dalam proses ini).

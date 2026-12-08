@@ -16,5 +16,6 @@ module.exports = { // semua ekspor dikumpulkan di satu objek
   ...require("./context"), // generateNonce, computeContext (ctx)
   ...require("./revocationTree"), // RevocationTree (Sparse Merkle Tree pencabutan)
   ...require("./paths"), // ROOT, DEPTHS, MAIN_DEPTH, circuitPaths
-  ...require("./zk"), // buildCircuitInput, calculateWitness (fase 1)
+  ...require("./zk"), // buildCircuitInput, calculateWitness (fase 1); generateProof dan verifikasi (fase 2)
+  ...require("./berkas"), // sha256Berkas: hash berkas yang tahan perbedaan CRLF/LF (fase 2)
 };

@@ -110,6 +110,8 @@ scripts/
   04-trusted-setup.js          setup fase 2 untuk 4 kedalaman
   fase2-peragaan.js            peragaan 8 langkah (npm run fase2), menampilkan bukti teknis tiap langkah
   lib/replika-groth16.js       replika verifikasi Groth16 di JavaScript dan pemanggil precompile EVM
+src/common/berkas.js           sha256Berkas: hash berkas yang tahan perbedaan akhir baris CRLF/LF
+.gitattributes                 menandai .zkey/.r1cs/.wasm/.ptau sebagai biner, .sol dan vkey sebagai LF
 src/common/
   paths.js                     (diperluas) lokasi ptau, kunci, kontrak Verifier
   zk.js                        (diperluas) generateProof, verifikasi, format kontrak
@@ -197,6 +199,14 @@ Setiap langkah mencetak nilai yang dihitung, bukan kalimat keterangan tetap.
 | Langkah 7 | 253 | `s` salah: tahap tempat berhenti, galat asli, baris sumber |
 | Langkah 8 | 274 | **TAMBAHAN**: aritmetika `t`, bukti dari witness serangan, diterima semua jalur |
 | Ringkasan | 302 | ✅ bila hasil sesuai harapan **dan** semua jalur sepakat |
+
+### `src/common/berkas.js`
+
+| Fungsi | Baris | Penjelasan |
+|---|---|---|
+| `sha256Berkas(file)` | 25 | Hash SHA-256 berkas. Berkas **teks** (`.sol`, `.json`) dinormalkan CRLF → LF lebih dulu; berkas **biner** (`.zkey`, `.r1cs`) di-hash apa adanya. Dipakai skrip 04 (mencatat), tes, dan peragaan (memeriksa) |
+
+Mengapa perlu: git di Windows mengubah berkas teks menjadi akhir baris CRLF saat checkout. Isinya sama, tetapi byte-nya berbeda, sehingga hash berubah dan pemeriksaan "berkas utuh" gagal padahal tidak ada yang rusak.
 
 ### `scripts/lib/replika-groth16.js`
 
@@ -417,4 +427,5 @@ Setup ulang menghasilkan kunci **baru** (entropi acak). Akibatnya hash di `resul
 | Tes "kunci dibuat untuk sirkuit yang sekarang" gagal | Sirkuit atau `.r1cs` berubah tanpa setup ulang | Jalankan `npm run setup:groth16` (kunci baru), atau kembalikan sirkuit |
 | Hardhat gagal mengunduh compiler | Tidak ada internet saat pertama kali | Sambungkan internet, jalankan lagi; setelah di-cache tidak perlu internet |
 | `Cannot find module '…/build/keys/…'` | Berkas kunci belum ada | `git pull` |
+| Peragaan langkah 1 menampilkan `❌ RUSAK`, atau tes "hash … sama dengan catatan" gagal di **Windows** | Git di Windows mengubah `.sol` dan `.json` menjadi CRLF sehingga hash byte-nya berbeda | `git pull` (hash kini dinormalkan ke LF dan ada `.gitattributes`). Memeriksa penyebabnya: `file contracts/verifiers/Verifier_d8.sol` menampilkan "with CRLF line terminators" |
 | `npm test` lebih lama dari fase 1 | Pembuatan bukti Groth16 dan kompilasi kontrak | Normal (±20 detik untuk 68 tes) |
