@@ -48,7 +48,7 @@ Keputusan fase 4 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat
 
 Usulan penyesuaian Excel `Rencana_Data_Percobaan_Paper_ZKP_Revocation.xlsx` tanpa mengubah Bab I–III ada di `docs/penyesuaian-rencana-data.md` (keputusan 4a–4c di sana, belum dijawab peneliti: tidak menambah `registerIssuer`, butir E10-09, benchmark E4 awal). Catatan: 4a–4c adalah usulan Excel, 4d–4e adalah penambahan uji fase 4.
 
-Catatan teknis fase 4: pustaka terkunci `did-resolver` 5.0.1, `ethr-did-resolver` 14.1.4, `ethr-did-registry` 2.0.0, `jose` 5.10.0, `express` 5.3.0 (mengikuti repositori lama; cocokkan dengan Tabel 3.11). Akun uji Hardhat memakai mnemonic publik (jangan untuk Sepolia). Peragaan `hardhat run` memanggil `process.exit` karena koneksi keep-alive `fetch`. Kode fase 4 diadaptasi dari repositori lama `Revocation-Blockchain.V1` (branch `terminal`, tidak diubah).
+Catatan teknis fase 4: pustaka terkunci `did-resolver` 5.0.1, `ethr-did-resolver` 14.1.4, `ethr-did-registry` 2.0.0, `jose` 5.10.0, `express` 5.3.0 (mengikuti repositori lama; cocokkan dengan Tabel 3.11). Akun uji Hardhat memakai mnemonic publik (jangan untuk Sepolia). Peragaan `hardhat run` memanggil `process.exit` karena koneksi keep-alive `fetch`. Peragaan fase 4 interaktif (permintaan peneliti): setiap pertukaran data diawali "▶ AKSI dari → ke" dan menunggu Enter (18 aksi); `LANGSUNG=1` atau keluaran non-terminal menjalankan tanpa jeda; Hardhat menolak opsi `--langsung`. Fase 5 sebaiknya meneruskan pola ini. Kode fase 4 diadaptasi dari repositori lama `Revocation-Blockchain.V1` (branch `terminal`, tidak diubah).
 
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 

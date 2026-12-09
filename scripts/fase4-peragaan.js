@@ -11,7 +11,9 @@
  *
  * CATATAN (aturan 5 dan 6): waktu di sini HANYA gambaran, bukan data Bab IV. Nilai s dan h tidak pernah dicetak.
  *
- * Cara menjalankan:  npm run fase4   (memakai `hardhat run` agar EVM lokal tersedia)
+ * Cara menjalankan:  npm run fase4              interaktif: SETIAP pertukaran data diawali "▶ AKSI dari → ke: isi" dan menunggu Enter
+ *                    LANGSUNG=1 npm run fase4      semua langkah berjalan tanpa jeda (juga otomatis bila bukan terminal)
+ *                    (PowerShell: $env:LANGSUNG=1; npm run fase4)
  *                    RINGKAS=1 memendekkan bilangan panjang
  */
 
@@ -38,6 +40,14 @@ const baris = (nama, isi) => console.log(`   ${nama.padEnd(40)} ${isi}`); // sat
 const sub = (teks) => console.log(`   ▸ ${teks}`); // sub-judul di dalam langkah
 const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms)); // menunggu (log layanan ditulis setelah jawaban terkirim)
+const langsung = Boolean(process.env.LANGSUNG) || !process.stdin.isTTY; // true = jalankan semua tanpa jeda (LANGSUNG=1, atau otomatis bila bukan terminal interaktif); Hardhat menolak opsi --langsung, jadi memakai variabel lingkungan
+const rl = langsung ? null : require("readline").createInterface({ input: process.stdin, output: process.stdout }); // pembaca Enter dari papan ketik
+/** Jeda sebelum satu pertukaran data: menampilkan siapa → siapa dan apa isinya, lalu menunggu Enter. */
+const aksi = async (dari, ke, isi) => { // satu aksi = satu pertukaran data atau satu perintah
+  console.log(`\n   ▶ AKSI  ${dari} → ${ke}: ${isi}`); // apa yang akan terjadi
+  if (!rl) return; // mode langsung: tanpa jeda
+  await new Promise((r) => rl.question("     [Enter] jalankan aksi ini… ", () => r())); // tunggu peneliti
+};
 const ringkasGalat = (e) => `${e.name || "Error"}: ${String(e.message).split("\n")[0]}`; // galat asli, satu baris
 
 async function main() { // fungsi utama: seluruh peragaan
@@ -56,6 +66,7 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("jaringan lokal (chainId)", `${sys.chainId}  → heksadesimal ${common.chainIdHex(sys.chainId)}`); // chainId dalam dua bentuk
   baris("kunci publik terkompresi issuer 1", uni.wallet.signingKey.compressedPublicKey); // 33 byte
   baris("DID issuer 1", uni.did); // did:ethr:<chainId>:<kunci publik>
+  await aksi("Siapa saja", "Registri DID", "membaca dokumen DID issuer 1 dari blockchain (eth_call, tanpa transaksi)"); // jeda sebelum resolusi DID
   const dok = await sys.resolver.resolve(uni.did); // BACA registri ERC-1056 di blockchain → dokumen DID
   baris("didResolutionMetadata", JSON.stringify(dok.didResolutionMetadata)); // bila ada galat, tercetak di sini
   baris("id dokumen DID", dok.didDocument.id); // harus sama dengan DID
@@ -72,11 +83,14 @@ async function main() { // fungsi utama: seluruh peragaan
   /* ===== Langkah 2 ===== */
   judul("2. Penerbitan: holder membuat s dan h, issuer membuat C dan VC   [BPS-1]"); // judul langkah 2
   const blokSebelum = await provider.getBlockNumber(); // nomor blok sebelum penerbitan
+  await aksi("Holder", "(lokal)", "membuat rahasia s dan h = Poseidon(s); s tidak keluar dari dompet"); // jeda sebelum s dan h
   const { requestId, h } = await andi.prepareIssuance(); // holder: s baru lalu h = Poseidon(s)
   baris("h = Poseidon(s)", `bilangan ${h.toString(2).length} bit < FIELD_P? ${tf(h < common.FIELD_P)}   (nilai s dan h tidak dicetak)`); // hanya sifat h
+  await aksi("Holder", "Issuer", "mengirim h; issuer membuat credId, C, dan VC bertanda tangan ES256K"); // jeda sebelum penerbitan
   const { vcJwt, credId, C } = await uni.issue({ h, subject: SAMPLE_SUBJECTS.ijazah(andi.name) }); // issuer: credId, C, VC bertanda tangan
   baris("credId (issuer)", ANGKA(credId)); // nomor kredensial acak
   baris("C = Poseidon(credId, issuerId, schemaId, h)", ANGKA(C)); // commitment
+  await aksi("Issuer", "Holder", "mengirim VC + credId; holder memeriksa tanda tangan dan menghitung ulang C dengan h miliknya"); // jeda sebelum penerimaan
   const cred = await andi.receiveCredential(requestId, { vcJwt, credId, issuerUrl: uni.url }); // holder: periksa VC, hitung ulang C, simpan
   const C2 = await common.computeCommitment({ credId, issuerId: common.addressToField(uni.address), schemaId: 1n, h }); // hitung ulang di sini
   baris("hitung ulang C di peragaan = C pada VC?", `${tf(C2 === C && cred.vc.credentialStatus.commitment === C.toString())}   (holder juga menghitung ulang dengan h miliknya)`); // tiga hitungan sama
@@ -87,6 +101,7 @@ async function main() { // fungsi utama: seluruh peragaan
 
   /* ===== Langkah 3 ===== */
   judul("3. VC dibongkar dan tanda tangannya diperiksa dua kali   [W3C VC 2.0, ES256K]"); // judul langkah 3
+  await aksi("(pemeriksaan)", "VC", "membongkar JWS dan memeriksa tanda tangan dengan dua pemeriksa berbeda"); // jeda sebelum pembongkaran
   const jws = bongkarJws(vcJwt); // pecah JWS menjadi header, isi, tanda tangan
   baris("panjang VC (JWS compact)", `${vcJwt.length} karakter, tiga bagian dipisah titik`); // ukuran
   baris("header", JSON.stringify(jws.header)); // alg, typ, kid
@@ -114,10 +129,12 @@ async function main() { // fungsi utama: seluruh peragaan
   };
   baris("alamat layanan issuer 1", uni.url); // localhost dengan port acak
   baris("GET /info", JSON.stringify(await (await fetch(`${uni.url}/info`)).json()).replace(uni.did, hs(uni.did))); // identitas publik
+  await aksi("Pihak tanpa h", "Issuer (HTTP)", "POST /path hanya dengan C, seperti verifier atau penyerang"); // jeda sebelum permintaan tanpa h
   const bukanHolder = await post({ C: C.toString() }); // hanya C, seperti verifier
   baris("POST /path  {C}", `HTTP ${bukanHolder.status} ${JSON.stringify(bukanHolder.body)}`); // ditolak
   const hSalah = await post({ C: C.toString(), h: "123" }); // h salah
   baris("POST /path  {C, h salah}", `HTTP ${hSalah.status} ${JSON.stringify(hSalah.body)}`); // ditolak
+  await aksi("Holder", "Issuer (HTTP)", "POST /path dengan C dan h yang benar (jadwal sekali sehari)"); // jeda sebelum permintaan sah
   const sah = await post({ C: C.toString(), h: h.toString() }); // C dan h benar
   baris("POST /path  {C, h benar}", `HTTP ${sah.status}  isi: ${Object.keys(sah.body).join(", ")}`); // dilayani
   baris("epoch / root lintasan", `${sah.body.epoch} / ${singkat(sah.body.root)}   root = root pohon issuer? ${tf(sah.body.root === uni.tree.root.toString())}`); // lintasan dibuat dari pohon terkini
@@ -135,6 +152,7 @@ async function main() { // fungsi utama: seluruh peragaan
 
   /* ===== Langkah 5 ===== */
   judul("5. Presentasi: permintaan verifier, ctx, bukti Groth16   [BPS-3 langkah 1–5]"); // judul langkah 5
+  await aksi("Verifier", "Holder", "mengirim permintaan: nonce acak + tanda tangan EIP-191"); // jeda sebelum permintaan verifier
   const req = await vA.createRequest(); // verifier: nonce baru + tanda tangan EIP-191
   baris("nonce (verifier)", ANGKA(req.nonce)); // nonce acak
   baris("verifierId", req.verifierId); // alamat verifier
@@ -144,6 +162,7 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("penanda tangan dipulihkan = verifierId?", `${tf(penanda === req.verifierId)}   holder.verifyRequest: ${tf(andi.verifyRequest(req))}`); // holder yakin asal permintaan
   const ctxV = await common.computeContext(BigInt(req.nonce), common.addressToField(vA.address)); // ctx versi verifier
   baris("ctx = Poseidon(nonce, verifierId)", ANGKA(ctxV)); // konteks sesi
+  await aksi("Holder", "Verifier", "membuat bukti Groth16 untuk [C, root, ctx] (±1,5 detik) lalu menyerahkan VC + bukti + root"); // jeda sebelum bukti
   const t0 = process.hrtime.bigint(); // stopwatch
   const { presentation, timings } = await andi.present(cred.id, req); // holder: bukti Groth16
   baris("waktu present (witness + bukti)", `${(Number(process.hrtime.bigint() - t0) / 1e6).toFixed(0)} ms   (gambaran saja, bukan data Bab IV)`); // lama
@@ -156,6 +175,7 @@ async function main() { // fungsi utama: seluruh peragaan
 
   /* ===== Langkah 6 ===== */
   judul("6. Verifier memeriksa, langkah demi langkah   [Algoritma 3.3 baris 2–8]"); // judul langkah 6
+  await aksi("Verifier", "Registry (eth_call)", "menjalankan Algoritma 3.3: nonce, tanda tangan VC, masa berlaku, ctx, lalu check()"); // jeda sebelum verifikasi
   const blokV = await provider.getBlockNumber(); // blok sebelum verifikasi
   const logV = uni.log.length; // permintaan ke issuer sebelum verifikasi
   const keputusan = await vA.verifyPresentation(presentation, { nonce: req.nonce, mode: "eth_call" }); // jalur eth_call
@@ -182,6 +202,7 @@ async function main() { // fungsi utama: seluruh peragaan
     baris(nama, `${k.accepted ? "DITERIMA" : "DITOLAK"} di langkah "${akhir.step}"`); // keputusan
     baris("   alasan", akhir.detail); // pesan asli
   };
+  await aksi("Penyerang", "Verifier", "uji penolakan: bukti dipakai ulang (F6), ke verifier lain (F5), VC diubah dan kunci pemalsu (F9), kedaluwarsa (F10)"); // jeda sebelum uji penolakan
   const ulang = await siap(); // bukti baru untuk uji replay
   await vA.verifyPresentation(ulang.p, { nonce: ulang.r.nonce }); // pemakaian pertama (diterima)
   const kReplay = await vA.verifyPresentation(ulang.p, { nonce: ulang.r.nonce }); // pemakaian kedua: nonce sudah dibakar
@@ -216,6 +237,7 @@ async function main() { // fungsi utama: seluruh peragaan
 
   /* ===== Langkah 8 ===== */
   judul("8. Pencabutan satu hari penuh: antrean, updateRoot, dan masa toleransi   [BPS-4]"); // judul langkah 8
+  await aksi("Holder", "(lokal)", "membuat dua bukti SEBELUM kredensial dicabut (untuk menguji masa toleransi)"); // jeda sebelum bukti lama
   const reqLama1 = await vA.createRequest(); // permintaan untuk bukti lama pertama
   const reqLama2 = await vA.createRequest(); // permintaan untuk bukti lama kedua
   const { presentation: lama1 } = await andi.present(cred.id, reqLama1); // bukti dibuat SEBELUM pencabutan
@@ -224,6 +246,7 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("revoke(credId)", `${uni.revoke(credId)}   status ${uni.records.get(credId.toString()).status}   antrean ${uni.pendingRevocations.length}`); // dicatat, belum berlaku
   baris("root pohon setelah revoke, sebelum publish", `${singkat(uni.tree.root)}   = root sebelumnya? ${tf(uni.tree.root === rootSebelum)}`); // belum berubah
   const epochSebelum = await registry.epoch(uni.address); // epoch sebelum publikasi
+  await aksi("Issuer", "Registry", "revoke sudah diantre; publishRoot memasukkan ke pohon dan mengirim TRANSAKSI updateRoot, lalu holder mengambil lintasan baru"); // jeda sebelum pergantian hari
   const hari2 = await sys.advanceDay(); // publishRoot semua issuer + holder sinkron
   const pub = hari2[0]; // catatan publikasi issuer 1
   baris("publishRoot issuer 1", `epoch ${epochSebelum} → ${pub.epoch} · pencabutan ${pub.revokedCount} · gas ${pub.gasUsed} · tx ${hs(pub.txHash)}`); // transaksi updateRoot
@@ -239,9 +262,12 @@ async function main() { // fungsi utama: seluruh peragaan
     galatHolder = ringkasGalat(e); // pesan asli
   }
   baris("holder membuat bukti baru", galatHolder); // F4
+  await aksi("Holder", "Verifier", "mengajukan bukti lama di epoch 2 (root e−1 masih dalam jendela)"); // jeda sebelum bukti lama e−1
   const kE1 = await vA.verifyPresentation(lama1, { nonce: reqLama1.nonce }); // bukti lama di epoch 2 (e−1)
   baris("bukti lama diajukan di epoch 2 (root e−1)", `${kE1.accepted ? "DITERIMA" : "DITOLAK"}   ${kE1.steps.at(-1).detail}`); // masa toleransi
+  await aksi("Issuer", "Registry", "pergantian hari ke epoch 3: updateRoot lagi"); // jeda sebelum epoch 3
   await sys.advanceDay(); // epoch 3: root lama keluar dari jendela
+  await aksi("Holder", "Verifier", "mengajukan bukti lama di epoch 3 (root e−2 di luar jendela)"); // jeda sebelum bukti lama e−2
   const kE2 = await vA.verifyPresentation(lama2, { nonce: reqLama2.nonce }); // bukti lama di epoch 3 (e−2)
   baris("bukti lama diajukan di epoch 3 (root e−2)", `${kE2.accepted ? "DITERIMA" : "DITOLAK"}   ${kE2.steps.at(-1).detail}`); // di luar jendela
   baris("urutan (bukti baru / lama e−1 / lama e−2)", `mustahil → ${kE1.accepted} → ${kE2.accepted}`); // pola tiga tahap
@@ -251,6 +277,7 @@ async function main() { // fungsi utama: seluruh peragaan
   judul("9. Issuer dimatikan: verifikasi tetap berjalan   [kriteria P5]"); // judul langkah 9
   const bukti9 = await sys.issueTo(sari, lpk, SAMPLE_SUBJECTS.sertifikat(sari.name), "2027-10-01T00:00:00Z"); // sertifikat yang berlaku
   await sari.syncPaths(); // lintasan diambil sebelum issuer mati
+  await aksi("Operator", "Layanan issuer", "mematikan semua server HTTP issuer, lalu holder dan verifier bekerja tanpa issuer"); // jeda sebelum mematikan issuer
   await sys.stop(); // semua layanan issuer dimatikan
   let galatKoneksi = ""; // pesan galat koneksi
   try {
@@ -271,6 +298,7 @@ async function main() { // fungsi utama: seluruh peragaan
   judul("10. TAMBAHAN di luar Bab III: celah isOld0 dengan root yang terdaftar   [keputusan 1c dan 4d]"); // judul langkah 10
   baris("status kredensial Andi di issuer", `${uni.records.get(credId.toString()).status}   (jalur resmi: ${JSON.stringify(jawabCabut.body)})`); // tertutup
   baris("root terkini terdaftar di Registry?", `${singkat(uni.tree.root)}   isValidRoot ${tf(await registry.isValidRoot(uni.address, uni.tree.root))}`); // syarat yang sebelumnya belum dapat diuji
+  await aksi("Penyerang", "Verifier", "bukti dari witness serangan isOld0 untuk kredensial yang sudah DICABUT (root terdaftar)"); // jeda sebelum serangan
   const rA = await vA.createRequest(); // permintaan verifier
   const ctxA = await common.computeContext(BigInt(rA.nonce), common.addressToField(vA.address)); // ctx sesi
   const inc = await uni.tree.getInclusionPath(C); // SIMULASI: siblings jalur C (belum dianalisis bagaimana penyerang mendapatkannya)

@@ -277,6 +277,20 @@ npm run test:fase4
 npm run fase4
 ```
 
+**Mode interaktif (bawaan).** `npm run fase4` berhenti **sebelum setiap pertukaran data** dan menampilkan siapa mengirim ke siapa, misalnya `▶ AKSI  Holder → Issuer: mengirim h; …`, lalu menunggu **Enter**. Dengan begitu setiap pertukaran terlihat sendiri-sendiri, tidak sebagai satu log panjang. Ada 18 aksi. Untuk menjalankan semuanya tanpa jeda:
+
+```bash
+LANGSUNG=1 npm run fase4
+```
+
+Di PowerShell Windows:
+
+```bash
+$env:LANGSUNG=1; npm run fase4
+```
+
+Mode tanpa jeda juga otomatis dipakai bila keluaran dialihkan ke berkas atau pipa (bukan terminal interaktif). Opsi `--langsung` tidak dipakai karena Hardhat menolak opsi yang tidak dikenalnya.
+
 Fase ini menambah lima pustaka (jose, did-resolver, ethr-did-resolver, ethr-did-registry, express), jadi `npm ci` wajib dijalankan sekali setelah `git pull`.
 
 ### 9.2 Cara membaca keluaran `npm run fase4`
@@ -335,4 +349,5 @@ Angka acak (credId, C, nonce, root, tanda tangan) berbeda setiap kali. Waktu dan
 | `npm run fase4` tidak kembali ke prompt | Koneksi HTTP keep-alive menahan proses | Tidak terjadi pada versi ini (ada `process.exit`); bila terjadi, tekan `Ctrl+C` |
 | `Artefak … belum ada` | Kontrak belum dikompilasi | `npm run contracts:compile` |
 | Pembacaan setelah transaksi tampak basi | Cache `ethers` 250 ms | Pakai provider dengan `{ cacheTimeout: -1 }` (sudah di tes dan peragaan) |
+| `HardhatError: HH305: Unrecognized param` | Opsi tambahan di belakang `npm run fase4 --` ditolak Hardhat | Pakai variabel `LANGSUNG=1`, bukan opsi |
 | Tes lambat (±45 detik) | Setiap bukti ±1 detik, ada belasan bukti | Normal |
