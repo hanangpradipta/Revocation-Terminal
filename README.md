@@ -33,6 +33,7 @@ Fase berikutnya baru dibuat setelah fase sebelumnya Anda pahami.
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | [fase-4-aplikasi.md](docs/fase-4-aplikasi.md) | ✔ |
 | 5 | Alur end-to-end di terminal | [fase-5-alur.md](docs/fase-5-alur.md) | ✔ |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 | [fase-6-uji.md](docs/fase-6-uji.md) | ✔ |
+| 7 | Benchmark (H1, RQ3): alat ukur | [fase-7-benchmark.md](docs/fase-7-benchmark.md) | ✔ alat; angka resmi dari laptop uji |
 | 5 | Alur end-to-end di terminal | — | belum |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 | — | belum |
 | 7 | Benchmark (H1) | — | belum |
@@ -75,6 +76,10 @@ npm test
 | `npm run test:fase5` | 13 tes alur end-to-end | 5 |
 | `npm run fase6` | Peragaan interaktif data sintetis, F1–F10, P1–P5 | 6 |
 | `npm run test:fase6` | 22 tes (data, F1–F10, P1–P5, tambahan 6a); menulis `results/fase6-*` | 6 |
+| `npm run fase7` | Peragaan interaktif benchmark ukuran kecil (tidak menulis `results/`) | 7 |
+| `npm run test:fase7` | 19 tes alat benchmark | 7 |
+| `npm run bench` | Benchmark resmi E0/E4/E6/E8 → `results/fase7/` (di laptop uji) | 7 |
+| `npm run bench:e7` | Uji menyeluruh E7, 1.200 kredensial × 3 skenario (jam) | 7 |
 | `npm run data:generate` | Membangkitkan ulang data sintetis (seed 20261112) | 6 |
 | `npm run contracts:compile` | Mengompilasi kontrak (otomatis di `npm test`) | 2–3 |
 | `npm test` | Semua tes yang sudah ada (151) | semua |
@@ -93,11 +98,11 @@ src/verifier/        Verifier, Algoritma 3.3 (fase 4)
 src/app/             perakit sistem lokal (fase 4), dataset (fase 6)
 src/scenarios/       lingkungan uji, F1–F10, P1–P5 (fase 6)
 data/synthetic/      data sintetis + manifest hash (fase 6)
-scripts/             00-fondasi.js, fase1/2/3/4-peragaan.js, fase5-alur.js, fase6-peragaan.js, 06-generate-data.js · 01-04 (kompilasi, Circomspect, ptau, setup)
+scripts/             00-fondasi.js, fase1/2/3/4-peragaan.js, fase5-alur.js, fase6/7-peragaan.js, 06-generate-data.js, 07-benchmark.js, 07-e2e.js · 01-04 (kompilasi, Circomspect, ptau, setup)
 build/circuits/      hasil kompilasi sirkuit (.r1cs, .wasm)
 build/keys/          proving key dan verification key per kedalaman (fase 2)
 results/             hasil terukur (constraint, Circomspect) dan catatan setup
-test/                fase0…fase6 (*.test.js) + helpers/fixtures.js
+test/                fase0…fase7 (*.test.js) + helpers/fixtures.js
 docs/                dokumen per fase
 hardhat.config.js    penjalan tes dan kompilasi kontrak
 ```

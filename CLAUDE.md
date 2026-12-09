@@ -59,6 +59,17 @@ Keputusan fase 6 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa mem
 
 Catatan fase 6: data sintetis identik dengan repositori lama (hash manifest sama; seed 20261112). H3 = F1–F9 sesuai (F10 terpisah) dan skor P = jumlah P lolos: aturan dari kode referensi, **peneliti perlu mencocokkan dengan Bab III**. F9 diuji dua varian (isi diubah, kunci lain). `results/fase6-*.json` berisi `generatedAt`; tes menimpanya tiap jalan (seperti `fase3-gas.json`): `git checkout results/` bila bukan data Bab IV yang dimaksud. P4 memakai `Math.random`.
 
+Keputusan fase 7 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa memengaruhi desain):
+
+| No | Penambahan di luar Bab III | Status |
+|---|---|---|
+| 7a | Seri B (ijazah vs sertifikat) dan seri C (pohon berisi 10/50/100 pencabutan) pada E4 | Menunggu persetujuan |
+| 7b | Pengukuran sisi issuer E6 (sisip, ukuran, bangun ulang, lintasan, latensi HTTP) | Menunggu persetujuan |
+| 7c | Uji menyeluruh E7 (1.200 kredensial × 3 skenario, TP/TN/FP/FN, dua jalur verifikasi) | Menunggu persetujuan |
+| 7d | Pembanding status eksplisit (`contracts/baseline/ExplicitStatus.sol`) dan Bitstring analitik (GZIP nyata) | Menunggu persetujuan |
+
+Catatan fase 7: **konflik ambang H1** belum diputuskan: kode referensi = median waktu bukti d=32 ≤ 1000 ms dan Δ constraint konstan; Excel A1 = median total (witness+bukti) ≤ 1,0 s. `results/fase7/h1.json` memuat keduanya; peneliti mencocokkan dengan Tabel 3.10 SEBELUM run resmi. Angka resmi hanya dari laptop peneliti (isi `BENCH_DAYA/MODE/APLIKASI/SUHU_AWAL/FREKUENSI_AWAL`); hasil cloud tidak di-commit; tes menulis ke memori. Seri pembuktian lewat proses anak (`scripts/lib/bench-worker.js`) agar RAM puncak bersih. Banding gas pada gas eksekusi. Gas deterministik: `updateRoot` eksekusi 48.776 / 34.476 / 17.376 (pertama / root berubah / tunak), `check()` estimateGas 235.979, verifyProof 226.142.
+
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
 **Kebocoran terbatas ke holder lewat lintasan non-inklusi.** Bila jalur C berakhir di daun lain (`isOld0 = 0`), lintasan memuat `oldKey`/`oldValue` daun itu: daun genesis (publik, tidak sensitif) **atau commitment C milik kredensial yang sudah dicabut**. Yang bocor hanya nilai C (tanpa atribut/identitas), hanya ke holder yang memiliki h, dan tidak ke verifier (input privat sirkuit). Holder yang meminta berulang dapat mengumpulkan beberapa C yang dicabut dan memperkirakan jumlah pencabutan; bila ia mengenal C milik orang lain, ia dapat memastikan orang itu dicabut. **Belum diperiksa** apakah Bab III sudah membahasnya. Uji P3 hanya memeriksa blockchain dan pihak tanpa autentikasi, jadi tidak mencakup ini. **Sudah diukur di fase 6 (keputusan 6a):** holder dengan 30 kredensial melihat 18–22 dari 100 nilai C dicabut.
@@ -83,7 +94,7 @@ Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revo
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | ✔ (menunggu peneliti) |
 | 5 | Alur end-to-end di terminal (`scripts/fase5-alur.js`, `runAlur`) | ✔ (menunggu peneliti) |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 (`src/scenarios/`, `data/synthetic/`) | ✔ (menunggu peneliti) |
-| 7 | Benchmark (H1, RQ3) di laptop uji | belum |
+| 7 | Benchmark (H1, RQ3): alat di `src/bench/`, `scripts/07-*.js` | ✔ alat (menunggu peneliti menjalankan di laptop uji) |
 | 8 | Demonstrasi Sepolia (butuh wallet peneliti + `.env`) | belum |
 | 9 | Analisis biaya/privasi, laporan | belum |
 
@@ -91,7 +102,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` (151 tes) · `npm run fase0` … `fase6` · `npm run test:fase0` … `test:fase6` · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (170 tes) · `npm run fase0` … `fase7` · `npm run test:fase0` … `test:fase7` · `npm run bench` (E0/E4/E6/E8 → `results/fase7/`, di laptop uji) · `npm run bench:e7` (uji menyeluruh, jam) · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 
