@@ -30,7 +30,7 @@ Fase berikutnya baru dibuat setelah fase sebelumnya Anda pahami.
 | 1 | Sirkuit `NonRevocation(d)`, constraint, Circomspect, serangan `isOld0` | [fase-1-sirkuit.md](docs/fase-1-sirkuit.md) | ✔ |
 | 2 | Trusted setup Groth16, kunci, kontrak Verifier, bukti sungguhan | [fase-2-trusted-setup.md](docs/fase-2-trusted-setup.md) | ✔ |
 | 3 | Kontrak `RevocationRegistry` (W = 2), `check()` lewat eth_call, gas awal | [fase-3-kontrak.md](docs/fase-3-kontrak.md) | ✔ |
-| 4 | Issuer, holder, verifier | — | belum |
+| 4 | Issuer (did:ethr, VC ES256K), holder, verifier | [fase-4-aplikasi.md](docs/fase-4-aplikasi.md) | ✔ |
 | 5 | Alur end-to-end di terminal | — | belum |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 | — | belum |
 | 7 | Benchmark (H1) | — | belum |
@@ -67,22 +67,28 @@ npm test
 | `npm run ptau:download` / `setup:groth16` | Mengunduh ptau / mengulang trusted setup (jarang diperlukan) | 2 |
 | `npm run fase3` | Peragaan kontrak Registry di jaringan lokal | 3 |
 | `npm run test:fase3` | 17 tes kontrak dan skenario Tabel 3.7 | 3 |
+| `npm run fase4` | Peragaan issuer, holder, verifier (BPS-1 s.d. BPS-4) | 4 |
+| `npm run test:fase4` | 31 tes aplikasi (F5, F6, F9, F10, P5 awal) | 4 |
 | `npm run contracts:compile` | Mengompilasi kontrak (otomatis di `npm test`) | 2–3 |
-| `npm test` | Semua tes yang sudah ada (85) | semua |
+| `npm test` | Semua tes yang sudah ada (116) | semua |
 
-## Struktur (sampai fase 3)
+## Struktur (sampai fase 4)
 
 ```
 circuits/            sirkuit Circom (NonRevocation) + main per kedalaman + varian uji
 contracts/           RevocationRegistry.sol (fase 3)
 contracts/verifiers/ kontrak Verifier hasil snarkjs, satu per kedalaman (fase 2)
 src/chain/           deploy kontrak dan pemeriksa isi blockchain (fase 3)
-src/common/          field, poseidon, commitment, context, revocationTree, paths, zk
-scripts/             00-fondasi.js, fase1/2/3-peragaan.js (peragaan) · 01-04 (kompilasi, Circomspect, ptau, setup)
+src/common/          field, poseidon, commitment, context, revocationTree, paths, zk, did, vc
+src/issuer/          Issuer (penerbitan, pencabutan, lintasan) + server HTTP (fase 4)
+src/holder/          HolderWallet (fase 4)
+src/verifier/        Verifier, Algoritma 3.3 (fase 4)
+src/app/             perakit sistem lokal (fase 4)
+scripts/             00-fondasi.js, fase1/2/3/4-peragaan.js (peragaan) · 01-04 (kompilasi, Circomspect, ptau, setup)
 build/circuits/      hasil kompilasi sirkuit (.r1cs, .wasm)
 build/keys/          proving key dan verification key per kedalaman (fase 2)
 results/             hasil terukur (constraint, Circomspect) dan catatan setup
-test/                fase0…fase3 (*.test.js) + helpers/fixtures.js
+test/                fase0…fase4 (*.test.js) + helpers/fixtures.js
 docs/                dokumen per fase
 hardhat.config.js    penjalan tes dan kompilasi kontrak
 ```

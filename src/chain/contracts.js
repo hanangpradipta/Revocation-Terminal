@@ -12,8 +12,11 @@
 
 const fs = require("fs"); // membaca berkas artefak JSON
 const path = require("path"); // menyusun alamat berkas
-const { ContractFactory, Contract } = require("ethers"); // alat deploy dan objek kontrak
+const { ContractFactory, Contract, HDNodeWallet, Mnemonic } = require("ethers"); // alat deploy, objek kontrak, dan dompet dari mnemonic
 const { ROOT } = require("../common/paths"); // folder utama proyek
+
+/** Artefak registri ERC-1056 (did:ethr) dari paket ethr-did-registry; sudah terkompilasi di dalam paket npm (fase 4). */
+const DID_REGISTRY_ARTIFACT = require("ethr-did-registry/artifacts/contracts/EthereumDIDRegistry.sol/EthereumDIDRegistry.json"); // ABI + bytecode registri DID
 
 /**
  * Membaca artefak (ABI + bytecode) hasil kompilasi Hardhat.
@@ -55,6 +58,18 @@ async function deployRevocationSystem(deployer, depth = 32) { // memasang Verifi
 }
 
 /**
+ * Men-deploy registri ERC-1056 untuk did:ethr (fase 4). HANYA untuk jaringan lokal;
+ * di Sepolia registri resmi sudah ada (SEPOLIA_DID_REGISTRY di did.js).
+ * @param {import("ethers").Signer} deployer akun yang membayar deploy
+ * @returns {Promise<Contract>}
+ */
+async function deployDidRegistry(deployer) { // memasang registri DID di jaringan lokal
+  const c = await new ContractFactory(DID_REGISTRY_ARTIFACT.abi, DID_REGISTRY_ARTIFACT.bytecode, deployer).deploy(); // TRANSAKSI: deploy registri DID
+  await c.waitForDeployment(); // tunggu sampai masuk blok
+  return c; // objek kontrak registri DID
+}
+
+/**
  * Menghubungkan ke RevocationRegistry yang sudah di-deploy.
  * @param {string} address alamat kontrak
  * @param {import("ethers").ContractRunner} runner provider (baca) atau signer (tulis)
@@ -63,10 +78,26 @@ function connectRegistry(address, runner) { // objek kontrak dari alamat yang su
   return new Contract(address, registryArtifact().abi, runner); // alamat + daftar fungsi + siapa yang memanggil
 }
 
+/**
+ * Wallet akun bawaan jaringan lokal Hardhat (mnemonic standar "test test ... junk", fase 4).
+ * Kunci privat akun ini DIKETAHUI SEMUA ORANG, jadi hanya untuk jaringan lokal: dibutuhkan untuk
+ * membuat DID dan menandatangani VC dengan kunci yang sungguh ada. JANGAN dipakai di Sepolia.
+ * @param {import("ethers").Provider} provider jaringan lokal
+ * @param {number} count jumlah akun
+ */
+function localWallets(provider, count = 10) { // membuat wallet dengan kunci privat dari mnemonic publik
+  const mnemonic = Mnemonic.fromPhrase("test test test test test test test test test test test junk"); // mnemonic PUBLIK bawaan Hardhat
+  return Array.from({ length: count }, (_, i) => // buat `count` akun ...
+    HDNodeWallet.fromMnemonic(mnemonic, `m/44'/60'/0'/0/${i}`).connect(provider) // ... akun ke-i menurut jalur standar Ethereum, tersambung ke jaringan
+  );
+}
+
 module.exports = { // fungsi yang boleh dipakai file lain
   loadArtifact, // pembaca artefak
   registryArtifact, // artefak Registry
   verifierArtifact, // artefak Verifier
   deployRevocationSystem, // deploy Verifier + Registry
+  deployDidRegistry, // deploy registri DID lokal (fase 4)
+  localWallets, // wallet akun uji Hardhat (fase 4)
   connectRegistry, // sambung ke Registry yang sudah ada
 };
