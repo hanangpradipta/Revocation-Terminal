@@ -25,7 +25,10 @@
     "test:fase2": "hardhat test test/fase2-setup.test.js",
     "test:fase3": "hardhat test test/fase3-registry.test.js",
     "test:fase4": "hardhat test test/fase4-app.test.js",
-    "test:fase5": "hardhat test test/fase5-alur.test.js"
+    "test:fase5": "hardhat test test/fase5-alur.test.js",
+    "test:fase6": "hardhat test test/fase6-data.test.js test/fase6-functional.test.js test/fase6-privacy.test.js test/fase6-lintasan-holder.test.js",
+    "data:generate": "node scripts/06-generate-data.js",
+    "fase6": "hardhat run scripts/fase6-peragaan.js"
   },
   "dependencies": {
     "circomlib": "2.0.5",

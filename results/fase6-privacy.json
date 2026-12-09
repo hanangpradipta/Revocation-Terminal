@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-09T17:08:52.701Z",
+  "rows": [
+    {
+      "code": "P1",
+      "attacker": "Verifier honest-but-curious",
+      "attempt": "Setelah sesi berakhir, verifier yang memegang C meminta lintasan Merkle untuk C ke layanan issuer dan mencoba membuat bukti baru tanpa s",
+      "passWhen": "Kedua upaya gagal",
+      "result": "LOLOS",
+      "evidence": "sesi awal diterima: true; POST /path tanpa h → 401; dengan h tebakan → 401; bukti tanpa s → gagal",
+      "passed": true
+    },
+    {
+      "code": "P2",
+      "attacker": "Pengamat pasif on-chain",
+      "attempt": "Seluruh transaksi dan event pada jaringan uji dipindai untuk mencari nilai C dan ctx",
+      "passWhen": "Nilai C dan ctx tidak ditemukan",
+      "result": "LOLOS",
+      "evidence": "271 blok, 270 transaksi dipindai; 7 nilai C/ctx dicari; ditemukan 0; transaksi selama 4 sesi verifikasi: 0",
+      "passed": true
+    },
+    {
+      "code": "P3",
+      "attacker": "Pengamat pasif on-chain",
+      "attempt": "Data on-chain diperiksa; pihak tanpa autentikasi meminta isi pohon atau lintasan",
+      "passWhen": "Data on-chain hanya berisi root harian; permintaan ditolak",
+      "result": "LOLOS",
+      "evidence": "4 transaksi ke Registry, semuanya updateRoot dengan root terpublikasi (menyimpang: 0); fungsi kontrak: check, epoch, isValidRoot, prevRoot, root, updateRoot, verifier; /tree, /credentials, /path tanpa data → 404, 404, 401; 100 pencabutan hanya terlihat sebagai perubahan root",
+      "passed": true
+    },
+    {
+      "code": "P4",
+      "attacker": "Kolusi issuer dan verifier",
+      "attempt": "Presentasi dilakukan pada waktu acak, lalu log layanan issuer diperiksa",
+      "passWhen": "Log hanya berisi pengambilan lintasan terjadwal",
+      "result": "LOLOS",
+      "evidence": "9 entri log issuer baru, semuanya POST /path pada sinkronisasi harian (9 permintaan terjadwal selama 3 hari); entri log saat presentasi: 0",
+      "passed": true
+    },
+    {
+      "code": "P5",
+      "attacker": "Kolusi issuer dan verifier",
+      "attempt": "Layanan issuer dimatikan, lalu presentasi dan verifikasi dijalankan",
+      "passWhen": "Verifikasi tetap berhasil",
+      "result": "LOLOS",
+      "evidence": "layanan issuer mati: ya; verifikasi diterima: 4/4 (2 issuer × 2 jalur)",
+      "passed": true
+    }
+  ],
+  "scoreModule": 5
+}

@@ -20,5 +20,6 @@ Setiap dokumen berstruktur sama:
 | 3 | [fase-3-kontrak.md](fase-3-kontrak.md) | ✔ |
 | 4 | [fase-4-aplikasi.md](fase-4-aplikasi.md) | ✔ |
 | 5 | [fase-5-alur.md](fase-5-alur.md) | ✔ |
+| 6 | [fase-6-uji.md](fase-6-uji.md) | ✔ |
 
 Dokumen fase berikutnya ditambahkan satu per satu setelah fase sebelumnya Anda pahami.

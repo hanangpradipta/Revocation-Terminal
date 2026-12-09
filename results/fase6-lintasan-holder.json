@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-09T17:08:31.876Z",
+  "keputusan": "6a (tambahan, menunggu persetujuan)",
+  "kredensialDiminta": 30,
+  "dicabutDiIssuer": 100,
+  "ujungLintasan": {
+    "kosong": 9,
+    "genesis": 0,
+    "dicabut": 21,
+    "lain": 0
+  },
+  "nilaiCDicabutTerlihat": 18
+}

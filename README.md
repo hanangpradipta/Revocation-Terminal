@@ -32,6 +32,7 @@ Fase berikutnya baru dibuat setelah fase sebelumnya Anda pahami.
 | 3 | Kontrak `RevocationRegistry` (W = 2), `check()` lewat eth_call, gas awal | [fase-3-kontrak.md](docs/fase-3-kontrak.md) | ✔ |
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | [fase-4-aplikasi.md](docs/fase-4-aplikasi.md) | ✔ |
 | 5 | Alur end-to-end di terminal | [fase-5-alur.md](docs/fase-5-alur.md) | ✔ |
+| 6 | Data sintetis, uji F1–F10 dan P1–P5 | [fase-6-uji.md](docs/fase-6-uji.md) | ✔ |
 | 5 | Alur end-to-end di terminal | — | belum |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 | — | belum |
 | 7 | Benchmark (H1) | — | belum |
@@ -72,10 +73,13 @@ npm test
 | `npm run test:fase4` | 31 tes aplikasi (F5, F6, F9, F10, P5 awal) | 4 |
 | `npm run fase5` | Alur end-to-end interaktif (Enter per aksi; `LANGSUNG=1` tanpa jeda) | 5 |
 | `npm run test:fase5` | 13 tes alur end-to-end | 5 |
+| `npm run fase6` | Peragaan interaktif data sintetis, F1–F10, P1–P5 | 6 |
+| `npm run test:fase6` | 21 tes (data, F1–F10, P1–P5, tambahan 6a); menulis `results/fase6-*` | 6 |
+| `npm run data:generate` | Membangkitkan ulang data sintetis (seed 20261112) | 6 |
 | `npm run contracts:compile` | Mengompilasi kontrak (otomatis di `npm test`) | 2–3 |
-| `npm test` | Semua tes yang sudah ada (129) | semua |
+| `npm test` | Semua tes yang sudah ada (150) | semua |
 
-## Struktur (sampai fase 5)
+## Struktur (sampai fase 6)
 
 ```
 circuits/            sirkuit Circom (NonRevocation) + main per kedalaman + varian uji
@@ -86,12 +90,14 @@ src/common/          field, poseidon, commitment, context, revocationTree, paths
 src/issuer/          Issuer (penerbitan, pencabutan, lintasan) + server HTTP (fase 4)
 src/holder/          HolderWallet (fase 4)
 src/verifier/        Verifier, Algoritma 3.3 (fase 4)
-src/app/             perakit sistem lokal (fase 4)
-scripts/             00-fondasi.js, fase1/2/3/4-peragaan.js, fase5-alur.js (peragaan) · 01-04 (kompilasi, Circomspect, ptau, setup)
+src/app/             perakit sistem lokal (fase 4), dataset (fase 6)
+src/scenarios/       lingkungan uji, F1–F10, P1–P5 (fase 6)
+data/synthetic/      data sintetis + manifest hash (fase 6)
+scripts/             00-fondasi.js, fase1/2/3/4-peragaan.js, fase5-alur.js, fase6-peragaan.js, 06-generate-data.js · 01-04 (kompilasi, Circomspect, ptau, setup)
 build/circuits/      hasil kompilasi sirkuit (.r1cs, .wasm)
 build/keys/          proving key dan verification key per kedalaman (fase 2)
 results/             hasil terukur (constraint, Circomspect) dan catatan setup
-test/                fase0…fase5 (*.test.js) + helpers/fixtures.js
+test/                fase0…fase6 (*.test.js) + helpers/fixtures.js
 docs/                dokumen per fase
 hardhat.config.js    penjalan tes dan kompilasi kontrak
 ```

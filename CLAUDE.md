@@ -50,13 +50,21 @@ Usulan penyesuaian Excel `Rencana_Data_Percobaan_Paper_ZKP_Revocation.xlsx` tanp
 
 Catatan teknis fase 4: pustaka terkunci `did-resolver` 5.0.1, `ethr-did-resolver` 14.1.4, `ethr-did-registry` 2.0.0, `jose` 5.10.0, `express` 5.3.0 (mengikuti repositori lama; cocokkan dengan Tabel 3.11). Akun uji Hardhat memakai mnemonic publik (jangan untuk Sepolia). Peragaan `hardhat run` memanggil `process.exit` karena koneksi keep-alive `fetch`. Peragaan fase 4 interaktif (permintaan peneliti): setiap pertukaran data diawali "▶ AKSI dari → ke" dan menunggu Enter (18 aksi); `LANGSUNG=1` atau keluaran non-terminal menjalankan tanpa jeda; Hardhat menolak opsi `--langsung`. Fase 5 sebaiknya meneruskan pola ini. Catatan fase 5: `runAlur({provider, aksi, cetak})` dipakai peragaan dan tes (tes memberi `aksi` kosong dan menangkap `cetak`); 19 aksi; pemeriksaan P1–P3/F awal bukan data Bab IV; `hasil.rahasia` hanya untuk tes (memastikan s dan h tak tercetak). Tidak ada penambahan di luar Bab III. Kode fase 4 diadaptasi dari repositori lama `Revocation-Blockchain.V1` (branch `terminal`, tidak diubah).
 
+Keputusan fase 6 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa memengaruhi desain):
+
+| No | Penambahan di luar Bab III | Status |
+|---|---|---|
+| 6a | Pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (`test/fase6-lintasan-holder.test.js`, `results/fase6-lintasan-holder.json`, langkah 6 peragaan). Hasil awal: 30 lintasan satu holder → 18–22 nilai C kredensial dicabut berbeda terlihat dari 100 | Menunggu persetujuan |
+
+Catatan fase 6: data sintetis identik dengan repositori lama (hash manifest sama; seed 20261112). H3 = F1–F9 sesuai (F10 terpisah) dan skor P = jumlah P lolos: aturan dari kode referensi, **peneliti perlu mencocokkan dengan Bab III**. F9 diuji dua varian (isi diubah, kunci lain). `results/fase6-*.json` berisi `generatedAt`; tes menimpanya tiap jalan (seperti `fase3-gas.json`): `git checkout results/` bila bukan data Bab IV yang dimaksud. P4 memakai `Math.random`.
+
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
-**Kebocoran terbatas ke holder lewat lintasan non-inklusi.** Bila jalur C berakhir di daun lain (`isOld0 = 0`), lintasan memuat `oldKey`/`oldValue` daun itu: daun genesis (publik, tidak sensitif) **atau commitment C milik kredensial yang sudah dicabut**. Yang bocor hanya nilai C (tanpa atribut/identitas), hanya ke holder yang memiliki h, dan tidak ke verifier (input privat sirkuit). Holder yang meminta berulang dapat mengumpulkan beberapa C yang dicabut dan memperkirakan jumlah pencabutan; bila ia mengenal C milik orang lain, ia dapat memastikan orang itu dicabut. **Belum diperiksa** apakah Bab III sudah membahasnya. Uji P3 yang direncanakan hanya memeriksa blockchain dan pihak tanpa autentikasi, jadi tidak mencakup ini.
+**Kebocoran terbatas ke holder lewat lintasan non-inklusi.** Bila jalur C berakhir di daun lain (`isOld0 = 0`), lintasan memuat `oldKey`/`oldValue` daun itu: daun genesis (publik, tidak sensitif) **atau commitment C milik kredensial yang sudah dicabut**. Yang bocor hanya nilai C (tanpa atribut/identitas), hanya ke holder yang memiliki h, dan tidak ke verifier (input privat sirkuit). Holder yang meminta berulang dapat mengumpulkan beberapa C yang dicabut dan memperkirakan jumlah pencabutan; bila ia mengenal C milik orang lain, ia dapat memastikan orang itu dicabut. **Belum diperiksa** apakah Bab III sudah membahasnya. Uji P3 hanya memeriksa blockchain dan pihak tanpa autentikasi, jadi tidak mencakup ini. **Sudah diukur di fase 6 (keputusan 6a):** holder dengan 30 kredensial melihat 18–22 dari 100 nilai C dicabut.
 
 Rekomendasi yang belum disetujui/dikerjakan:
 - Catat sebagai keterbatasan di Bab IV (usulan kalimat ada di percakapan; tulis ulang bila diminta).
-- Fase 6: tambahkan uji yang mengukur seberapa banyak yang dipelajari holder sah dari lintasannya sendiri.
+- Fase 6 (selesai, keputusan 6a): uji yang mengukur seberapa banyak yang dipelajari holder sah dari lintasannya sendiri.
 - Fase 1 dokumen bagian 8: tambahkan catatan ini di samping keputusan 1c, bila peneliti setuju.
 
 Eksploitabilitas celah isOld0 di sistem lengkap: penyerang butuh siblings jalur C, sedangkan layanan issuer tidak melayani kredensial dicabut (1b). Seberapa mudah mendapatkan siblings dari sumber lain **belum dianalisis**. Fase 2 membuktikan bahwa bukti Groth16 dari witness serangan diterima `groth16.verify` dan kontrak `Groth16Verifier_d8` (EVM lokal); syarat root terdaftar di Registry baru dapat diuji setelah fase 3.
@@ -73,7 +81,7 @@ Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revo
 | 3 | Kontrak `RevocationRegistry` (W = 2), check() eth_call, gas awal | ✔ (menunggu peneliti) |
 | 4 | Issuer (did:ethr, VC ES256K), holder, verifier | ✔ (menunggu peneliti) |
 | 5 | Alur end-to-end di terminal (`scripts/fase5-alur.js`, `runAlur`) | ✔ (menunggu peneliti) |
-| 6 | Data sintetis, uji F1–F10 dan P1–P5 | belum |
+| 6 | Data sintetis, uji F1–F10 dan P1–P5 (`src/scenarios/`, `data/synthetic/`) | ✔ (menunggu peneliti) |
 | 7 | Benchmark (H1, RQ3) di laptop uji | belum |
 | 8 | Demonstrasi Sepolia (butuh wallet peneliti + `.env`) | belum |
 | 9 | Analisis biaya/privasi, laporan | belum |
@@ -82,7 +90,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` (129 tes) · `npm run fase0` … `fase5` · `npm run test:fase0` … `test:fase5` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (150 tes) · `npm run fase0` … `fase6` · `npm run test:fase0` … `test:fase6` · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 

@@ -1,0 +1,11 @@
+code,scenario,expected,eth_call,offchain,sesuai
+"F1","Kredensial sah dengan root epoch terkini (e)","diterima","diterima","diterima","ya"
+"F2","Kredensial sah dengan root epoch e − 1","diterima","diterima","diterima","ya"
+"F3","Kredensial sah dengan root epoch e − 2","ditolak","ditolak","ditolak","ya"
+"F4","Kredensial yang telah dicabut","bukti tidak dapat dibangkitkan","bukti tidak dapat dibangkitkan","bukti tidak dapat dibangkitkan","ya"
+"F5","Bukti dipresentasikan ulang kepada verifier lain (verifierId berbeda)","ditolak","ditolak","ditolak","ya"
+"F6","Bukti dipresentasikan ulang pada sesi lain (nonce lama atau nonce berbeda)","ditolak","ditolak","ditolak","ya"
+"F7","Pembuatan bukti dengan rahasia s yang salah","bukti tidak dapat dibangkitkan","bukti tidak dapat dibangkitkan","bukti tidak dapat dibangkitkan","ya"
+"F8","Commitment pada bukti berbeda dengan commitment pada VC","ditolak","ditolak","ditolak","ya"
+"F9","Tanda tangan VC tidak valid atau issuer tidak sesuai","ditolak","ditolak","ditolak","ya"
+"F10","Sertifikat pelatihan yang telah melewati masa berlaku","ditolak","ditolak","ditolak","ya"

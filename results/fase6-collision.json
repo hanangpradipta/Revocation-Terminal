@@ -1,0 +1,8 @@
+{
+  "depth": 32,
+  "commitments": 1000,
+  "revoked": 100,
+  "collisions": 0,
+  "missingPaths": 0,
+  "theoreticalProbability": 0.0000011641532182693481
+}

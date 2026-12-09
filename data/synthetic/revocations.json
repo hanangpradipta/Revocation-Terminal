@@ -1,0 +1,1354 @@
+{
+  "params": {
+    "seed": 20261112,
+    "prng": "mulberry32",
+    "nIjazah": 1000,
+    "nSertifikat": 200,
+    "rates": [
+      {
+        "label": "1%",
+        "count": 10
+      },
+      {
+        "label": "5%",
+        "count": 50
+      },
+      {
+        "label": "10%",
+        "count": 100
+      }
+    ],
+    "days": 365,
+    "semesterEndDays": [
+      31,
+      212
+    ],
+    "windowDays": 14,
+    "clusterShare": 0.7
+  },
+  "issuer": "issuer 1 (ijazah)",
+  "scenarios": [
+    {
+      "rate": "1%",
+      "count": 10,
+      "pattern": "merata",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 40
+        },
+        {
+          "index": 285,
+          "day": 193
+        },
+        {
+          "index": 984,
+          "day": 54
+        },
+        {
+          "index": 944,
+          "day": 12
+        },
+        {
+          "index": 435,
+          "day": 256
+        },
+        {
+          "index": 441,
+          "day": 191
+        },
+        {
+          "index": 583,
+          "day": 239
+        },
+        {
+          "index": 674,
+          "day": 219
+        },
+        {
+          "index": 845,
+          "day": 102
+        },
+        {
+          "index": 458,
+          "day": 336
+        }
+      ]
+    },
+    {
+      "rate": "1%",
+      "count": 10,
+      "pattern": "berkelompok",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 26
+        },
+        {
+          "index": 285,
+          "day": 204
+        },
+        {
+          "index": 984,
+          "day": 26
+        },
+        {
+          "index": 944,
+          "day": 204
+        },
+        {
+          "index": 435,
+          "day": 203
+        },
+        {
+          "index": 441,
+          "day": 212
+        },
+        {
+          "index": 583,
+          "day": 258
+        },
+        {
+          "index": 674,
+          "day": 204
+        },
+        {
+          "index": 845,
+          "day": 203
+        },
+        {
+          "index": 458,
+          "day": 20
+        }
+      ]
+    },
+    {
+      "rate": "5%",
+      "count": 50,
+      "pattern": "merata",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 40
+        },
+        {
+          "index": 285,
+          "day": 193
+        },
+        {
+          "index": 984,
+          "day": 54
+        },
+        {
+          "index": 944,
+          "day": 12
+        },
+        {
+          "index": 435,
+          "day": 256
+        },
+        {
+          "index": 441,
+          "day": 191
+        },
+        {
+          "index": 583,
+          "day": 239
+        },
+        {
+          "index": 674,
+          "day": 219
+        },
+        {
+          "index": 845,
+          "day": 102
+        },
+        {
+          "index": 458,
+          "day": 336
+        },
+        {
+          "index": 576,
+          "day": 321
+        },
+        {
+          "index": 829,
+          "day": 259
+        },
+        {
+          "index": 473,
+          "day": 238
+        },
+        {
+          "index": 281,
+          "day": 234
+        },
+        {
+          "index": 705,
+          "day": 309
+        },
+        {
+          "index": 999,
+          "day": 330
+        },
+        {
+          "index": 46,
+          "day": 85
+        },
+        {
+          "index": 560,
+          "day": 322
+        },
+        {
+          "index": 332,
+          "day": 354
+        },
+        {
+          "index": 266,
+          "day": 133
+        },
+        {
+          "index": 325,
+          "day": 162
+        },
+        {
+          "index": 824,
+          "day": 357
+        },
+        {
+          "index": 480,
+          "day": 100
+        },
+        {
+          "index": 634,
+          "day": 360
+        },
+        {
+          "index": 269,
+          "day": 264
+        },
+        {
+          "index": 783,
+          "day": 267
+        },
+        {
+          "index": 587,
+          "day": 173
+        },
+        {
+          "index": 98,
+          "day": 120
+        },
+        {
+          "index": 374,
+          "day": 133
+        },
+        {
+          "index": 809,
+          "day": 251
+        },
+        {
+          "index": 891,
+          "day": 168
+        },
+        {
+          "index": 650,
+          "day": 144
+        },
+        {
+          "index": 734,
+          "day": 7
+        },
+        {
+          "index": 852,
+          "day": 153
+        },
+        {
+          "index": 756,
+          "day": 330
+        },
+        {
+          "index": 212,
+          "day": 87
+        },
+        {
+          "index": 707,
+          "day": 125
+        },
+        {
+          "index": 278,
+          "day": 244
+        },
+        {
+          "index": 882,
+          "day": 240
+        },
+        {
+          "index": 571,
+          "day": 281
+        },
+        {
+          "index": 70,
+          "day": 239
+        },
+        {
+          "index": 847,
+          "day": 259
+        },
+        {
+          "index": 63,
+          "day": 309
+        },
+        {
+          "index": 541,
+          "day": 264
+        },
+        {
+          "index": 859,
+          "day": 177
+        },
+        {
+          "index": 231,
+          "day": 11
+        },
+        {
+          "index": 415,
+          "day": 362
+        },
+        {
+          "index": 548,
+          "day": 126
+        },
+        {
+          "index": 172,
+          "day": 28
+        },
+        {
+          "index": 478,
+          "day": 4
+        }
+      ]
+    },
+    {
+      "rate": "5%",
+      "count": 50,
+      "pattern": "berkelompok",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 26
+        },
+        {
+          "index": 285,
+          "day": 204
+        },
+        {
+          "index": 984,
+          "day": 26
+        },
+        {
+          "index": 944,
+          "day": 204
+        },
+        {
+          "index": 435,
+          "day": 203
+        },
+        {
+          "index": 441,
+          "day": 212
+        },
+        {
+          "index": 583,
+          "day": 258
+        },
+        {
+          "index": 674,
+          "day": 204
+        },
+        {
+          "index": 845,
+          "day": 203
+        },
+        {
+          "index": 458,
+          "day": 20
+        },
+        {
+          "index": 576,
+          "day": 22
+        },
+        {
+          "index": 829,
+          "day": 209
+        },
+        {
+          "index": 473,
+          "day": 23
+        },
+        {
+          "index": 281,
+          "day": 210
+        },
+        {
+          "index": 705,
+          "day": 263
+        },
+        {
+          "index": 999,
+          "day": 210
+        },
+        {
+          "index": 46,
+          "day": 49
+        },
+        {
+          "index": 560,
+          "day": 18
+        },
+        {
+          "index": 332,
+          "day": 132
+        },
+        {
+          "index": 266,
+          "day": 29
+        },
+        {
+          "index": 325,
+          "day": 21
+        },
+        {
+          "index": 824,
+          "day": 201
+        },
+        {
+          "index": 480,
+          "day": 348
+        },
+        {
+          "index": 634,
+          "day": 20
+        },
+        {
+          "index": 269,
+          "day": 204
+        },
+        {
+          "index": 783,
+          "day": 228
+        },
+        {
+          "index": 587,
+          "day": 27
+        },
+        {
+          "index": 98,
+          "day": 212
+        },
+        {
+          "index": 374,
+          "day": 182
+        },
+        {
+          "index": 809,
+          "day": 206
+        },
+        {
+          "index": 891,
+          "day": 199
+        },
+        {
+          "index": 650,
+          "day": 22
+        },
+        {
+          "index": 734,
+          "day": 364
+        },
+        {
+          "index": 852,
+          "day": 24
+        },
+        {
+          "index": 756,
+          "day": 207
+        },
+        {
+          "index": 212,
+          "day": 326
+        },
+        {
+          "index": 707,
+          "day": 40
+        },
+        {
+          "index": 278,
+          "day": 205
+        },
+        {
+          "index": 882,
+          "day": 200
+        },
+        {
+          "index": 571,
+          "day": 54
+        },
+        {
+          "index": 70,
+          "day": 120
+        },
+        {
+          "index": 847,
+          "day": 206
+        },
+        {
+          "index": 63,
+          "day": 305
+        },
+        {
+          "index": 541,
+          "day": 29
+        },
+        {
+          "index": 859,
+          "day": 23
+        },
+        {
+          "index": 231,
+          "day": 28
+        },
+        {
+          "index": 415,
+          "day": 211
+        },
+        {
+          "index": 548,
+          "day": 225
+        },
+        {
+          "index": 172,
+          "day": 206
+        },
+        {
+          "index": 478,
+          "day": 209
+        }
+      ]
+    },
+    {
+      "rate": "10%",
+      "count": 100,
+      "pattern": "merata",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 40
+        },
+        {
+          "index": 285,
+          "day": 193
+        },
+        {
+          "index": 984,
+          "day": 54
+        },
+        {
+          "index": 944,
+          "day": 12
+        },
+        {
+          "index": 435,
+          "day": 256
+        },
+        {
+          "index": 441,
+          "day": 191
+        },
+        {
+          "index": 583,
+          "day": 239
+        },
+        {
+          "index": 674,
+          "day": 219
+        },
+        {
+          "index": 845,
+          "day": 102
+        },
+        {
+          "index": 458,
+          "day": 336
+        },
+        {
+          "index": 576,
+          "day": 321
+        },
+        {
+          "index": 829,
+          "day": 259
+        },
+        {
+          "index": 473,
+          "day": 238
+        },
+        {
+          "index": 281,
+          "day": 234
+        },
+        {
+          "index": 705,
+          "day": 309
+        },
+        {
+          "index": 999,
+          "day": 330
+        },
+        {
+          "index": 46,
+          "day": 85
+        },
+        {
+          "index": 560,
+          "day": 322
+        },
+        {
+          "index": 332,
+          "day": 354
+        },
+        {
+          "index": 266,
+          "day": 133
+        },
+        {
+          "index": 325,
+          "day": 162
+        },
+        {
+          "index": 824,
+          "day": 357
+        },
+        {
+          "index": 480,
+          "day": 100
+        },
+        {
+          "index": 634,
+          "day": 360
+        },
+        {
+          "index": 269,
+          "day": 264
+        },
+        {
+          "index": 783,
+          "day": 267
+        },
+        {
+          "index": 587,
+          "day": 173
+        },
+        {
+          "index": 98,
+          "day": 120
+        },
+        {
+          "index": 374,
+          "day": 133
+        },
+        {
+          "index": 809,
+          "day": 251
+        },
+        {
+          "index": 891,
+          "day": 168
+        },
+        {
+          "index": 650,
+          "day": 144
+        },
+        {
+          "index": 734,
+          "day": 7
+        },
+        {
+          "index": 852,
+          "day": 153
+        },
+        {
+          "index": 756,
+          "day": 330
+        },
+        {
+          "index": 212,
+          "day": 87
+        },
+        {
+          "index": 707,
+          "day": 125
+        },
+        {
+          "index": 278,
+          "day": 244
+        },
+        {
+          "index": 882,
+          "day": 240
+        },
+        {
+          "index": 571,
+          "day": 281
+        },
+        {
+          "index": 70,
+          "day": 239
+        },
+        {
+          "index": 847,
+          "day": 259
+        },
+        {
+          "index": 63,
+          "day": 309
+        },
+        {
+          "index": 541,
+          "day": 264
+        },
+        {
+          "index": 859,
+          "day": 177
+        },
+        {
+          "index": 231,
+          "day": 11
+        },
+        {
+          "index": 415,
+          "day": 362
+        },
+        {
+          "index": 548,
+          "day": 126
+        },
+        {
+          "index": 172,
+          "day": 28
+        },
+        {
+          "index": 478,
+          "day": 4
+        },
+        {
+          "index": 165,
+          "day": 123
+        },
+        {
+          "index": 741,
+          "day": 302
+        },
+        {
+          "index": 16,
+          "day": 264
+        },
+        {
+          "index": 552,
+          "day": 5
+        },
+        {
+          "index": 487,
+          "day": 305
+        },
+        {
+          "index": 148,
+          "day": 251
+        },
+        {
+          "index": 698,
+          "day": 202
+        },
+        {
+          "index": 722,
+          "day": 125
+        },
+        {
+          "index": 273,
+          "day": 352
+        },
+        {
+          "index": 58,
+          "day": 306
+        },
+        {
+          "index": 971,
+          "day": 323
+        },
+        {
+          "index": 730,
+          "day": 161
+        },
+        {
+          "index": 875,
+          "day": 317
+        },
+        {
+          "index": 114,
+          "day": 221
+        },
+        {
+          "index": 280,
+          "day": 288
+        },
+        {
+          "index": 353,
+          "day": 10
+        },
+        {
+          "index": 230,
+          "day": 308
+        },
+        {
+          "index": 402,
+          "day": 227
+        },
+        {
+          "index": 946,
+          "day": 66
+        },
+        {
+          "index": 222,
+          "day": 216
+        },
+        {
+          "index": 104,
+          "day": 192
+        },
+        {
+          "index": 561,
+          "day": 316
+        },
+        {
+          "index": 777,
+          "day": 170
+        },
+        {
+          "index": 127,
+          "day": 278
+        },
+        {
+          "index": 270,
+          "day": 162
+        },
+        {
+          "index": 887,
+          "day": 355
+        },
+        {
+          "index": 688,
+          "day": 67
+        },
+        {
+          "index": 452,
+          "day": 185
+        },
+        {
+          "index": 877,
+          "day": 65
+        },
+        {
+          "index": 549,
+          "day": 120
+        },
+        {
+          "index": 326,
+          "day": 27
+        },
+        {
+          "index": 527,
+          "day": 247
+        },
+        {
+          "index": 938,
+          "day": 91
+        },
+        {
+          "index": 577,
+          "day": 338
+        },
+        {
+          "index": 482,
+          "day": 198
+        },
+        {
+          "index": 108,
+          "day": 312
+        },
+        {
+          "index": 75,
+          "day": 201
+        },
+        {
+          "index": 95,
+          "day": 322
+        },
+        {
+          "index": 643,
+          "day": 134
+        },
+        {
+          "index": 690,
+          "day": 50
+        },
+        {
+          "index": 93,
+          "day": 207
+        },
+        {
+          "index": 251,
+          "day": 294
+        },
+        {
+          "index": 187,
+          "day": 315
+        },
+        {
+          "index": 100,
+          "day": 108
+        },
+        {
+          "index": 475,
+          "day": 188
+        },
+        {
+          "index": 736,
+          "day": 75
+        },
+        {
+          "index": 27,
+          "day": 215
+        },
+        {
+          "index": 150,
+          "day": 167
+        },
+        {
+          "index": 68,
+          "day": 192
+        },
+        {
+          "index": 945,
+          "day": 8
+        }
+      ]
+    },
+    {
+      "rate": "10%",
+      "count": 100,
+      "pattern": "berkelompok",
+      "revocations": [
+        {
+          "index": 812,
+          "day": 26
+        },
+        {
+          "index": 285,
+          "day": 204
+        },
+        {
+          "index": 984,
+          "day": 26
+        },
+        {
+          "index": 944,
+          "day": 204
+        },
+        {
+          "index": 435,
+          "day": 203
+        },
+        {
+          "index": 441,
+          "day": 212
+        },
+        {
+          "index": 583,
+          "day": 258
+        },
+        {
+          "index": 674,
+          "day": 204
+        },
+        {
+          "index": 845,
+          "day": 203
+        },
+        {
+          "index": 458,
+          "day": 20
+        },
+        {
+          "index": 576,
+          "day": 22
+        },
+        {
+          "index": 829,
+          "day": 209
+        },
+        {
+          "index": 473,
+          "day": 23
+        },
+        {
+          "index": 281,
+          "day": 210
+        },
+        {
+          "index": 705,
+          "day": 263
+        },
+        {
+          "index": 999,
+          "day": 210
+        },
+        {
+          "index": 46,
+          "day": 49
+        },
+        {
+          "index": 560,
+          "day": 18
+        },
+        {
+          "index": 332,
+          "day": 132
+        },
+        {
+          "index": 266,
+          "day": 29
+        },
+        {
+          "index": 325,
+          "day": 21
+        },
+        {
+          "index": 824,
+          "day": 201
+        },
+        {
+          "index": 480,
+          "day": 348
+        },
+        {
+          "index": 634,
+          "day": 20
+        },
+        {
+          "index": 269,
+          "day": 204
+        },
+        {
+          "index": 783,
+          "day": 228
+        },
+        {
+          "index": 587,
+          "day": 27
+        },
+        {
+          "index": 98,
+          "day": 212
+        },
+        {
+          "index": 374,
+          "day": 182
+        },
+        {
+          "index": 809,
+          "day": 206
+        },
+        {
+          "index": 891,
+          "day": 199
+        },
+        {
+          "index": 650,
+          "day": 22
+        },
+        {
+          "index": 734,
+          "day": 364
+        },
+        {
+          "index": 852,
+          "day": 24
+        },
+        {
+          "index": 756,
+          "day": 207
+        },
+        {
+          "index": 212,
+          "day": 326
+        },
+        {
+          "index": 707,
+          "day": 40
+        },
+        {
+          "index": 278,
+          "day": 205
+        },
+        {
+          "index": 882,
+          "day": 200
+        },
+        {
+          "index": 571,
+          "day": 54
+        },
+        {
+          "index": 70,
+          "day": 120
+        },
+        {
+          "index": 847,
+          "day": 206
+        },
+        {
+          "index": 63,
+          "day": 305
+        },
+        {
+          "index": 541,
+          "day": 29
+        },
+        {
+          "index": 859,
+          "day": 23
+        },
+        {
+          "index": 231,
+          "day": 28
+        },
+        {
+          "index": 415,
+          "day": 211
+        },
+        {
+          "index": 548,
+          "day": 225
+        },
+        {
+          "index": 172,
+          "day": 206
+        },
+        {
+          "index": 478,
+          "day": 209
+        },
+        {
+          "index": 165,
+          "day": 199
+        },
+        {
+          "index": 741,
+          "day": 46
+        },
+        {
+          "index": 16,
+          "day": 18
+        },
+        {
+          "index": 552,
+          "day": 206
+        },
+        {
+          "index": 487,
+          "day": 61
+        },
+        {
+          "index": 148,
+          "day": 27
+        },
+        {
+          "index": 698,
+          "day": 201
+        },
+        {
+          "index": 722,
+          "day": 22
+        },
+        {
+          "index": 273,
+          "day": 300
+        },
+        {
+          "index": 58,
+          "day": 158
+        },
+        {
+          "index": 971,
+          "day": 204
+        },
+        {
+          "index": 730,
+          "day": 316
+        },
+        {
+          "index": 875,
+          "day": 208
+        },
+        {
+          "index": 114,
+          "day": 205
+        },
+        {
+          "index": 280,
+          "day": 18
+        },
+        {
+          "index": 353,
+          "day": 208
+        },
+        {
+          "index": 230,
+          "day": 22
+        },
+        {
+          "index": 402,
+          "day": 25
+        },
+        {
+          "index": 946,
+          "day": 176
+        },
+        {
+          "index": 222,
+          "day": 27
+        },
+        {
+          "index": 104,
+          "day": 18
+        },
+        {
+          "index": 561,
+          "day": 211
+        },
+        {
+          "index": 777,
+          "day": 26
+        },
+        {
+          "index": 127,
+          "day": 210
+        },
+        {
+          "index": 270,
+          "day": 26
+        },
+        {
+          "index": 887,
+          "day": 28
+        },
+        {
+          "index": 688,
+          "day": 203
+        },
+        {
+          "index": 452,
+          "day": 30
+        },
+        {
+          "index": 877,
+          "day": 333
+        },
+        {
+          "index": 549,
+          "day": 200
+        },
+        {
+          "index": 326,
+          "day": 208
+        },
+        {
+          "index": 527,
+          "day": 209
+        },
+        {
+          "index": 938,
+          "day": 273
+        },
+        {
+          "index": 577,
+          "day": 205
+        },
+        {
+          "index": 482,
+          "day": 20
+        },
+        {
+          "index": 108,
+          "day": 28
+        },
+        {
+          "index": 75,
+          "day": 28
+        },
+        {
+          "index": 95,
+          "day": 29
+        },
+        {
+          "index": 643,
+          "day": 335
+        },
+        {
+          "index": 690,
+          "day": 28
+        },
+        {
+          "index": 93,
+          "day": 206
+        },
+        {
+          "index": 251,
+          "day": 214
+        },
+        {
+          "index": 187,
+          "day": 26
+        },
+        {
+          "index": 100,
+          "day": 203
+        },
+        {
+          "index": 475,
+          "day": 208
+        },
+        {
+          "index": 736,
+          "day": 11
+        },
+        {
+          "index": 27,
+          "day": 26
+        },
+        {
+          "index": 150,
+          "day": 31
+        },
+        {
+          "index": 68,
+          "day": 205
+        },
+        {
+          "index": 945,
+          "day": 205
+        }
+      ]
+    }
+  ]
+}

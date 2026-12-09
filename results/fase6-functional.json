@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-09T17:08:29.467Z",
+  "rows": [
+    {
+      "code": "F1",
+      "scenario": "Kredensial sah dengan root epoch terkini (e)",
+      "expected": "diterima",
+      "eth_call": "diterima",
+      "offchain": "diterima",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F2",
+      "scenario": "Kredensial sah dengan root epoch e − 1",
+      "expected": "diterima",
+      "eth_call": "diterima",
+      "offchain": "diterima",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F3",
+      "scenario": "Kredensial sah dengan root epoch e − 2",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F4",
+      "scenario": "Kredensial yang telah dicabut",
+      "expected": "bukti tidak dapat dibangkitkan",
+      "eth_call": "bukti tidak dapat dibangkitkan",
+      "offchain": "bukti tidak dapat dibangkitkan",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F5",
+      "scenario": "Bukti dipresentasikan ulang kepada verifier lain (verifierId berbeda)",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F6",
+      "scenario": "Bukti dipresentasikan ulang pada sesi lain (nonce lama atau nonce berbeda)",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F7",
+      "scenario": "Pembuatan bukti dengan rahasia s yang salah",
+      "expected": "bukti tidak dapat dibangkitkan",
+      "eth_call": "bukti tidak dapat dibangkitkan",
+      "offchain": "bukti tidak dapat dibangkitkan",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F8",
+      "scenario": "Commitment pada bukti berbeda dengan commitment pada VC",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F9",
+      "scenario": "Tanda tangan VC tidak valid atau issuer tidak sesuai",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    },
+    {
+      "code": "F10",
+      "scenario": "Sertifikat pelatihan yang telah melewati masa berlaku",
+      "expected": "ditolak",
+      "eth_call": "ditolak",
+      "offchain": "ditolak",
+      "sesuai": "ya"
+    }
+  ],
+  "H3": "DITERIMA"
+}
