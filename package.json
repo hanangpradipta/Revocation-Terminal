@@ -18,12 +18,14 @@
     "fase2": "hardhat run scripts/fase2-peragaan.js",
     "fase3": "hardhat run scripts/fase3-peragaan.js",
     "fase4": "hardhat run scripts/fase4-peragaan.js",
+    "fase5": "hardhat run scripts/fase5-alur.js",
     "test": "hardhat test",
     "test:fase0": "hardhat test test/fase0-common.test.js",
     "test:fase1": "hardhat test test/fase1-circuit.test.js",
     "test:fase2": "hardhat test test/fase2-setup.test.js",
     "test:fase3": "hardhat test test/fase3-registry.test.js",
-    "test:fase4": "hardhat test test/fase4-app.test.js"
+    "test:fase4": "hardhat test test/fase4-app.test.js",
+    "test:fase5": "hardhat test test/fase5-alur.test.js"
   },
   "dependencies": {
     "circomlib": "2.0.5",
