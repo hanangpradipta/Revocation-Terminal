@@ -4,7 +4,7 @@
 > **Hasil:** semua F1–F10 sesuai harapan di kedua jalur (H3 diterima), P1–P5 semuanya lolos (skor 5 dari 5), tanpa tumbukan posisi daun pada d = 32. Hasil resmi tersimpan di `results/fase6-*.json` dan `.csv`.
 > **Temuan baru (terukur):** holder sah yang memiliki banyak kredensial dapat **melihat sebagian nilai C milik kredensial yang dicabut** dari lintasannya sendiri (bagian 7). Ini bukan bagian dari P1–P5.
 > **Belum ada di fase ini:** benchmark resmi H1 dan RQ3 (fase 7), Sepolia (fase 8), analisis dan laporan (fase 9).
-> **Penambahan di luar Bab III yang menunggu persetujuan Anda:** keputusan **6a** (bagian 2).
+> **Penambahan di luar Bab III yang menunggu persetujuan Anda:** keputusan **6a** dan **6b** (bagian 2).
 
 ---
 
@@ -52,9 +52,10 @@ Untuk apa: H3 (modul menolak kredensial yang tidak sah dan menerima yang sah) da
 | Akhir semester = hari ke-31 dan ke-212; "dua minggu akhir semester" = 14 hari sampai tanggal itu; himpunan pencabutan bersarang 10 ⊂ 50 ⊂ 100 | Parameter yang tidak dirinci Bab III | **Cocokkan**; ditetapkan di pembangkit dan dicatat di berkas data |
 | Rahasia `s` dan `credId` data sintetis memakai pembangkit acak kriptografis (tidak ber-seed) | 3.4 | Sesuai: tidak memengaruhi hasil |
 | F9 diuji dua varian (isi VC diubah; VC ditandatangani kunci lain yang mengaku DID issuer); ditolak hanya bila keduanya ditolak | Tabel 3.7 ("tanda tangan tidak valid atau issuer tidak sesuai") | Sesuai |
+| **Keputusan 6b (atas permintaan Anda):** ijazah mendapat dua atribut wajib baru, `fakultas` (ditentukan program studi: Fakultas Ilmu Komputer, Fakultas Teknik, Fakultas Ekonomi dan Bisnis) dan `nomorIjazah` (format `KODE/tahun lulus/nomor urut 6 digit`, mis. `FIK/2021/000001`, unik) | Daftar atribut ijazah di Bab III (3.2.1 / Tabel 3.5) | **Penambahan, perlu persetujuan**: daftar atribut di Bab III perlu Anda sesuaikan sendiri |
 | **Keputusan 6a:** pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (nilai C kredensial dicabut) | Tidak ada di Bab III; P1–P5 hanya menguji pengamat, verifier, dan kolusi | **Penambahan, perlu persetujuan** |
 
-Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 6a dapat dihapus tanpa memengaruhi desain: hapus `test/fase6-lintasan-holder.test.js`, langkah 6 di peragaan, dan berkas `results/fase6-lintasan-holder.json`.
+Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 6b dapat dibatalkan dengan menghapus kedua atribut dari `SCHEMAS[1].attributes` (`src/common/vc.js`), `SAMPLE_SUBJECTS.ijazah`, pembangkit data, dan tes `keputusan 6b`; hash sertifikat dan jadwal pencabutan tidak berubah karena kedua atribut tidak memakai pembangkit acak. Keputusan 6a dapat dihapus tanpa memengaruhi desain: hapus `test/fase6-lintasan-holder.test.js`, langkah 6 di peragaan, dan berkas `results/fase6-lintasan-holder.json`.
 
 ---
 
@@ -91,7 +92,7 @@ Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 6a dapat dihap
 
 | No | Langkah | Yang dibuktikan di terminal |
 |---|---|---|
-| 1 | Data sintetis | pembangkit dijalankan ulang; 3 hash = manifest; jumlah data; 75 dari 100 pencabutan berkelompok jatuh di akhir semester; himpunan bersarang |
+| 1 | Data sintetis | pembangkit dijalankan ulang; 3 hash = manifest; jumlah data; contoh rekaman memuat `fakultas` dan `nomorIjazah`; 75 dari 100 pencabutan berkelompok jatuh di akhir semester; himpunan bersarang |
 | 2 | Tumbukan daun | 1.000 C dan 100 pencabutan di d = 32: 0 penyisipan gagal, 0 kredensial tanpa lintasan; peluang teoretis 1,16·10⁻⁶ |
 | 3 | Lingkungan | 903 aktif + 100 dicabut (issuer 1), epoch 2 di Registry, root sah, 7 blok |
 | 4 | F1–F10 | tiap skenario: hasil dua jalur dan pesan asli |
@@ -113,7 +114,7 @@ Peragaan memiliki **19 aksi interaktif** (1 data, 1 tumbukan, 1 lingkungan, 10 F
 | `src/scenarios/functional.js` | `FUNCTIONAL` (F1–F10), `runBoth()`, `proofFails()`, `runFunctional()` |
 | `src/scenarios/privacy.js` | `PRIVACY` (P1–P5), `session()`, `runPrivacy()` |
 | `src/scenarios/index.js` | pintu masuk; `runScenarioIsolated()` |
-| `test/fase6-data.test.js` | 4 tes data |
+| `test/fase6-data.test.js` | 5 tes data (termasuk fakultas dan nomor ijazah, keputusan 6b) |
 | `test/fase6-functional.test.js` | 10 tes F1–F10 → `results/fase6-functional.{csv,json}` |
 | `test/fase6-privacy.test.js` | 5 tes P1–P5 → `results/fase6-privacy.{csv,json}` |
 | `test/fase6-lintasan-holder.test.js` | 2 tes tambahan 6a → `results/fase6-lintasan-holder.json` |
@@ -133,7 +134,7 @@ Cara kerja inti:
 
 ### Tes (21 lolos)
 
-4 tes data + 10 tes F + 5 tes P + 2 tes tambahan 6a. Total semua fase: **150 tes lolos** (129 + 21).
+5 tes data + 10 tes F + 5 tes P + 2 tes tambahan 6a. Total semua fase: **151 tes lolos** (129 + 22).
 
 ### Hasil peragaan (contoh nyata)
 

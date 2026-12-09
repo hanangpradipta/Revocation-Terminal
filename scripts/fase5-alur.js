@@ -74,7 +74,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.rahasia = [String(p1.h), String(p2.h)]; // HANYA untuk tes: memastikan nilai ini tidak tercetak
   await aksi("Holder (Andi)", "Issuer 1", "mengirim h; issuer membuat credId, C, dan VC bertanda tangan ES256K"); // jeda
   const t1 = await uni.issue({ h: p1.h, subject: SAMPLE_SUBJECTS.ijazah(andi.name) }); // ijazah A
-  const t2 = await uni.issue({ h: p2.h, subject: { ...SAMPLE_SUBJECTS.ijazah(andi.name), programStudi: "Teknik Informatika", gelar: "S.Kom." } }); // ijazah B (akan dicabut)
+  const t2 = await uni.issue({ h: p2.h, subject: { ...SAMPLE_SUBJECTS.ijazah(andi.name), programStudi: "Teknik Informatika", gelar: "S.Kom.", nomorIjazah: "FIK/2026/000002" } }); // ijazah B (akan dicabut)
   await aksi("Issuer 1", "Holder (Andi)", "mengirim VC + credId; holder memeriksa tanda tangan dan menghitung ulang C dengan h miliknya"); // jeda
   const ijazah = await andi.receiveCredential(p1.requestId, { vcJwt: t1.vcJwt, credId: t1.credId, issuerUrl: uni.url }); // ijazah A
   const ijazahB = await andi.receiveCredential(p2.requestId, { vcJwt: t2.vcJwt, credId: t2.credId, issuerUrl: uni.url }); // ijazah B

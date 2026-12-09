@@ -22,7 +22,7 @@ const SCHEMAS = {
     schemaId: 1, // nomor skema; ikut masuk ke C
     type: "IjazahCredential", // tipe VC (muncul di field "type")
     label: "Ijazah", // nama tampilan
-    attributes: ["nama", "nomorIndukMahasiswa", "programStudi", "gelar", "tanggalLulus"], // atribut wajib
+    attributes: ["nama", "nomorIndukMahasiswa", "fakultas", "programStudi", "gelar", "nomorIjazah", "tanggalLulus"], // atribut wajib (fakultas dan nomorIjazah ditambahkan di fase 6, keputusan 6b)
   },
   2: {
     schemaId: 2,

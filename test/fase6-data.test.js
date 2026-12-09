@@ -42,6 +42,18 @@ describe("FASE 6 — Data sintetis", function () {  // kelompok tes data sinteti
     }  // penutup blok
   });  // penutup blok
 
+  it("keputusan 6b: setiap ijazah punya fakultas yang konsisten dengan program studi dan nomor ijazah yang unik", function () { // atribut tambahan ijazah
+    const rec = loadDataset("ijazah").records; // 1.000 ijazah
+    const fak = {}; // pemetaan program studi -> fakultas yang teramati
+    for (const r of rec) { // setiap ijazah
+      expect(r.fakultas, "fakultas kosong").to.be.a("string").and.not.equal(""); // fakultas terisi
+      expect(r.nomorIjazah).to.match(/^(FIK|FT|FEB)\/\d{4}\/\d{6}$/); // format kode/tahun/urutan
+      expect(fak[r.programStudi] ?? r.fakultas, r.programStudi).to.equal(r.fakultas); // satu program studi = satu fakultas
+      fak[r.programStudi] = r.fakultas; // catat pemetaan
+    }
+    expect(new Set(rec.map((r) => r.nomorIjazah)).size).to.equal(rec.length); // semua nomor ijazah berbeda
+  });
+
   it("pola berkelompok: sekitar 70% pencabutan jatuh di dua minggu akhir semester", function () {  // tes pola berkelompok
     const s = loadDataset("revocations").scenarios.find((x) => x.rate === "10%" && x.pattern === "berkelompok");  // skenario 10% berkelompok
     const inWindow = s.revocations.filter((r) => (r.day >= 18 && r.day <= 31) || (r.day >= 199 && r.day <= 212)).length; // 14 hari terakhir Januari dan Juli

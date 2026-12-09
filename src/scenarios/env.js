@@ -38,7 +38,7 @@ async function createScenarioEnv({ provider, size = "small" }) {  // fungsi yang
   // Kredensial milik holder demo.
   const creds = {  // kredensial milik holder demo
     ijazahAndi: await sys.issueTo(andi, uni, SAMPLE_SUBJECTS.ijazah(andi.name)),  // ijazah aktif Andi (dipakai F1–F3, F5–F9)
-    ijazahAndi2: await sys.issueTo(andi, uni, { ...SAMPLE_SUBJECTS.ijazah(andi.name), programStudi: "Teknik Informatika", gelar: "S.Kom." }),  // ijazah kedua Andi, akan dicabut di F4
+    ijazahAndi2: await sys.issueTo(andi, uni, { ...SAMPLE_SUBJECTS.ijazah(andi.name), programStudi: "Teknik Informatika", gelar: "S.Kom.", nomorIjazah: "FIK/2026/000002" }),  // ijazah kedua Andi, akan dicabut di F4
     ijazahSari: await sys.issueTo(sari, uni, SAMPLE_SUBJECTS.ijazah(sari.name)),  // ijazah Sari, dipakai F8 (C milik orang lain)
     sertifikatSari: await sys.issueTo(sari, lpk, SAMPLE_SUBJECTS.sertifikat(sari.name), "2027-10-01T23:59:59Z"),  // sertifikat Sari yang masih berlaku
     sertifikatKedaluwarsa: await sys.issueTo(sari, lpk, SAMPLE_SUBJECTS.sertifikat(sari.name), "2026-01-31T23:59:59Z"), // sengaja sudah lewat (F10)

@@ -123,8 +123,10 @@ const SAMPLE_SUBJECTS = {
   ijazah: (nama) => ({
     nama,
     nomorIndukMahasiswa: "2101234567",
+    fakultas: "Fakultas Ilmu Komputer",
     programStudi: "Magister Teknik Informatika",
     gelar: "M.Kom.",
+    nomorIjazah: "FIK/2026/000001",
     tanggalLulus: "2026-08-30",
   }),
   sertifikat: (nama) => ({

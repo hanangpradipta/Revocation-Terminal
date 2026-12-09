@@ -55,6 +55,7 @@ Keputusan fase 6 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa mem
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
 | 6a | Pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (`test/fase6-lintasan-holder.test.js`, `results/fase6-lintasan-holder.json`, langkah 6 peragaan). Hasil awal: 30 lintasan satu holder → 18–22 nilai C kredensial dicabut berbeda terlihat dari 100 | Menunggu persetujuan |
+| 6b | Ijazah mendapat atribut wajib `fakultas` dan `nomorIjazah` (`SCHEMAS[1].attributes`, `SAMPLE_SUBJECTS.ijazah`, data sintetis; permintaan peneliti). Daftar atribut di Bab III perlu disesuaikan oleh peneliti. Tanpa panggilan acak baru: hash sertifikat dan jadwal pencabutan tetap sama dengan repositori lama, hanya hash ijazah.json berubah | Menunggu persetujuan |
 
 Catatan fase 6: data sintetis identik dengan repositori lama (hash manifest sama; seed 20261112). H3 = F1–F9 sesuai (F10 terpisah) dan skor P = jumlah P lolos: aturan dari kode referensi, **peneliti perlu mencocokkan dengan Bab III**. F9 diuji dua varian (isi diubah, kunci lain). `results/fase6-*.json` berisi `generatedAt`; tes menimpanya tiap jalan (seperti `fase3-gas.json`): `git checkout results/` bila bukan data Bab IV yang dimaksud. P4 memakai `Math.random`.
 
@@ -90,7 +91,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` (150 tes) · `npm run fase0` … `fase6` · `npm run test:fase0` … `test:fase6` · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (151 tes) · `npm run fase0` … `fase6` · `npm run test:fase0` … `test:fase6` · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 

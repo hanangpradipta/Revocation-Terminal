@@ -74,10 +74,10 @@ npm test
 | `npm run fase5` | Alur end-to-end interaktif (Enter per aksi; `LANGSUNG=1` tanpa jeda) | 5 |
 | `npm run test:fase5` | 13 tes alur end-to-end | 5 |
 | `npm run fase6` | Peragaan interaktif data sintetis, F1–F10, P1–P5 | 6 |
-| `npm run test:fase6` | 21 tes (data, F1–F10, P1–P5, tambahan 6a); menulis `results/fase6-*` | 6 |
+| `npm run test:fase6` | 22 tes (data, F1–F10, P1–P5, tambahan 6a); menulis `results/fase6-*` | 6 |
 | `npm run data:generate` | Membangkitkan ulang data sintetis (seed 20261112) | 6 |
 | `npm run contracts:compile` | Mengompilasi kontrak (otomatis di `npm test`) | 2–3 |
-| `npm test` | Semua tes yang sudah ada (150) | semua |
+| `npm test` | Semua tes yang sudah ada (151) | semua |
 
 ## Struktur (sampai fase 6)
 

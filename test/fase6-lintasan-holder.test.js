@@ -35,7 +35,7 @@ describe("FASE 6 — TAMBAHAN 6a: yang dipelajari holder sah dari lintasannya se
     const genesis = (await getGenesisKey()).toString(); // key daun genesis
     const dicabut = new Set([...env.uni.records.values()].filter((r) => r.status === "dicabut").map((r) => r.C)); // C semua kredensial dicabut di issuer 1
     const daftar = [env.creds.ijazahAndi]; // satu kredensial yang sudah ada
-    for (let i = 0; i < JUMLAH - 1; i++) daftar.push(await env.sys.issueTo(env.andi, env.uni, { ...SAMPLE_SUBJECTS.ijazah(env.andi.name), nomorIndukMahasiswa: `99${i}` })); // holder yang sama menerbitkan kredensial baru
+    for (let i = 0; i < JUMLAH - 1; i++) daftar.push(await env.sys.issueTo(env.andi, env.uni, { ...SAMPLE_SUBJECTS.ijazah(env.andi.name), nomorIndukMahasiswa: `99${i}`, nomorIjazah: `FIK/2026/9${String(i).padStart(5, "0")}` })); // holder yang sama menerbitkan kredensial baru
     await env.andi.syncPaths(); // ambil lintasan semua kredensial
     const klas = { kosong: 0, genesis: 0, dicabut: 0, lain: 0 }; // jenis ujung lintasan
     const terlihat = new Set(); // nilai C dicabut yang berhasil dilihat holder

@@ -139,7 +139,7 @@ async function main() { // fungsi utama peragaan
   const genesis = (await getGenesisKey()).toString(); // key genesis
   const dicabutC = new Set([...envA.uni.records.values()].filter((r) => r.status === "dicabut").map((r) => r.C)); // C dicabut
   const daftar = [envA.creds.ijazahAndi]; // kredensial awal
-  for (let i = 0; i < 29; i++) daftar.push(await envA.sys.issueTo(envA.andi, envA.uni, { ...SAMPLE_SUBJECTS.ijazah(envA.andi.name), nomorIndukMahasiswa: `99${i}` })); // 29 tambahan
+  for (let i = 0; i < 29; i++) daftar.push(await envA.sys.issueTo(envA.andi, envA.uni, { ...SAMPLE_SUBJECTS.ijazah(envA.andi.name), nomorIndukMahasiswa: `99${i}`, nomorIjazah: `FIK/2026/9${String(i).padStart(5, "0")}` })); // 29 tambahan
   await envA.andi.syncPaths(); // lintasan semua
   const k = { kosong: 0, genesis: 0, dicabut: 0, lain: 0 }; // klasifikasi
   const lihat = new Set(); // C dicabut yang terlihat

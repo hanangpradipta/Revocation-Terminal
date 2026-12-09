@@ -70,12 +70,12 @@ const dateOf = (year, dayOfYear) => new Date(Date.UTC(year, 0, dayOfYear)).toISO
 const FIRST = ["Andi", "Budi", "Citra", "Dewi", "Eko", "Fajar", "Gita", "Hadi", "Indah", "Joko", "Kartika", "Lestari", "Made", "Nanda", "Oki", "Putri", "Rizki", "Sari", "Tono", "Wulan", "Yusuf", "Zahra"];  // daftar nama depan fiktif
 const LAST = ["Pratama", "Saputra", "Wibowo", "Lestari", "Santoso", "Hidayat", "Kusuma", "Nugroho", "Rahmawati", "Siregar", "Wijaya", "Utami", "Harahap", "Gunawan"];  // daftar nama belakang fiktif
 const PRODI = [  // daftar program studi dan gelar
-  { programStudi: "Teknik Informatika", gelar: "S.Kom." },  // Teknik Informatika
-  { programStudi: "Sistem Informasi", gelar: "S.Kom." },  // Sistem Informasi
-  { programStudi: "Teknik Elektro", gelar: "S.T." },  // Teknik Elektro
-  { programStudi: "Manajemen", gelar: "S.M." },  // Manajemen
-  { programStudi: "Akuntansi", gelar: "S.Ak." },  // Akuntansi
-  { programStudi: "Magister Teknik Informatika", gelar: "M.Kom." },  // Magister Teknik Informatika
+  { programStudi: "Teknik Informatika", gelar: "S.Kom.", fakultas: "Fakultas Ilmu Komputer", kodeFakultas: "FIK" },  // Teknik Informatika
+  { programStudi: "Sistem Informasi", gelar: "S.Kom.", fakultas: "Fakultas Ilmu Komputer", kodeFakultas: "FIK" },  // Sistem Informasi
+  { programStudi: "Teknik Elektro", gelar: "S.T.", fakultas: "Fakultas Teknik", kodeFakultas: "FT" },  // Teknik Elektro
+  { programStudi: "Manajemen", gelar: "S.M.", fakultas: "Fakultas Ekonomi dan Bisnis", kodeFakultas: "FEB" },  // Manajemen
+  { programStudi: "Akuntansi", gelar: "S.Ak.", fakultas: "Fakultas Ekonomi dan Bisnis", kodeFakultas: "FEB" },  // Akuntansi
+  { programStudi: "Magister Teknik Informatika", gelar: "M.Kom.", fakultas: "Fakultas Ilmu Komputer", kodeFakultas: "FIK" },  // Magister Teknik Informatika
 ];  // penutup daftar
 const PELATIHAN = ["Pengembangan Smart Contract", "Keamanan Siber Dasar", "Analisis Data", "Cloud Computing", "Pemrograman Web", "Manajemen Proyek TI"];  // daftar nama pelatihan fiktif
 
@@ -88,8 +88,10 @@ function generateIjazah() {  // membangkitkan ijazah fiktif
       index: i, // nomor urut (dipakai jadwal pencabutan)
       nama: `${pick(FIRST)} ${pick(LAST)}`,  // nama fiktif
       nomorIndukMahasiswa: `${year - 4}${pad(randInt(0, 999999), 6)}`, // angkatan (lulus − 4) + 6 digit
+      fakultas: p.fakultas,  // fakultas, ditentukan oleh program studi (tanpa panggilan acak baru, sehingga sertifikat dan jadwal pencabutan tidak berubah)
       programStudi: p.programStudi,  // program studi
       gelar: p.gelar,  // gelar
+      nomorIjazah: `${p.kodeFakultas}/${year}/${pad(i + 1, 6)}`,  // nomor ijazah: kode fakultas/tahun lulus/nomor urut 6 digit (unik karena nomor urut unik; tanpa panggilan acak baru)
       tanggalLulus: dateOf(year, randInt(1, 365)),  // tanggal lulus acak
     };  // penutup blok
   });  // penutup blok
