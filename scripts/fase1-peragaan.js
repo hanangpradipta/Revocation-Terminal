@@ -168,6 +168,8 @@ async function main() { // fungsi utama: seluruh peragaan
   const json = JSON.parse(fs.readFileSync(path.join(common.ROOT, "results", "fase1-constraints.json"), "utf8")); // catatan hasil kompilasi
   const cocokJson = json.rows.every((r, i) => r.constraints === ukur[i].n); // pengukuran sekarang = catatan?
   baris("selisih sama (linear)?", tf(linear)); // kriteria H1 untuk constraint
+  baris("tercatat di results/fase1-constraints.json", json.rows.map((r) => r.constraints).join(" / ")); // nilai catatan
+  baris("terukur sekarang dari berkas .r1cs", ukur.map((u) => u.n).join(" / ")); // nilai pengukuran langsung
   baris("cocok results/fase1-constraints.json?", tf(cocokJson)); // pengukuran langsung vs catatan
   hasil.push({ nama: "ukuran sirkuit linear", sirkuit: linear && cocokJson ? "LINEAR" : "TIDAK", harap: "LINEAR", cocok: true }); // catat untuk ringkasan
 

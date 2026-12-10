@@ -40,6 +40,12 @@ const aksi = async (dari, ke, isi) => { // satu aksi = satu percobaan
   if (rl) await new Promise((r) => rl.question("     [Enter] jalankan aksi ini… ", () => r())); // tunggu peneliti
 };
 
+/* Pesan "ERROR: ..." dari mesin witness snarkjs muncul mentah saat sirkuit menolak input (F7, P1); alasan penolakan yang sebenarnya sudah dicetak oleh peragaan ini. */
+for (const nama of ["log", "error"]) { // dua saluran keluaran konsol
+  const asli = console[nama].bind(console); // fungsi cetak asli
+  console[nama] = (...a) => { if (typeof a[0] === "string" && /^\s*ERROR:/.test(a[0])) return; asli(...a); }; // buang hanya pesan yang diawali ERROR:
+} // akhir penyaring
+
 async function main() { // fungsi utama peragaan
   const ringkasan = []; // [nama, lolos]
   const catat = (nama, ok) => ringkasan.push([nama, ok]); // satu baris ringkasan
@@ -64,7 +70,7 @@ async function main() { // fungsi utama peragaan
   baris("skenario pencabutan (tingkat × pola)", sk.map((s) => `${s.rate}/${s.pattern}=${s.revocations.length}`).join("  ")); // 6 skenario
   const bk = sk.find((s) => s.rate === "10%" && s.pattern === "berkelompok"); // 100 pencabutan berkelompok
   const dalam = bk.revocations.filter((r) => (r.day >= 18 && r.day <= 31) || (r.day >= 199 && r.day <= 212)).length; // jatuh di dua minggu akhir semester
-  baris("berkelompok: di akhir semester", `${dalam} dari ${bk.revocations.length}  (target ±70%)`); // pola
+  baris("berkelompok: di akhir semester", `${dalam} dari ${bk.revocations.length}  (target ±70%; dihitung dari hari 18–31 dan 199–212, yaitu 14 hari sampai hari ke-31 dan ke-212)`); // pola
   const idx = (r, p) => sk.find((s) => s.rate === r && s.pattern === p).revocations.map((x) => x.index); // indeks yang dicabut
   baris("himpunan bersarang 10 ⊂ 50 ⊂ 100", tf(JSON.stringify(idx("5%", "merata").slice(0, 10)) === JSON.stringify(idx("1%", "merata")) && JSON.stringify(idx("10%", "merata").slice(0, 50)) === JSON.stringify(idx("5%", "merata")))); // bersarang
   baris("contoh rekaman ijazah (fiktif)", JSON.stringify(ijazah[0])); // satu contoh
@@ -83,7 +89,7 @@ async function main() { // fungsi utama peragaan
   let tanpaLintasan = 0; // kredensial aktif tanpa lintasan
   for (let i = 0; i < cs.length; i++) { if (cab.has(i)) continue; try { await pohon.getNonInclusionWitness(cs[i]); } catch { tanpaLintasan++; } } // lintasan 900 kredensial
   baris("penyisipan gagal / tanpa lintasan", `${tumbukan} / ${tanpaLintasan}`); // hasil terhitung
-  baris("peluang tumbukan teoretis", `${((100 ** 2) / 2 ** 33).toExponential(2)}   (ulang tahun: 100² / 2³³)`); // perhitungan
+  baris("peluang tumbukan teoretis", `${(100 ** 2)} / ${2 ** 33} = ${((100 ** 2) / 2 ** 33).toExponential(2)}   (ulang tahun: 100² / 2³³)`); // perhitungan
   catat("tidak ada tumbukan posisi daun (d = 32)", tumbukan === 0 && tanpaLintasan === 0); // ringkasan
 
   /* ===== 3. Lingkungan lengkap ===== */
@@ -133,7 +139,7 @@ async function main() { // fungsi utama peragaan
   await envP.sys.stop().catch(() => {}); // server sudah mati karena P5
 
   /* ===== 6. Tambahan 6a ===== */
-  judul("6. apa yang dipelajari holder sah dari lintasannya?"); // judul
+  judul("6. Apa yang dipelajari holder sah dari lintasannya sendiri?"); // judul
   const envA = await createScenarioEnv({ provider: provider(), size: "full" }); // lingkungan baru
   await aksi("Holder sah", "Issuer (HTTP)", "satu holder menerbitkan 30 kredensial, mengambil lintasan masing-masing, lalu mengklasifikasi oldKey"); // jeda
   const genesis = (await getGenesisKey()).toString(); // key genesis

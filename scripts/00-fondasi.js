@@ -18,6 +18,7 @@
  */
 
 const { tungguEnter } = require("./lib/jeda"); // jeda Enter per langkah
+const R = require("./lib/replika-sirkuit"); // penghitung ulang naik-ke-akar yang sama dengan peragaan fase 1
 const common = require("../src/common"); // semua fungsi fondasi dari src/common/index.js
 const { newMemEmptyTrie } = require("circomlibjs"); // pohon kosong asli circomlib, untuk membandingkan dengan keputusan 1a
 
@@ -48,6 +49,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("s (rahasia holder) = ", `${s}   < 2^248 ? ${s < 2n ** 248n}`);  // s harus < 2^248 (pasti di dalam field BN254)
   nilai("h = Poseidon(s) = ", h);  // h hasil hash Poseidon dari s
   nilai("batas field BN254 = ", `${common.FIELD_P}   h < batas ? ${h < common.FIELD_P}`);  // h juga harus < batas field
+  nilai("Poseidon([s]) dihitung lagi", `${await common.poseidonHash([s])}   sama dengan h ? ${(await common.poseidonHash([s])) === h}`);  // hash dihitung ulang dari satu masukan [s]: hasilnya harus sama dengan h
   // console.log("   ✔ hanya h yang nanti dikirim ke issuer; dari h tidak bisa kembali ke s (hash satu arah).");  // penjelasan arti langkah 1
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
@@ -60,6 +62,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("issuerId = ", `${ISSUER}  →  ${issuerId}`);  // alamat issuer dan bentuk bilangannya
   nilai("schemaId = ", String(schemaId));  // jenis kredensial (1 = ijazah)
   nilai("C", C);  // commitment C hasil Persamaan 3.1
+  nilai("Poseidon([credId, issuerId, schemaId, h])", `${await common.poseidonHash([credId, issuerId, schemaId, h])}   sama dengan C ? ${(await common.poseidonHash([credId, issuerId, schemaId, h])) === C}`);  // C dihitung ulang langsung dari empat masukan berurutan
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
   await judul("3. Holder menghitung ulang C dari s miliknya sendiri");  // mencetak judul langkah 3 [BPS-1 langkah 7]
@@ -83,6 +86,9 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   const ctxA = await common.computeContext(nonce, common.addressToField(VERIFIER_A)); // ctx untuk verifier A
   const ctxB = await common.computeContext(nonce, common.addressToField(VERIFIER_B)); // ctx untuk verifier B, nonce sama
   const ctxBaru = await common.computeContext(common.generateNonce(), common.addressToField(VERIFIER_A)); // ctx sesi lain di verifier A
+  nilai("nonce sesi", nonce);  // masukan pertama hash ctx
+  nilai("verifierId A / B (bilangan)", `${common.addressToField(VERIFIER_A)} / ${common.addressToField(VERIFIER_B)}`);  // masukan kedua hash ctx untuk dua verifier
+  nilai("Poseidon([nonce, verifierId A])", `${await common.poseidonHash([nonce, common.addressToField(VERIFIER_A)])}   sama dengan ctx A ? ${(await common.poseidonHash([nonce, common.addressToField(VERIFIER_A)])) === ctxA}`);  // ctx dihitung ulang dari dua masukan
   nilai("ctx A (verifier A)", ctxA);  // ctx untuk verifier A
   nilai("ctx B (verifier B)", `${ctxB}   Ctx A == Ctx B : ${ctxB === ctxA}`);  // ctx untuk verifier B harus berbeda
   nilai("ctx A (di session berbeda)", `${ctxBaru}   Ctx A di session berbeda == ctx A sebelumnya : ${ctxBaru === ctxA}`);  // ctx untuk sesi baru harus berbeda
@@ -94,11 +100,15 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("root pohon kosong circomlib", String(kosong.F.toObject(kosong.root)));  // root pohon kosong circomlib adalah 0
   const tree = await common.RevocationTree.create(32); // pohon kita: sudah berisi daun genesis
   const rootAwal = tree.root; // root sebelum ada pencabutan
-  nilai("root + daun genesis", rootAwal);  // root pohon kita tidak 0 karena ada daun genesis
+  const kunciGenesis = await common.getGenesisKey(); // key daun genesis = Poseidon(teks tetap)
+  nilai("key genesis = Poseidon(teks)", kunciGenesis);  // key daun genesis
+  nilai("hash daun = Poseidon(key, value, 1)", await R.hashDaun(kunciGenesis, 1n));  // satu daun saja di pohon: hash daun inilah root
+  nilai("root + daun genesis", `${rootAwal}   sama dengan hash daun genesis ? ${rootAwal === (await R.hashDaun(kunciGenesis, 1n))}`);  // root pohon kita tidak 0 karena ada daun genesis; dengan satu daun, root = hash daun itu
   // console.log("   ✔ root 0 akan ditolak kontrak (fase 3), maka pohon diberi daun genesis agar root ≠ 0.");  // penjelasan alasan keputusan 1a
   nilai("isRevoked(c) = ", String(await tree.isRevoked(C)));  // sebelum dicabut: false
   await tree.revoke(C); // issuer mencabut kredensial ini
   nilai("tree.revoke(C)", `isRevoked(c) = ${tree.root !== rootAwal}   dicabut? ${await tree.isRevoked(C)}`);  // setelah dicabut: root berubah dan isRevoked true
+  nilai("root sebelum / sesudah dicabut", `${rootAwal}  →  ${tree.root}`);  // dua nilai root berdampingan
   nilai("tree.revoke(C) 2 : ", ` ${await tree.revoke(C)}`);  // mencabut dua kali: kedua kalinya mengembalikan false
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
@@ -109,6 +119,12 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("siblings bukan nol", String(w.siblings.filter((x) => x !== 0n).length));  // hanya sedikit sibling yang bukan nol karena pohon hampir kosong
   nilai("isOld0", `${w.isOld0}  (1 = ujung lintasan kosong, 0 = ujung lintasan daun lain)`);  // jenis ujung lintasan
   nilai("root lintasan = root pohon", String(w.root === tree.root));  // lintasan dibuat untuk root pohon saat ini
+  const ujungW = await R.nilaiUjung({ oldKey: w.oldKey, oldValue: w.oldValue, isOld0: w.isOld0 }); // nilai simpul di ujung lintasan
+  nilai("oldKey (daun di ujung)", `${w.oldKey}   = key genesis ? ${w.oldKey === kunciGenesis}   = C yang dicabut ? ${w.oldKey === C}`);  // daun yang ditemui lintasan: genesis atau C yang sudah dicabut
+  nilai("ujung = Poseidon(oldKey, oldValue, 1)", `${ujungW}   (tingkat ujung ${R.panjangLintasan(w.siblings)})`);  // hash daun di ujung dan kedalamannya
+  const naik = await R.naikKeAkar(lain, ujungW, w.siblings); // naik dari ujung ke akar memakai siblings
+  for (const l of naik.langkah) nilai(`  tingkat ${l.tingkat}  bit ${l.bit}`, `Poseidon(${l.bit === 0 ? "simpul, sibling" : "sibling, simpul"})  sibling ${String(l.sibling).slice(0, 10)}…  →  ${String(l.hasil).slice(0, 10)}…`);  // setiap tingkat yang berisi sibling bukan nol
+  nilai("root′ dihitung naik dari ujung", `${naik.root}   sama dengan root pohon ? ${naik.root === tree.root}`);  // hitung ulang root dari lintasan
   try {  // coba minta lintasan untuk C yang SUDAH dicabut
     await tree.getNonInclusionWitness(C); // C yang SUDAH dicabut
     nilai("lintasan untuk C dicabut", "ADA (tidak diharapkan!)");  // jika sampai di sini, ada yang salah

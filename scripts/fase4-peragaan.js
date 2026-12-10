@@ -89,7 +89,9 @@ async function main() { // fungsi utama: seluruh peragaan
   await aksi("Holder", "Issuer", "mengirim h; issuer membuat credId, C, dan VC bertanda tangan ES256K"); // jeda sebelum penerbitan
   const { vcJwt, credId, C } = await uni.issue({ h, subject: SAMPLE_SUBJECTS.ijazah(andi.name) }); // issuer: credId, C, VC bertanda tangan
   baris("credId (issuer)", ANGKA(credId)); // nomor kredensial acak
+  baris("issuerId (alamat → bilangan) / schemaId", `${ANGKA(common.addressToField(uni.address))} / ${uni.schemaId}`); // dua masukan lain untuk hash C
   baris("C = Poseidon(credId, issuerId, schemaId, h)", ANGKA(C)); // commitment
+  baris("dihitung ulang dari empat masukan = C?", tf((await common.computeCommitment({ credId, issuerId: common.addressToField(uni.address), schemaId: BigInt(uni.schemaId), h })) === C)); // h tidak dicetak, tetapi dipakai untuk hitung ulang
   await aksi("Issuer", "Holder", "mengirim VC + credId; holder memeriksa tanda tangan dan menghitung ulang C dengan h miliknya"); // jeda sebelum penerimaan
   const cred = await andi.receiveCredential(requestId, { vcJwt, credId, issuerUrl: uni.url }); // holder: periksa VC, hitung ulang C, simpan
   const C2 = await common.computeCommitment({ credId, issuerId: common.addressToField(uni.address), schemaId: 1n, h }); // hitung ulang di sini
@@ -270,7 +272,7 @@ async function main() { // fungsi utama: seluruh peragaan
   await aksi("Holder", "Verifier", "mengajukan bukti lama di epoch 3 (root e−2 di luar jendela)"); // jeda sebelum bukti lama e−2
   const kE2 = await vA.verifyPresentation(lama2, { nonce: reqLama2.nonce }); // bukti lama di epoch 3 (e−2)
   baris("bukti lama diajukan di epoch 3 (root e−2)", `${kE2.accepted ? "DITERIMA" : "DITOLAK"}   ${kE2.steps.at(-1).detail}`); // di luar jendela
-  baris("urutan (bukti baru / lama e−1 / lama e−2)", `mustahil → ${kE1.accepted} → ${kE2.accepted}`); // pola tiga tahap
+  baris("urutan (bukti baru / lama e−1 / lama e−2)", `bukti baru ${galatHolder ? "tidak dapat dibuat" : "dibuat"}  →  lama e−1 ${kE1.accepted ? "DITERIMA" : "DITOLAK"}  →  lama e−2 ${kE2.accepted ? "DITERIMA" : "DITOLAK"}`); // pola tiga tahap
   catat("pencabutan berlaku paling lama dua epoch", galatHolder && kE1.accepted && !kE2.accepted && jawabCabut.body.revoked ? "SESUAI" : "TIDAK", "SESUAI"); // ringkasan
 
   /* ===== Langkah 9 ===== */

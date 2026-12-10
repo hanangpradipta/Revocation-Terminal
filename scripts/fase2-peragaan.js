@@ -115,7 +115,7 @@ async function main() { // fungsi utama: seluruh peragaan
   const labelBeacon = rec.beacon.label; // teks sumber beacon
   const beaconUlang = crypto.createHash("sha256").update(labelBeacon).digest("hex"); // hitung ulang SHA-256 teks beacon
   baris("ptau", `${path.basename(rec.ptau.file)} · sha256 ${rec.ptau.sha256.slice(0, 12)}… · ${rec.contributions} kontribusi + beacon`); // berkas powers of tau
-  baris("beacon = SHA-256(label)", `${beaconUlang === rec.beacon.hex ? "cocok dengan catatan" : "BERBEDA"}   label "${labelBeacon}" · 2^${rec.beacon.iterationsExp} iterasi`); // beacon dihitung ulang
+  baris("beacon = SHA-256(label)", `dihitung ${beaconUlang.slice(0, 16)}… · tercatat ${rec.beacon.hex.slice(0, 16)}… · ${beaconUlang === rec.beacon.hex ? "cocok dengan catatan" : "BERBEDA"}   label "${labelBeacon}" · 2^${rec.beacon.iterationsExp} iterasi`); // beacon dihitung ulang
   let semuaUtuh = true; // apakah semua pemeriksaan berkas lolos?
   for (const r of rec.results) { // satu blok per kedalaman
     const vkey = JSON.parse(fs.readFileSync(path.join(common.ROOT, r.vkey.file), "utf8")); // verification key
@@ -127,8 +127,8 @@ async function main() { // fungsi utama: seluruh peragaan
     const icOk = vkey.IC.length === 1 + vkey.nPublic; // jumlah titik IC = 1 + jumlah public input
     semuaUtuh = semuaUtuh && zkeyOk && r1csOk && vkeyOk && solOk && kon.semuaCocok && icOk; // satu saja gagal → tidak utuh
     sub(`d = ${r.depth}`); // judul blok
-    baris("  proving key (.zkey)", `${(r.zkey.bytes / 1e6).toFixed(2)} MB · sha256 ${r.zkey.sha256.slice(0, 12)}… ${tf(zkeyOk)}`); // ukuran dan hash
-    baris("  R1CS saat setup = R1CS sekarang", `sha256 ${r.r1cs.sha256.slice(0, 12)}… ${tf(r1csOk)}`); // kunci tidak basi
+    baris("  proving key (.zkey)", `${(r.zkey.bytes / 1e6).toFixed(2)} MB · tercatat ${r.zkey.sha256.slice(0, 12)}… · dihitung ${sha256(r.zkey.file).slice(0, 12)}… ${tf(zkeyOk)}`); // ukuran dan hash
+    baris("  R1CS saat setup = R1CS sekarang", `tercatat ${r.r1cs.sha256.slice(0, 12)}… · dihitung ${sha256(r.r1cs.file).slice(0, 12)}… ${tf(r1csOk)}`); // kunci tidak basi
     baris("  verification key", `${vkey.protocol}/${vkey.curve} · nPublic ${vkey.nPublic} · IC ${vkey.IC.length} titik (1 + ${vkey.nPublic}) ${tf(icOk)}`); // isi vkey
     baris("  konstanta kontrak = vkey", `${kon.cocok}/${kon.jumlah} konstanta uint256 sama ${tf(kon.semuaCocok)}   (${r.verifierSol.file})`); // kontrak dibuat dari vkey yang sama
   }
@@ -179,7 +179,12 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("  pi_b (titik G2)", `x ${SEL(proof.pi_b[0][0])} + ${SEL(proof.pi_b[0][1])}i   y ${SEL(proof.pi_b[1][0])} + ${SEL(proof.pi_b[1][1])}i`); // titik B
   baris("  pi_c (titik G1)", `x ${SEL(proof.pi_c[0])}   y ${SEL(proof.pi_c[1])}`); // titik C
   const valid = await G.titikBukti(proof); // titik pada kurva?
-  baris("  titik pada kurva BN254?", `A ${tf(valid.A)} · B ${tf(valid.B)} · C ${tf(valid.C)}`); // validitas titik
+  const Q = 21888242871839275222246405745257275088696311157297823662689037894645226208583n; // modulus medan dasar BN254
+  for (const [nama, t] of [["A", proof.pi_a], ["C", proof.pi_c]]) { // dua titik G1 diperiksa dengan persamaan kurva y² = x³ + 3
+    const x = BigInt(t[0]); const y = BigInt(t[1]); // koordinat titik
+    baris(`  ${nama}: y² mod q  /  x³ + 3 mod q`, `${String((y * y) % Q).slice(0, 14)}…  /  ${String((x * x * x + 3n) % Q).slice(0, 14)}…  sama ? ${(y * y) % Q === (x * x * x + 3n) % Q}`); // ruas kiri dan kanan persamaan kurva
+  } // akhir pemeriksaan G1
+  baris("  titik pada kurva BN254?", `A ${tf(valid.A)} · B ${tf(valid.B)} · C ${tf(valid.C)}   (B di G2 diperiksa pustaka kurva)`); // validitas titik
   baris("  ukuran", `${8 * 32} byte sebagai argumen kontrak (8 bilangan × 32 B); ${JSON.stringify(proof).length} byte sebagai JSON`); // dua cara menghitung ukuran
   const urutan = publicSignals[0] === input.C && publicSignals[1] === input.root && publicSignals[2] === input.ctx; // urutan [C, root, ctx]
   baris("  publicSignals = [C, root, ctx]?", `${tf(urutan)}   (${publicSignals.length} nilai; tidak ada nilai privat)`); // urutan public signal
