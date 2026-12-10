@@ -2,7 +2,7 @@
 
 > **Ringkas:** Groth16 membutuhkan sepasang "kunci" khusus untuk setiap sirkuit: *proving key* (dipakai holder membuat bukti) dan *verification key* (dipakai verifier memeriksa bukti). Fase ini membuat kunci untuk keempat kedalaman pohon, mengekspor kontrak Verifier Solidity, lalu **membuat dan memverifikasi bukti sungguhan**, off-chain maupun di EVM lokal.
 > **Hasil:** 4 set kunci terverifikasi (`ZKey Ok!`); **36 tes lolos** (total 68 dengan fase 0 dan 1); peragaan `npm run fase2`.
-> **Temuan baru:** celah `isOld0` (keputusan 1c) ternyata lolos sampai **bukti Groth16 sungguhan**, termasuk pada kontrak Verifier (bagian 8). Ini uji TAMBAHAN di luar Bab III dan **menunggu persetujuan Anda**.
+> **Temuan baru:** celah `isOld0` (keputusan 1c) ternyata lolos sampai **bukti Groth16 sungguhan**, termasuk pada kontrak Verifier (bagian 8). Ini uji TAMBAHAN di luar Bab III dan **sudah disetujui Anda**.
 > **Belum ada di fase ini:** kontrak `RevocationRegistry` (fase 3), issuer/holder/verifier sebagai aplikasi (fase 4), benchmark resmi (fase 7).
 
 ---
@@ -50,10 +50,10 @@
 | Solidity 0.8.28, optimizer runs = 200 | Tabel 3.11 | Sesuai (sudah dikunci di fase 0) |
 | snarkjs 0.7.6 | 3.8 | Sesuai, terkunci |
 | Jaminan keamanan setup bersifat asumtif (satu kontributor) | 3.3.6, Bab II 2.5 | Sesuai, dicatat di bagian 8 |
-| **Kunci proving di-commit ke repositori (±25 MB)** | Tidak diatur Bab III | **Penambahan praktis, perlu persetujuan** (keputusan 2a) |
-| **Hash R1CS dicatat di `fase2-setup.json`** supaya kunci basi terdeteksi | Tidak diatur Bab III | **Penambahan, perlu persetujuan** (keputusan 2b) |
-| **Verifier diuji di EVM lokal sejak fase 2** (Bab III menempatkan pemeriksaan on-chain di fase Registry) | Tidak diatur Bab III | **Penambahan, perlu persetujuan** (keputusan 2c) |
-| **Uji serangan `isOld0` pada bukti sungguhan** | Tidak tertulis di Bab III | **Penambahan di luar Bab III, perlu persetujuan** (keputusan 2d, bagian 8) |
+| **Kunci proving di-commit ke repositori (±25 MB)** | Tidak diatur Bab III | **Penambahan praktis, disetujui peneliti** (keputusan 2a) |
+| **Hash R1CS dicatat di `fase2-setup.json`** supaya kunci basi terdeteksi | Tidak diatur Bab III | **Penambahan, disetujui peneliti** (keputusan 2b) |
+| **Verifier diuji di EVM lokal sejak fase 2** (Bab III menempatkan pemeriksaan on-chain di fase Registry) | Tidak diatur Bab III | **Penambahan, disetujui peneliti** (keputusan 2c) |
+| **Uji serangan `isOld0` pada bukti sungguhan** | Tidak tertulis di Bab III | **Penambahan di luar Bab III, disetujui peneliti** (keputusan 2d, bagian 8) |
 
 Tidak ada bagian Bab I–III yang diubah. Empat penambahan di atas bersifat praktis atau pembuktian; masing-masing dapat dihapus tanpa memengaruhi desain.
 

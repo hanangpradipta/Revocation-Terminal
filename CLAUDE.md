@@ -19,56 +19,56 @@ Prototipe modul pencabutan kredensial digital pendidikan (Sparse Merkle Tree + G
 | 1b | Layanan lintasan memakai C **dan** h = Poseidon(s) | Disetujui. Perlu 1 kalimat di 3.2.2 |
 | 1c | Constraint `isOld0 * (isOld0 - 1) === 0` | **Peneliti memilih TIDAK menambahkan** (ikuti Algoritma 3.1 persis). Jangan menambahkannya ke sirkuit utama tanpa persetujuan. Celahnya dibuktikan di tes dan dicatat sebagai keterbatasan Bab IV. Varian uji pembanding ada di `circuits/test/nonRevocationDiperbaiki.circom` |
 
-Keputusan fase 2 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
+Keputusan fase 2 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 2a | Kunci proving (±25 MB, `build/keys/`) di-commit ke repositori; ptau (72 MB) tidak | Menunggu persetujuan |
-| 2b | Hash R1CS dicatat di `results/fase2-setup.json` agar kunci basi terdeteksi | Menunggu persetujuan |
-| 2c | Kontrak Verifier diuji di EVM lokal sejak fase 2 (Bab III menempatkannya di fase Registry) | Menunggu persetujuan |
-| 2d | Uji TAMBAHAN: serangan isOld0 pada **bukti sungguhan** (celah 1c lolos sampai verifier off-chain dan kontrak Verifier) | Menunggu persetujuan |
+| 2a | Kunci proving (±25 MB, `build/keys/`) di-commit ke repositori; ptau (72 MB) tidak | Disetujui |
+| 2b | Hash R1CS dicatat di `results/fase2-setup.json` agar kunci basi terdeteksi | Disetujui |
+| 2c | Kontrak Verifier diuji di EVM lokal sejak fase 2 (Bab III menempatkannya di fase Registry) | Disetujui |
+| 2d | Uji TAMBAHAN: serangan isOld0 pada **bukti sungguhan** (celah 1c lolos sampai verifier off-chain dan kontrak Verifier) | Disetujui |
 
 Jumlah constraint sirkuit utama: 7.682 / 11.954 / 16.226 / **20.498** (d = 8/16/24/32), selisih 534 per level. Versi lama (dengan constraint isOld0) 20.499; bila naskah masih menulis 20.499, ganti. Kunci di repositori lama tidak cocok dengan sirkuit ini; kunci fase 2 dibuat ulang dari R1CS 20.498.
 
-Keputusan fase 3 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
+Keputusan fase 3 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 3a | Gas awal `updateRoot` (4 kondisi, total dan eksekusi) dicatat di `results/fase3-gas.json`; Bab III menempatkan pengukuran resmi di fase 7 | Menunggu persetujuan |
-| 3b | Uji "ledger tidak memuat C, ctx, bukti" di fase 3; pengujian privasi resmi P1–P5 di fase 6 | Menunggu persetujuan |
+| 3a | Gas awal `updateRoot` (4 kondisi, total dan eksekusi) dicatat di `results/fase3-gas.json`; Bab III menempatkan pengukuran resmi di fase 7 | Disetujui |
+| 3b | Uji "ledger tidak memuat C, ctx, bukti" di fase 3; pengujian privasi resmi P1–P5 di fase 6 | Disetujui |
 
 Catatan teknis fase 3: `ethers` menyimpan permintaan baca identik 250 ms sehingga pembacaan setelah transaksi cepat bisa basi; tes dan peragaan memakai `new BrowserProvider(hre.network.provider, undefined, { cacheTimeout: -1 })`. Gas total `updateRoot` bergantung sedikit pada byte nol di root; bandingkan gas **eksekusi** (gas total dikurangi `gasIntrinsik`). Gas awal: eksekusi 48.776 / 34.476 / 14.576 / 11.776 (issuer baru / root berubah / root tetap pertama / root tetap berturut-turut). `updateRoot` menerima root apa pun dari issuer (issuer dipercaya).
 
-Keputusan fase 4 yang **menunggu persetujuan peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
+Keputusan fase 4 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 4d | Uji TAMBAHAN: serangan isOld0 pada sistem utuh dengan root yang **terdaftar di Registry** (bukti kredensial dicabut diterima verifier; siblings disimulasikan dari pohon issuer; kemudahan memperoleh siblings belum dianalisis) | Menunggu persetujuan |
-| 4e | Uji awal tingkat aplikasi: verifikasi tanpa transaksi dan tanpa kontak issuer (P2, P5), log layanan tanpa C dan h (dasar P4), replay F5/F6; pengujian resmi tetap fase 6 | Menunggu persetujuan |
+| 4d | Uji TAMBAHAN: serangan isOld0 pada sistem utuh dengan root yang **terdaftar di Registry** (bukti kredensial dicabut diterima verifier; siblings disimulasikan dari pohon issuer; kemudahan memperoleh siblings belum dianalisis) | Disetujui |
+| 4e | Uji awal tingkat aplikasi: verifikasi tanpa transaksi dan tanpa kontak issuer (P2, P5), log layanan tanpa C dan h (dasar P4), replay F5/F6; pengujian resmi tetap fase 6 | Disetujui |
 
 Usulan penyesuaian Excel `Rencana_Data_Percobaan_Paper_ZKP_Revocation.xlsx` tanpa mengubah Bab I–III ada di `docs/penyesuaian-rencana-data.md` (keputusan 4a–4c di sana, belum dijawab peneliti: tidak menambah `registerIssuer`, butir E10-09, benchmark E4 awal). Catatan: 4a–4c adalah usulan Excel, 4d–4e adalah penambahan uji fase 4.
 
 Catatan teknis fase 4: pustaka terkunci `did-resolver` 5.0.1, `ethr-did-resolver` 14.1.4, `ethr-did-registry` 2.0.0, `jose` 5.10.0, `express` 5.3.0 (mengikuti repositori lama; cocokkan dengan Tabel 3.11). Akun uji Hardhat memakai mnemonic publik (jangan untuk Sepolia). Peragaan `hardhat run` memanggil `process.exit` karena koneksi keep-alive `fetch`. Peragaan fase 4 interaktif (permintaan peneliti): setiap pertukaran data diawali "AKSI dari → ke" dan menunggu Enter (18 aksi); `LANGSUNG=1` atau keluaran non-terminal menjalankan tanpa jeda; Hardhat menolak opsi `--langsung`. Fase 5 sebaiknya meneruskan pola ini. Catatan fase 5: `runAlur({provider, aksi, cetak})` dipakai peragaan dan tes (tes memberi `aksi` kosong dan menangkap `cetak`); 19 aksi; pemeriksaan P1–P3/F awal bukan data Bab IV; `hasil.rahasia` hanya untuk tes (memastikan s dan h tak tercetak). Tidak ada penambahan di luar Bab III. Kode fase 4 diadaptasi dari repositori lama `Revocation-Blockchain.V1` (branch `terminal`, tidak diubah).
 
-Keputusan fase 6 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa memengaruhi desain):
+Keputusan fase 6 yang **disetujui peneliti** (dapat dihapus tanpa memengaruhi desain):
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 6a | Pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (`test/fase6-lintasan-holder.test.js`, `results/fase6-lintasan-holder.json`, langkah 6 peragaan). Hasil awal: 30 lintasan satu holder → 18–22 nilai C kredensial dicabut berbeda terlihat dari 100 | Menunggu persetujuan |
-| 6b | Ijazah mendapat atribut wajib `fakultas` dan `nomorIjazah` (`SCHEMAS[1].attributes`, `SAMPLE_SUBJECTS.ijazah`, data sintetis; permintaan peneliti). Daftar atribut di Bab III perlu disesuaikan oleh peneliti. Tanpa panggilan acak baru: hash sertifikat dan jadwal pencabutan tetap sama dengan repositori lama, hanya hash ijazah.json berubah | Menunggu persetujuan |
+| 6a | Pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (`test/fase6-lintasan-holder.test.js`, `results/fase6-lintasan-holder.json`, langkah 6 peragaan). Hasil awal: 30 lintasan satu holder → 18–22 nilai C kredensial dicabut berbeda terlihat dari 100 | Disetujui |
+| 6b | Ijazah mendapat atribut wajib `fakultas` dan `nomorIjazah` (`SCHEMAS[1].attributes`, `SAMPLE_SUBJECTS.ijazah`, data sintetis; permintaan peneliti). Daftar atribut di Bab III perlu disesuaikan oleh peneliti. Tanpa panggilan acak baru: hash sertifikat dan jadwal pencabutan tetap sama dengan repositori lama, hanya hash ijazah.json berubah | Disetujui |
 
 Catatan fase 6: data sintetis identik dengan repositori lama (hash manifest sama; seed 20261112). H3 = F1–F9 sesuai (F10 terpisah) dan skor P = jumlah P lolos: aturan dari kode referensi, **peneliti perlu mencocokkan dengan Bab III**. F9 diuji dua varian (isi diubah, kunci lain). `results/fase6-*.json` berisi `generatedAt`; tes menimpanya tiap jalan (seperti `fase3-gas.json`): `git checkout results/` bila bukan data Bab IV yang dimaksud. P4 memakai `Math.random`.
 
-Keputusan fase 7 yang **menunggu persetujuan peneliti** (dapat dihapus tanpa memengaruhi desain):
+Keputusan fase 7 yang **disetujui peneliti** (dapat dihapus tanpa memengaruhi desain):
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 7a | Seri B (ijazah vs sertifikat) dan seri C (pohon berisi 10/50/100 pencabutan) pada E4 | Menunggu persetujuan |
-| 7b | Pengukuran sisi issuer E6 (sisip, ukuran, bangun ulang, lintasan, latensi HTTP) | Menunggu persetujuan |
-| 7c | Uji menyeluruh E7 (1.200 kredensial × 3 skenario, TP/TN/FP/FN, dua jalur verifikasi) | Menunggu persetujuan |
-| 7d | Pembanding status eksplisit (`contracts/baseline/ExplicitStatus.sol`) dan Bitstring analitik (GZIP nyata) | Menunggu persetujuan |
+| 7a | Seri B (ijazah vs sertifikat) dan seri C (pohon berisi 10/50/100 pencabutan) pada E4 | Disetujui |
+| 7b | Pengukuran sisi issuer E6 (sisip, ukuran, bangun ulang, lintasan, latensi HTTP) | Disetujui |
+| 7c | Uji menyeluruh E7 (1.200 kredensial × 3 skenario, TP/TN/FP/FN) | **Dihapus** atas permintaan peneliti (kode, tes, `bench:e7`, langkah peragaan dibuang) |
+| 7d | Pembanding status eksplisit (`contracts/baseline/ExplicitStatus.sol`) dan Bitstring analitik (GZIP nyata) | Disetujui dengan syarat: kontrak eksplisit hanya memeriksa rumus g_e analitis (Pers. 3.6); di Bab IV pembanding tetap ditulis analitis (3.6.4) |
 
-Catatan fase 7: **konflik ambang H1** belum diputuskan: kode referensi = median waktu bukti d=32 ≤ 1000 ms dan Δ constraint konstan; Excel A1 = median total (witness+bukti) ≤ 1,0 s. `results/fase7/h1.json` memuat keduanya; peneliti mencocokkan dengan Tabel 3.10 SEBELUM run resmi. Angka resmi hanya dari laptop peneliti (isi `BENCH_DAYA/MODE/APLIKASI/SUHU_AWAL/FREKUENSI_AWAL`); hasil cloud tidak di-commit; tes menulis ke memori. Seri pembuktian lewat proses anak (`scripts/lib/bench-worker.js`) agar RAM puncak bersih. Banding gas pada gas eksekusi. Gas deterministik: `updateRoot` eksekusi 48.776 / 34.476 / 17.376 (pertama / root berubah / tunak), `check()` estimateGas 235.979, verifyProof 226.142.
+Catatan fase 7: **ambang H1 diputuskan** (sesudah peneliti menyerahkan draf Bab I–III 26-11-2026): Tabel 3.10 = median waktu **bukti** d=32 ≤ 1 detik dan Δ constraint konstan; Excel A1 (median total witness+bukti ≤ 1,0 s) mengalah dan hanya dilaporkan sebagai informasi tambahan. `results/fase7/h1.json` memuat keduanya. Aturan H3 = F1–F9 dan Skor P = jumlah P lolos juga **sudah cocok** dengan Tabel 3.10 dan Persamaan 3.7. Angka resmi hanya dari laptop peneliti (isi `BENCH_DAYA/MODE/APLIKASI/SUHU_AWAL/FREKUENSI_AWAL`); hasil cloud tidak di-commit; tes menulis ke memori. Seri pembuktian lewat proses anak (`scripts/lib/bench-worker.js`) agar RAM puncak bersih. Banding gas pada gas eksekusi. Gas deterministik: `updateRoot` eksekusi 48.776 / 34.476 / 17.376 (pertama / root berubah / tunak), `check()` estimateGas 235.979, verifyProof 226.142.
 
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
@@ -102,7 +102,7 @@ Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchai
 
 ## Perintah
 
-`npm ci` · `npm test` (170 tes) · `npm run fase0` … `fase7` · `npm run test:fase0` … `test:fase7` · `npm run bench` (E0/E4/E6/E8 → `results/fase7/`, di laptop uji) · `npm run bench:e7` (uji menyeluruh, jam) · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (169 tes) · `npm run fase0` … `fase7` · `npm run test:fase0` … `test:fase7` · `npm run bench` (E0/E4/E6/E8 → `results/fase7/`, di laptop uji) · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 
@@ -118,3 +118,12 @@ Keluaran peragaan **tanpa ikon** (tanpa tanda centang atau silang) dan **tanpa r
 ## Kebiasaan penjelasan
 
 Peneliti belajar sambil jalan dan sering meminta penjelasan ulang yang lebih sederhana. Mulai dari analogi dan contoh kecil, baru istilah teknis. Cocokkan penjelasan dengan keluaran nyata dari peragaan.
+
+## Catatan untuk naskah Bab III (hasil pembacaan draf 26-11-2026; peneliti yang mengubah, Bab III tetap dikunci bagi Claude)
+
+1. 3.3.2: tambah satu kalimat daun genesis (keputusan 1a; root kosong = 0 ditolak `r ≠ 0` pada Algoritma 3.2).
+2. 3.2.2: tambah satu kalimat bahwa layanan lintasan memakai C dan h (keputusan 1b).
+3. 3.2.1 dan Tabel 3.5: atribut ijazah menjadi nama, nomor induk, program studi, **fakultas, nomor ijazah**, gelar, tanggal lulus (keputusan 6b), atau kembalikan data ke versi semula.
+4. 3.4: bila seri C (7a) dipakai, tambah kalimat bahwa klaim "jumlah pencabutan tidak memengaruhi waktu bukti" juga diperiksa pengukuran. 3.6.4: tulis bahwa kontrak status eksplisit hanya memeriksa rumus g_e (7d).
+5. Salah ketik: kata "Tertumpuk" (3.3.2, 3.4; kemungkinan hasil ganti-otomatis dari "collision"); "diterbitkanmasih" di 1.2.
+6. Keterbatasan (Bab IV atau V, bukan Bab III): celah isOld0 (1c, 2d, 4d) dan kebocoran C ke holder lewat lintasan non-inklusi (6a).

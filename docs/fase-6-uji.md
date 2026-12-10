@@ -4,7 +4,7 @@
 > **Hasil:** semua F1–F10 sesuai harapan di kedua jalur (H3 diterima), P1–P5 semuanya lolos (skor 5 dari 5), tanpa tumbukan posisi daun pada d = 32. Hasil resmi tersimpan di `results/fase6-*.json` dan `.csv`.
 > **Temuan baru (terukur):** holder sah yang memiliki banyak kredensial dapat **melihat sebagian nilai C milik kredensial yang dicabut** dari lintasannya sendiri (bagian 7). Ini bukan bagian dari P1–P5.
 > **Belum ada di fase ini:** benchmark resmi H1 dan RQ3 (fase 7), Sepolia (fase 8), analisis dan laporan (fase 9).
-> **Penambahan di luar Bab III yang menunggu persetujuan Anda:** keputusan **6a** dan **6b** (bagian 2).
+> **Penambahan di luar Bab III yang sudah disetujui Anda:** keputusan **6a** dan **6b** (bagian 2).
 
 ---
 
@@ -52,8 +52,8 @@ Untuk apa: H3 (modul menolak kredensial yang tidak sah dan menerima yang sah) da
 | Akhir semester = hari ke-31 dan ke-212; "dua minggu akhir semester" = 14 hari sampai tanggal itu; himpunan pencabutan bersarang 10 ⊂ 50 ⊂ 100 | Parameter yang tidak dirinci Bab III | **Cocokkan**; ditetapkan di pembangkit dan dicatat di berkas data |
 | Rahasia `s` dan `credId` data sintetis memakai pembangkit acak kriptografis (tidak ber-seed) | 3.4 | Sesuai: tidak memengaruhi hasil |
 | F9 diuji dua varian (isi VC diubah; VC ditandatangani kunci lain yang mengaku DID issuer); ditolak hanya bila keduanya ditolak | Tabel 3.7 ("tanda tangan tidak valid atau issuer tidak sesuai") | Sesuai |
-| **Keputusan 6b (atas permintaan Anda):** ijazah mendapat dua atribut wajib baru, `fakultas` (ditentukan program studi: Fakultas Ilmu Komputer, Fakultas Teknik, Fakultas Ekonomi dan Bisnis) dan `nomorIjazah` (format `KODE/tahun lulus/nomor urut 6 digit`, mis. `FIK/2021/000001`, unik) | Daftar atribut ijazah di Bab III (3.2.1 / Tabel 3.5) | **Penambahan, perlu persetujuan**: daftar atribut di Bab III perlu Anda sesuaikan sendiri |
-| **Keputusan 6a:** pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (nilai C kredensial dicabut) | Tidak ada di Bab III; P1–P5 hanya menguji pengamat, verifier, dan kolusi | **Penambahan, perlu persetujuan** |
+| **Keputusan 6b (atas permintaan Anda):** ijazah mendapat dua atribut wajib baru, `fakultas` (ditentukan program studi: Fakultas Ilmu Komputer, Fakultas Teknik, Fakultas Ekonomi dan Bisnis) dan `nomorIjazah` (format `KODE/tahun lulus/nomor urut 6 digit`, mis. `FIK/2021/000001`, unik) | Daftar atribut ijazah di Bab III (3.2.1 / Tabel 3.5) | **Penambahan, disetujui peneliti**: daftar atribut di Bab III perlu Anda sesuaikan sendiri |
+| **Keputusan 6a:** pengukuran apa yang dipelajari holder sah dari lintasan non-inklusinya (nilai C kredensial dicabut) | Tidak ada di Bab III; P1–P5 hanya menguji pengamat, verifier, dan kolusi | **Penambahan, disetujui peneliti** |
 
 Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 6b dapat dibatalkan dengan menghapus kedua atribut dari `SCHEMAS[1].attributes` (`src/common/vc.js`), `SAMPLE_SUBJECTS.ijazah`, pembangkit data, dan tes `keputusan 6b`; hash sertifikat dan jadwal pencabutan tidak berubah karena kedua atribut tidak memakai pembangkit acak. Keputusan 6a dapat dihapus tanpa memengaruhi desain: hapus `test/fase6-lintasan-holder.test.js`, langkah 6 di peragaan, dan berkas `results/fase6-lintasan-holder.json`.
 

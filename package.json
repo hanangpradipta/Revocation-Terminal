@@ -29,9 +29,8 @@
     "test:fase6": "hardhat test test/fase6-data.test.js test/fase6-functional.test.js test/fase6-privacy.test.js test/fase6-lintasan-holder.test.js",
     "data:generate": "node scripts/06-generate-data.js",
     "fase6": "hardhat run scripts/fase6-peragaan.js",
-    "test:fase7": "hardhat test test/fase7-stats.test.js test/fase7-lingkungan.test.js test/fase7-pembuktian.test.js test/fase7-pohon.test.js test/fase7-gas.test.js test/fase7-e2e.test.js",
+    "test:fase7": "hardhat test test/fase7-stats.test.js test/fase7-lingkungan.test.js test/fase7-pembuktian.test.js test/fase7-pohon.test.js test/fase7-gas.test.js",
     "bench": "hardhat run scripts/07-benchmark.js",
-    "bench:e7": "hardhat run scripts/07-e2e.js",
     "fase7": "hardhat run scripts/fase7-peragaan.js"
   },
   "dependencies": {

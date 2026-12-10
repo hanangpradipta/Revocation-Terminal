@@ -6,7 +6,6 @@
  *   BENCH_RUNS (30)  BENCH_WARMUP (3)  BENCH_DEPTHS ("8,16,24,32")  BENCH_OUT ("results/fase7")
  *   BENCH_DAYA BENCH_MODE BENCH_APLIKASI BENCH_SUHU_AWAL BENCH_FREKUENSI_AWAL  → dicatat apa adanya di env.json (E0)
  *   BENCH_SKIP_E6=1 / BENCH_SKIP_E8=1 untuk melewati bagian tertentu.
- * Uji menyeluruh E7 dijalankan terpisah: npm run bench:e7
  *
  * Seri pembuktian dijalankan di PROSES ANAK terpisah (scripts/lib/bench-worker.js) agar RAM puncak per seri bersih.
  */

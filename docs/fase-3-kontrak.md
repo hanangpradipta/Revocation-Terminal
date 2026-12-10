@@ -52,8 +52,8 @@
 | Root 0 ditolak karena `prevRoot` bawaan 0 | Keputusan 1a (disetujui; perlu 1 kalimat di 3.3.2) | Sesuai keputusan 1a |
 | Solidity 0.8.28, optimizer runs = 200 | Tabel 3.11 | Sesuai (dikunci di fase 0) |
 | Validasi lapis 2 (uji unit kontrak) dan lapis 3 (dua jalur harus sama) | 3.9 | Sesuai |
-| **Gas awal dicatat di `results/fase3-gas.json`**, dengan kondisi "root tetap" dipecah dua | Bab III menempatkan pengukuran gas resmi di fase 7 (Tabel 3.9) | **Penambahan informatif, perlu persetujuan** (keputusan 3a) |
-| **Uji "ledger tidak memuat C, ctx, bukti" di fase 3** | Pengujian privasi resmi P1–P5 ada di fase 6 | **Penambahan, perlu persetujuan** (keputusan 3b) |
+| **Gas awal dicatat di `results/fase3-gas.json`**, dengan kondisi "root tetap" dipecah dua | Bab III menempatkan pengukuran gas resmi di fase 7 (Tabel 3.9) | **Penambahan informatif, disetujui peneliti** (keputusan 3a) |
+| **Uji "ledger tidak memuat C, ctx, bukti" di fase 3** | Pengujian privasi resmi P1–P5 ada di fase 6 | **Penambahan, disetujui peneliti** (keputusan 3b) |
 
 Tidak ada bagian Bab I–III yang diubah. Dua penambahan di atas bersifat pengukuran; keduanya dapat dihapus tanpa memengaruhi desain.
 

@@ -3,7 +3,7 @@
 > **Ringkas:** Fase ini membuat tiga aktor sebagai program: **issuer** (menerbitkan VC bertanda tangan ES256K dengan identitas `did:ethr`, menyimpan pohon pencabutan secara privat, memublikasikan root harian, dan melayani lintasan lewat HTTP), **holder** (menyimpan rahasia `s`, mengambil lintasan, membuat bukti Groth16) dan **verifier** (Algoritma 3.3: tanda tangan VC, masa berlaku, `ctx`, lalu `check()` lewat `eth_call`). Alur **BPS-1 sampai BPS-4** kini berjalan utuh di jaringan lokal.
 > **Hasil:** **31 tes lolos** (total 116 dengan fase 0–3); skenario **F5, F6, F9, F10** diuji pada sistem utuh; peragaan `npm run fase4` (10 langkah, 10 dari 10 sesuai).
 > **Belum ada di fase ini:** alur end-to-end satu perintah (fase 5), data sintetis 1.200 kredensial dan uji F1–F10 serta P1–P5 skala penuh (fase 6), benchmark resmi (fase 7), Sepolia (fase 8).
-> **Penambahan di luar Bab III yang menunggu persetujuan Anda:** keputusan **4d** dan **4e** (bagian 2).
+> **Penambahan di luar Bab III yang sudah disetujui Anda:** keputusan **4d** dan **4e** (bagian 2).
 
 ---
 
@@ -57,8 +57,8 @@
 | Masa berlaku (`validUntil`) diperiksa **verifier**, bukan modul pencabutan | F10 | Sesuai |
 | Verifier tidak menghubungi layanan issuer dan tidak mengirim transaksi | Kriteria P2 dan P5 | Sesuai |
 | Pustaka dan versi terkunci: `did-resolver` 5.0.1, `ethr-did-resolver` 14.1.4, `ethr-did-registry` 2.0.0, `jose` 5.10.0, `express` 5.3.0 | 3.8, Tabel 3.11 | **Cocokkan dengan Tabel 3.11** (versi mengikuti repositori lama) |
-| **Keputusan 4d:** uji serangan `isOld0` pada sistem utuh dengan root yang **terdaftar** di Registry | Tidak ada di Bab III | **Penambahan, perlu persetujuan** |
-| **Keputusan 4e:** uji awal pada tingkat aplikasi: verifikasi tanpa transaksi dan tanpa kontak issuer (P2, P5), log layanan tanpa C dan h (dasar P4), replay F5 dan F6; pengujian resmi tetap di fase 6 | Pengujian resmi P1–P5 ada di fase 6 | **Penambahan, perlu persetujuan** (analog keputusan 3b) |
+| **Keputusan 4d:** uji serangan `isOld0` pada sistem utuh dengan root yang **terdaftar** di Registry | Tidak ada di Bab III | **Penambahan, disetujui peneliti** |
+| **Keputusan 4e:** uji awal pada tingkat aplikasi: verifikasi tanpa transaksi dan tanpa kontak issuer (P2, P5), log layanan tanpa C dan h (dasar P4), replay F5 dan F6; pengujian resmi tetap di fase 6 | Pengujian resmi P1–P5 ada di fase 6 | **Penambahan, disetujui peneliti** (analog keputusan 3b) |
 | Registri DID ERC-1056 di-deploy lokal untuk pengujian (di Sepolia memakai registri resmi) | 3.2.1 | Penambahan teknis jaringan lokal |
 
 Tidak ada bagian Bab I–III yang diubah atau ditambah. Dua penambahan 4d dan 4e bersifat pengujian dan dapat dihapus tanpa memengaruhi desain: hapus blok `describe("TAMBAHAN keputusan 4d…")` di tes dan langkah 10 di peragaan, serta uji bertanda 4e.

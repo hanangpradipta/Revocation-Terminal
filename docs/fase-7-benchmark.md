@@ -1,8 +1,8 @@
 # Fase 7 — Benchmark (H1, RQ3)
 
-> **Ringkas:** Fase ini membangun **alat ukur**: waktu pembuatan bukti per kedalaman (H1), RAM puncak, ukuran bukti, sisi issuer (pohon dan layanan lintasan), gas on-chain (RQ3), serta uji menyeluruh 1.200 kredensial × 3 tingkat pencabutan dengan bukti sungguhan. Angka **resmi** untuk Bab IV hanya dari menjalankannya di **laptop uji Anda**; di sesi cloud ini alat hanya diuji **bentuk dan kebenarannya** pada ukuran kecil.
-> **Belum ada di fase ini:** Sepolia (fase 8), analisis biaya/privasi dan laporan (fase 9), dan **angka resmi** (menunggu Anda menjalankan `npm run bench` dan `npm run bench:e7`).
-> **Penambahan di luar Bab III yang menunggu persetujuan Anda:** keputusan **7a–7d** (bagian 2) dan **satu konflik ambang H1** yang harus Anda putuskan dari Tabel 3.10 (bagian 3).
+> **Ringkas:** Fase ini membangun **alat ukur**: waktu pembuatan bukti per kedalaman (H1), RAM puncak, ukuran bukti, sisi issuer (pohon dan layanan lintasan), gas on-chain (RQ3), Angka **resmi** untuk Bab IV hanya dari menjalankannya di **laptop uji Anda**; di sesi cloud ini alat hanya diuji **bentuk dan kebenarannya** pada ukuran kecil.
+> **Belum ada di fase ini:** Sepolia (fase 8), analisis biaya/privasi dan laporan (fase 9), dan **angka resmi** (menunggu Anda menjalankan `npm run bench`).
+> **Penambahan di luar Bab III yang sudah disetujui peneliti:** 7a, 7b, 7d (bagian 2). Keputusan 7c (uji menyeluruh E7) **dihapus** atas permintaan peneliti. Ambang H1 **sudah diputuskan**: mengikuti Tabel 3.10, yaitu waktu bukti saja (bagian 3).
 
 ---
 
@@ -27,7 +27,6 @@
 | Pembuktian | `src/bench/pembuktian.js`, `scripts/lib/bench-worker.js` | witness, bukti, total, verifikasi, RAM, ukuran bukti dan kunci per kedalaman | E4 |
 | Issuer | `src/bench/pohonIssuer.js` | sisip, ukuran pohon, bangun ulang, lintasan, latensi layanan HTTP | E6 |
 | Gas | `src/bench/gas.js`, `contracts/baseline/ExplicitStatus.sol` | deploy, `updateRoot`, `check()`, `verifyProof`, pembanding, analitik | E8 |
-| Menyeluruh | `src/bench/e2e.js` | TP/TN/FP/FN pada 1.200 kredensial × 3 skenario | E7 |
 
 Seri pembuktian dijalankan di **proses anak terpisah** (`bench-worker.js`) karena RAM puncak (`maxRSS`) bersifat kumulatif: bila semua seri dalam satu proses, seri awal mengotori angka seri berikutnya.
 
@@ -47,26 +46,26 @@ Seri pembuktian dijalankan di **proses anak terpisah** (`bench-worker.js`) karen
 | RAM puncak per seri lewat proses terpisah | E4-03 | Sesuai |
 | Gas `updateRoot` pertama dan tunak, konstan terhadap n; `check()` via `estimateGas` 30 panggilan; Verifier; deploy | 3.6.3, 3.7 | Sesuai |
 | Perbandingan memakai gas **eksekusi** (total dikurangi gas intrinsik) di samping gas total | Catatan fase 3 | Sesuai; keduanya dilaporkan |
-| **Ambang H1** | Tabel 3.10 | **Konflik**, lihat bagian 3 |
-| **7a** Seri B (ijazah vs sertifikat) dan seri C (pohon berisi 10/50/100 pencabutan) | Excel E4; tidak ada di Bab III | **Penambahan, perlu persetujuan** |
-| **7b** Pengukuran sisi issuer E6 (pohon, bangun ulang, lintasan, latensi HTTP) | Excel E6; tidak ada di Bab III | **Penambahan, perlu persetujuan** |
-| **7c** Uji menyeluruh E7 (1.200 × 3 skenario, matriks TP/TN/FP/FN, dua jalur verifikasi) | Excel E7; Bab III hanya F1–F10 | **Penambahan, perlu persetujuan** |
-| **7d** Pembanding status eksplisit (`contracts/baseline/ExplicitStatus.sol`) dan Bitstring Status List analitik (GZIP nyata) untuk RQ3 | Excel E8-08/09, E11; pembanding bukan modul | **Penambahan, perlu persetujuan** |
+| **Ambang H1** | Tabel 3.10 | Sesuai: median waktu bukti d = 32 ≤ 1 detik, lihat bagian 3 |
+| **7a** Seri B (ijazah vs sertifikat) dan seri C (pohon berisi 10/50/100 pencabutan) | Excel E4; tidak ada di Bab III | **Penambahan, disetujui peneliti** |
+| **7b** Pengukuran sisi issuer E6 (pohon, bangun ulang, lintasan, latensi HTTP) | Excel E6; tidak ada di Bab III | **Penambahan, disetujui peneliti** |
+| **7c** Uji menyeluruh E7 (1.200 × 3 skenario) | Excel E7; Bab III hanya F1–F10 | **Dihapus** atas permintaan peneliti |
+| **7d** Pembanding status eksplisit (`contracts/baseline/ExplicitStatus.sol`) dan Bitstring Status List analitik (GZIP nyata) untuk RQ3 | Excel E8-08/09, E11; pembanding bukan modul | **Disetujui peneliti dengan syarat:** kontrak status eksplisit hanya dipakai memeriksa rumus g_e analitis (Persamaan 3.6); di Bab IV pembanding tetap ditulis analitis sesuai 3.6.4 |
 
-Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 7a–7d dapat dihapus tanpa memengaruhi desain modul: hapus bagian terkait di `scripts/07-benchmark.js`, berkas `src/bench/` yang bersangkutan dan `contracts/baseline/`.
+Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 7a, 7b, 7d dapat dihapus tanpa memengaruhi desain modul: hapus bagian terkait di `scripts/07-benchmark.js`, berkas `src/bench/` yang bersangkutan dan `contracts/baseline/`.
 
 ---
 
-## 3. Konflik ambang H1 (harus Anda putuskan)
+## 3. Ambang H1 (sudah diputuskan: versi bukti saja)
 
-Dua sumber merumuskan lulus-tidaknya H1 berbeda:
+Peneliti mencocokkan dengan naskah Bab III: Tabel 3.10 menyebut "median waktu pembuatan bukti pada kedalaman 32 ≤ 1 detik dan Δ₁ = Δ₂ = Δ₃", dan Tabel 2.5 serta 3.9 memisahkan waktu witness dari waktu bukti. Maka **baris pertama di bawah yang berlaku**; rumusan Excel A1 hanya dilaporkan sebagai informasi tambahan. Dua sumber awalnya berbeda:
 
 | Sumber | Rumusan | Yang dibandingkan |
 |---|---|---|
 | Kode referensi (diduga Tabel 3.10) | median waktu **bukti** d = 32 ≤ 1.000 ms **dan** selisih constraint per level konstan | `prove.median` |
 | Excel A1 | median **total** (witness + bukti) d = 32 ≤ 1,0 s | `total.median` |
 
-`scripts/07-benchmark.js` menulis **keduanya** ke `results/fase7/h1.json`. Ambang tidak dipilih setelah melihat hasil: Anda mencocokkannya dengan teks Tabel 3.10 **sebelum** menjalankan benchmark resmi. Sebagai gambaran dari mesin cloud (bukan data resmi): median bukti d = 32 sekitar 0,8 detik pada satu run, sehingga selisih dua rumusan bisa menentukan keputusan.
+`scripts/07-benchmark.js` menulis **keduanya** ke `results/fase7/h1.json`. Ambang ditetapkan **sebelum** benchmark resmi dijalankan, bukan setelah melihat hasil. Sebagai gambaran dari mesin cloud (bukan data resmi): median bukti d = 32 sekitar 0,8 detik pada satu run, sehingga selisih dua rumusan bisa menentukan keputusan.
 
 ---
 
@@ -78,7 +77,6 @@ Dua sumber merumuskan lulus-tidaknya H1 berbeda:
 4. **Kedalaman 8/16/24/32:** constraint 7.682 / 11.954 / 16.226 / 20.498, selisih **534 per level** pada ketiga langkah.
 5. **Issuer:** pohon 1.000 ijazah, 10% dicabut, bangun ulang → root sama; layanan `/path`.
 6. **Gas:** `updateRoot` konstan (eksekusi 17.376 untuk n = 1, 10, 50) versus status eksplisit yang tumbuh (22.751 → 223.685 → 1.116.725).
-7. **Menyeluruh kecil:** 6 kredensial, 2 dicabut → TP 4, TN 2, FP 0, FN 0; dua jalur verifikasi sepakat.
 
 ---
 
@@ -102,21 +100,16 @@ Dua sumber merumuskan lulus-tidaknya H1 berbeda:
 | | `bitstringAnalitik` | 65 | daftar bit, GZIP sungguhan, gas model |
 | | `ukurGas` | 86 | seluruh E8 (deploy, dua issuer × epoch, konstan terhadap n, pembanding, tahunan, determinisme) |
 | `contracts/baseline/ExplicitStatus.sol` | `revoke`, `revokeBatch`, `isRevoked` | — | kontrak pembanding; **bukan** bagian modul |
-| `src/bench/e2e.js` | `jalankanSkenario` | 34 | satu skenario: terbitkan, cabut, publikasi, coba semua kredensial |
-| | `ujiMenyeluruh` | 84 | tiga skenario 1%/10%/30% |
 | `scripts/07-benchmark.js` | `seri`, `main` | 30, 39 | E0, E4 A/B/C, H1 dua versi, E6, E8 → `results/fase7/` |
-| `scripts/07-e2e.js` | `main` | 15 | E7 → `results/fase7/e7-menyeluruh.json` |
 | `scripts/fase7-peragaan.js` | `main` | — | peragaan interaktif ukuran kecil, tidak menulis `results/` |
-
-Aturan penilaian E7: kredensial **sah** diterima di dua jalur → TP, selain itu FN; kredensial **dicabut** yang tidak dapat dibuktikan → TN, bila diterima → FP. Waktu total hanya dari satu presentasi sah (permintaan + bukti + verifikasi off-chain).
 
 ---
 
 ## 6. Hasil
 
-### Tes (19 lolos): `npm run test:fase7`
+### Tes (18 lolos): `npm run test:fase7`
 
-Statistik dari contoh tangan, kolom manual E0, seri d = 8 (7.682 constraint, calldata 256 + 96 byte, bukti sah), pohon dan layanan, gas (konstan terhadap n, pertama > tunak, pembanding tumbuh, determinisme, analitik), dan E7 kecil (TP 4, TN 2, FP 0, FN 0). Tes menulis ke memori, bukan `results/`.
+Statistik dari contoh tangan, kolom manual E0, seri d = 8 (7.682 constraint, calldata 256 + 96 byte, bukti sah), pohon dan layanan, gas (konstan terhadap n, pertama > tunak, pembanding tumbuh, determinisme, analitik). Tes menulis ke memori, bukan `results/`.
 
 ### Gambaran dari mesin cloud (BUKAN data Bab IV)
 
@@ -134,7 +127,6 @@ Gas (deterministik, jadi angka ini berlaku): deploy Verifier 390.209 (d = 32) da
 - **Angka resmi hanya dari laptop uji.** Hasil cloud tidak di-commit sebagai data (aturan 5). `results/fase7/` belum ada di repositori.
 - **Gas total `updateRoot` sedikit berubah** menurut byte nol di root; bandingkan gas eksekusi (catatan fase 3).
 - **Bangun ulang** pohon mencakup pembuatan daun genesis, sehingga sedikit lebih besar daripada total sisip.
-- **E7 penuh panjang:** 3 skenario × 1.200 kredensial × 2 bukti sungguhan (satu per jalur verifikasi) ≈ beberapa jam di laptop. Uji cepat: `E7_N=30 E7_DEPTH=8 npm run bench:e7`.
 - **Pembanding bukan klaim kesetaraan fungsi:** status eksplisit membuka identitas kredensial; modul tidak.
 - **Bitstring analitik:** gas model (21.000 + calldata terkompresi + 22.100 per slot), bukan kontrak yang dijalankan.
 - Kondisi ukur manual (daya, mode, suhu) hanya tercatat bila Anda mengisinya.
@@ -158,12 +150,8 @@ Benchmark resmi (bash/WSL):
 BENCH_DAYA="charger" BENCH_MODE="kinerja tinggi" BENCH_APLIKASI="semua ditutup" BENCH_SUHU_AWAL="45" BENCH_FREKUENSI_AWAL="3.0" npm run bench
 ```
 
-```bash
-npm run bench:e7
-```
-
-- Keluaran: `results/fase7/{env,e4-pembuktian,h1,e6-pohon,e8-gas}.json` dan `e7-menyeluruh.json`.
-- Variabel lain: `BENCH_RUNS`, `BENCH_WARMUP`, `BENCH_DEPTHS`, `BENCH_OUT`, `BENCH_SKIP_E6`, `BENCH_SKIP_E8`, `E7_N`, `E7_DEPTH`. `LANGSUNG=1 npm run fase7` tanpa jeda.
+- Keluaran: `results/fase7/{env,e4-pembuktian,h1,e6-pohon,e8-gas}.json`.
+- Variabel lain: `BENCH_RUNS`, `BENCH_WARMUP`, `BENCH_DEPTHS`, `BENCH_OUT`, `BENCH_SKIP_E6`, `BENCH_SKIP_E8`. `LANGSUNG=1 npm run fase7` tanpa jeda.
 - Jalankan benchmark **tanpa** pekerjaan lain; jangan menjalankan `npm test` bersamaan.
 
 ---
@@ -177,7 +165,6 @@ npm run bench:e7
 5. Dua rumusan ambang H1 (bukti saja vs witness + bukti). Mengapa tidak boleh memilih setelah melihat hasil?
 6. Mengapa gas `updateRoot` sama untuk 1, 10, atau 50 pencabutan, padahal status eksplisit tumbuh?
 7. Mengapa gas dibandingkan sebagai gas eksekusi, bukan hanya gas total?
-8. Pada E7, mengapa kredensial dicabut yang "tidak dapat dibuktikan" dihitung TN, dan kapan ia akan menjadi FP?
 
 ---
 

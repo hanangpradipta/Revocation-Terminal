@@ -5,7 +5,7 @@
  * matriks TP/TN/FP/FN). Setiap pengukuran diawali "AKSI dari → ke" dan menunggu Enter.
  *
  * CATATAN (aturan 5): peragaan ini TIDAK menulis ke results/ dan angkanya BUKAN data Bab IV (jumlah run kecil, mesin cloud/lain).
- * Angka resmi: `npm run bench` dan `npm run bench:e7` di laptop uji peneliti.
+ * Angka resmi: `npm run bench` di laptop uji peneliti.
  *
  * Cara menjalankan:  npm run fase7            interaktif (Enter per aksi)
  *                    LANGSUNG=1 npm run fase7    tanpa jeda (juga otomatis bila bukan terminal)
@@ -18,7 +18,6 @@ const { catatLingkungan } = require("../src/bench/lingkungan"); // E0
 const { ukurSeri } = require("../src/bench/pembuktian"); // E4
 const { ukurPohon, ukurLayanan } = require("../src/bench/pohonIssuer"); // E6
 const { ukurGas } = require("../src/bench/gas"); // E8
-const { jalankanSkenario } = require("../src/bench/e2e"); // E7
 
 const judul = (t) => console.log(`\n── ${t} ${"─".repeat(Math.max(0, 74 - t.length))}`); // judul langkah
 const baris = (nama, isi) => console.log(`   ${nama.padEnd(34)} ${isi}`); // satu pasang nama–isi
@@ -88,14 +87,7 @@ async function main() { // fungsi utama
   for (const [n, x] of Object.entries(g.pembanding.perEpoch)) baris(`status eksplisit, n=${n}`, `gas total ${x.total} | eksekusi ${x.eksekusi}`); // pembanding
   baris("determinisme 3 pengulangan", g.determinisme.identik); // determinisme
 
-  judul("7. Uji menyeluruh skala kecil: 6 kredensial, 2 dicabut"); // judul
-  await aksi("Holder", "Verifier", "setiap kredensial dicoba: bukti sungguhan, verifikasi off-chain dan check() eth_call"); // jeda
-  const e = await jalankanSkenario({ provider, n: 6, persen: 0.34, depth: 8 }); // skenario kecil
-  baris("TP / TN / FP / FN", `${e.TP} / ${e.TN} / ${e.FP} / ${e.FN}`); // matriks
-  baris("dua jalur tidak sepakat", e.tidakSepakat); // kesepakatan
-  baris("ukuran bukti (JSON) berbeda", JSON.stringify(e.ukuranBuktiBerbeda)); // ukuran
-
-  console.log("\nSelesai. Angka di atas hanya gambaran dari run kecil; pengukuran resmi dijalankan dengan npm run bench dan npm run bench:e7 di laptop uji."); // penutup
+  console.log("\nSelesai. Angka di atas hanya gambaran dari run kecil; pengukuran resmi dijalankan dengan npm run bench di laptop uji."); // penutup
   if (rl) rl.close(); // tutup pembaca
   process.exit(0); // hentikan koneksi keep-alive
 } // akhir main
