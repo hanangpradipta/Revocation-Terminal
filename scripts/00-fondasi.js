@@ -17,6 +17,7 @@
  * Di sini ia dicetak (disingkat) hanya karena ini peragaan belajar dengan data fiktif.
  */
 
+const { tungguEnter } = require("./lib/jeda"); // jeda Enter per langkah
 const common = require("../src/common"); // semua fungsi fondasi dari src/common/index.js
 const { newMemEmptyTrie } = require("circomlibjs"); // pohon kosong asli circomlib, untuk membandingkan dengan keputusan 1a
 
@@ -27,7 +28,10 @@ const singkat = (x) => {  // fungsi pembantu: memendekkan bilangan panjang agar 
 };
 
 /** Mencetak judul langkah dengan garis pemisah. */
-const judul = (teks) => console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 70 - teks.length))}`);  // mencetak judul langkah beserta garis pemisah
+const judul = async (teks) => { // judul langkah, lalu menunggu Enter sebelum langkah dijalankan
+  console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 70 - teks.length))}`); // mencetak judul langkah beserta garis pemisah
+  await tungguEnter(); // jeda: langkah baru berjalan setelah Enter (tanpa jeda bila LANGSUNG=1 atau bukan terminal)
+}; // akhir judul
 
 /** Mencetak satu nilai: nama rata kiri, lalu isinya. */
 const nilai = (nama, isi) => console.log(`   ${nama.padEnd(24)} ${isi}`);  // mencetak satu pasang nama dan isi dengan rata kiri
@@ -38,7 +42,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   const VERIFIER_B = "0x00000000000000000000000000000000000000bb"; // verifier B (fiktif)
 
   // ── Langkah 1 ──────────────────────────────────────────────────────────────
-  judul("1. Rahasia holder s dan h = Poseidon(s)   [field.js, commitment.js, poseidon.js]");  // mencetak judul langkah 1
+  await judul("1. Rahasia holder s dan h = Poseidon(s)   [field.js, commitment.js, poseidon.js]");  // mencetak judul langkah 1
   const s = common.generateSecret(); // holder membuat rahasia acak 248 bit
   const h = await common.hashSecret(s); // holder menghitung h = Poseidon(s)
   nilai("s (rahasia holder) = ", `${s}   < 2^248 ? ${s < 2n ** 248n}`);  // s harus < 2^248 (pasti di dalam field BN254)
@@ -47,7 +51,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   // console.log("   ✔ hanya h yang nanti dikirim ke issuer; dari h tidak bisa kembali ke s (hash satu arah).");  // penjelasan arti langkah 1
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
-  judul("2. credId dan commitment C = Poseidon(credId, issuerId, schemaId, h) schemaId 1 = Ijazah, 2 = Sertifikat ");  // mencetak judul langkah 2
+  await judul("2. credId dan commitment C = Poseidon(credId, issuerId, schemaId, h) schemaId 1 = Ijazah, 2 = Sertifikat ");  // mencetak judul langkah 2
   const credId = common.generateCredId(); // issuer membuat nomor kredensial acak
   const issuerId = common.addressToField(ISSUER); // alamat issuer dijadikan bilangan
   const schemaId = 1n; // 1 = ijazah
@@ -58,7 +62,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("C", C);  // commitment C hasil Persamaan 3.1
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
-  judul("3. Holder menghitung ulang C dari s miliknya sendiri");  // mencetak judul langkah 3 [BPS-1 langkah 7]
+  await judul("3. Holder menghitung ulang C dari s miliknya sendiri");  // mencetak judul langkah 3 [BPS-1 langkah 7]
   const C2 = await common.computeCommitment({ credId, issuerId, schemaId, h: await common.hashSecret(s) }); // holder hitung ulang
   nilai("C dari issuer = ", C);  // C yang dibuat issuer
   nilai("C holder = ", C2);  // C yang dihitung ulang holder
@@ -66,7 +70,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   // console.log("   ✔ bila tidak sama, holder menolak VC (rahasianya tidak cocok).");  // penjelasan arti langkah 3
 
   // ── Langkah 4 ──────────────────────────────────────────────────────────────
-  judul("4. Pembuktian merubah 1 angka saja pada komponen C akan merubah nilai C");  // mencetak judul langkah 4
+  await judul("4. Pembuktian merubah 1 angka saja pada komponen C akan merubah nilai C");  // mencetak judul langkah 4
   const Cberbeda = await common.computeCommitment({ credId: credId + 1n, issuerId, schemaId, h }); // credId + 1
   nilai("C yang diubah (credId + 1) = ", Cberbeda);  // C bila credId diganti
   nilai("C Asli = ", C);  // C bila credId diganti
@@ -74,7 +78,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   // console.log("   ✔ C mengikat keempat masukannya sekaligus.");  // penjelasan arti langkah 4
 
   // ── Langkah 5 ──────────────────────────────────────────────────────────────
-  judul("5. nonce dan ctx = Poseidon(nonce, verifierId)   [context.js]");  // mencetak judul langkah 5 Persamaan 3.3
+  await judul("5. nonce dan ctx = Poseidon(nonce, verifierId)   [context.js]");  // mencetak judul langkah 5 Persamaan 3.3
   const nonce = common.generateNonce(); // verifier membuat nonce sesi
   const ctxA = await common.computeContext(nonce, common.addressToField(VERIFIER_A)); // ctx untuk verifier A
   const ctxB = await common.computeContext(nonce, common.addressToField(VERIFIER_B)); // ctx untuk verifier B, nonce sama
@@ -85,7 +89,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   // console.log("   ✔ bukti yang terikat ke ctx tidak bisa dipakai di verifier lain (F5) atau sesi lain (F6).");  // penjelasan arti langkah 5
 
   // ── Langkah 6 ──────────────────────────────────────────────────────────────
-  judul("6. Pohon pencabutan dan daun genesis   [revocationTree.js]");  // mencetak judul langkah 6 keputusan 1a
+  await judul("6. Pohon pencabutan dan daun genesis   [revocationTree.js]");  // mencetak judul langkah 6 keputusan 1a
   const kosong = await newMemEmptyTrie(); // pohon kosong asli circomlib
   nilai("root pohon kosong circomlib", String(kosong.F.toObject(kosong.root)));  // root pohon kosong circomlib adalah 0
   const tree = await common.RevocationTree.create(32); // pohon kita: sudah berisi daun genesis
@@ -98,7 +102,7 @@ async function main() {  // fungsi utama: seluruh peragaan ada di sini
   nilai("tree.revoke(C) 2 : ", ` ${await tree.revoke(C)}`);  // mencabut dua kali: kedua kalinya mengembalikan false
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
-  judul("7. Lintasan non-inklusi   [BPS-2, bahan sirkuit fase 1]");  // mencetak judul langkah 7
+  await judul("7. Lintasan non-inklusi");  // mencetak judul langkah 7
   const lain = await common.computeCommitment({ credId: common.generateCredId(), issuerId, schemaId, h }); // C kredensial lain yang belum dicabut
   const w = await tree.getNonInclusionWitness(lain); // lintasan untuk C yang BELUM dicabut
   nilai("jumlah siblings", `${w.siblings.length} (= kedalaman pohon)`);  // jumlah siblings = kedalaman pohon (32)

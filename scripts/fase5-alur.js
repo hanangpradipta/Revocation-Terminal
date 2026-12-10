@@ -8,7 +8,7 @@
  *
  * Gaya sama dengan fase 1–4: setiap langkah menampilkan BUKTI TEKNIS yang dihitung saat itu (nilai antara,
  * jumlah blok sebelum/sesudah, kode status HTTP, catatan langkah verifier, isi ledger), bukan kalimat tetap.
- * Setiap pertukaran data diawali "▶ AKSI dari → ke: isi" dan menunggu Enter (mode interaktif).
+ * Setiap pertukaran data diawali "AKSI dari → ke: isi" dan menunggu Enter (mode interaktif).
  *
  * Aturan 5 dan 6: waktu dan gas di sini hanya gambaran (angka Bab IV dari results/). s dan h TIDAK pernah dicetak.
  *
@@ -22,7 +22,7 @@ const { createLocalSystem, SAMPLE_SUBJECTS } = require("../src/app/system"); // 
 const { pindaiLedger, ringkasTransaksi, hex64 } = require("../src/chain/inspeksi"); // pemindai blockchain (fase 3)
 
 const singkat = (x) => { const s = String(x); return s.length > 20 ? `${s.slice(0, 10)}…${s.slice(-6)}` : s; }; // memendekkan bilangan panjang
-const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
+const tf = (b) => (b ? "true" : "false"); // tanda benar/salah
 
 /**
  * Menjalankan seluruh alur.
@@ -36,7 +36,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   const judul = (t) => cetak(`\n── ${t} ${"─".repeat(Math.max(0, 74 - t.length))}`); // judul langkah
   const baris = (nama, isi) => cetak(`   ${nama.padEnd(42)} ${isi}`); // satu pasang nama–isi
   const blok = () => provider.getBlockNumber(); // nomor blok sekarang (di Hardhat lokal 1 transaksi = 1 blok)
-  const langkahV = (d) => d.steps.forEach((s) => baris(`${s.ok ? "✔" : "✘"} ${s.step}`, s.detail)); // catatan langkah Algoritma 3.3
+  const langkahV = (d) => d.steps.forEach((s) => baris(s.step, `${s.ok ? "lolos" : "GAGAL"}  ${s.detail}`)); // catatan langkah Algoritma 3.3
   const hasil = {}; // hasil tiap pemeriksaan untuk tes dan ringkasan
   const ctxSesi = []; // semua ctx yang dipakai (dicari di blockchain pada langkah 12)
   const sesi = async (holder, cred, verifier) => { // satu sesi: verifier minta, holder buat bukti
@@ -47,7 +47,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   };
 
   /* ===== 0. Persiapan ===== */
-  judul("0. Persiapan: kontrak, dua issuer, dua verifier, dua holder   [prasyarat BPS-1, keputusan 1a]"); // judul
+  judul("0. Persiapan: kontrak, dua issuer, dua verifier, dua holder"); // judul
   await aksi("Operator", "Hardhat lokal", "deploy registri DID, Groth16Verifier_d32, RevocationRegistry; tiap issuer membuat pohon + daun genesis dan updateRoot epoch 1"); // jeda
   const sys = await createLocalSystem({ provider }); // transaksi: 3 deploy + 2 updateRoot
   const [uni, lpk] = sys.issuers; // issuer 1 (ijazah) dan issuer 2 (sertifikat)
@@ -66,7 +66,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   baris("layanan lintasan issuer 1 / 2", `${uni.url} / ${lpk.url}`); // layanan HTTP lokal
 
   /* ===== 1. Penerbitan ===== */
-  judul("1. Penerbitan: issuer 1 menerbitkan dua ijazah untuk Andi   [BPS-1]"); // judul
+  judul("1. Penerbitan: issuer 1 menerbitkan dua ijazah untuk Andi"); // judul
   await aksi("Holder (Andi)", "(lokal)", "membuat rahasia s dan h = Poseidon(s) untuk dua ijazah; hanya h yang akan dikirim"); // jeda
   const b1 = await blok(); // blok sebelum penerbitan
   const p1 = await andi.prepareIssuance(); // s1, h1
@@ -88,7 +88,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.penerbitanTanpaTransaksi = b1 === (await blok()); // untuk tes
 
   /* ===== 2. Lintasan ===== */
-  judul("2. Holder mengambil lintasan non-inklusi dari issuer   [BPS-2, keputusan 1b]"); // judul
+  judul("2. Holder mengambil lintasan non-inklusi dari issuer"); // judul
   await aksi("Holder (Andi)", "Issuer 1 (HTTP)", "POST /path {C, h} untuk kedua ijazah (jadwal sekali sehari, bukan saat presentasi)"); // jeda
   const log0 = uni.log.length; // jumlah log sebelum
   const sync = await andi.syncPaths(); // ambil lintasan kedua ijazah
@@ -101,7 +101,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   baris("C atau h ada di log issuer?", `${tf(teksLog.includes(String(ijazah.C)) || teksLog.includes(String(p1.h)))}   (diharapkan false)`); // log tanpa C dan h
 
   /* ===== 3. Permintaan verifier ===== */
-  judul("3. Verifier meminta presentasi: nonce dan tanda tangan   [BPS-3 langkah 1–2]"); // judul
+  judul("3. Verifier meminta presentasi: nonce dan tanda tangan"); // judul
   await aksi("Verifier (PT Contoh)", "Holder (Andi)", "mengirim permintaan: nonce acak + tanda tangan EIP-191"); // jeda
   const req = await pt.createRequest(); // permintaan
   ctxSesi.push(await common.computeContext(BigInt(req.nonce), common.addressToField(req.verifierId))); // catat ctx
@@ -111,18 +111,18 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   baris("verifyRequest dengan nonce diubah", `${tf(andi.verifyRequest({ ...req, nonce: String(BigInt(req.nonce) + 1n) }))}   (diharapkan false)`); // pemalsuan terdeteksi
 
   /* ===== 4. Bukti ===== */
-  judul("4. Holder membuat bukti zero-knowledge   [BPS-3 langkah 3–5]"); // judul
+  judul("4. Holder membuat bukti zero-knowledge"); // judul
   await aksi("Holder (Andi)", "Verifier (PT Contoh)", "membuat bukti Groth16 untuk [C, root, ctx] lalu menyerahkan VC + bukti + root"); // jeda
   const { presentation, timings } = await andi.present(ijazah.id, req); // bukti Groth16
   const teksP = JSON.stringify(presentation); // presentasi sebagai teks
   baris("ctx = Poseidon(nonce, verifierId)", singkat(ctxSesi[0])); // konteks sesi
   baris("isi presentasi", `${Object.keys(presentation).join(", ")}   (${teksP.length} byte JSON)`); // tiga bidang
-  baris("waktu pembuatan bukti", `${timings.proveMs.toFixed(0)} ms   (gambaran, bukan data Bab IV)`); // lama
+  baris("waktu pembuatan bukti", `${timings.proveMs.toFixed(0)} ms   (gambaran)`); // lama
   baris("s, credId, atau lintasan ikut terkirim?", `${tf(teksP.includes(String(ijazah.s)) || ["siblings", "oldKey", "isOld0", "credId"].some((k) => teksP.includes(k)))}   (diharapkan false)`); // yang tidak keluar
   hasil.waktuBuktiMs = timings.proveMs; // untuk ringkasan
 
   /* ===== 5. Verifikasi ===== */
-  judul("5. Verifier memeriksa (Algoritma 3.3, jalur eth_call)   [BPS-3 langkah 6–11]"); // judul
+  judul("5. Verifier memeriksa (jalur eth_call)"); // judul
   await aksi("Verifier (PT Contoh)", "Registry (eth_call)", "nonce, tanda tangan VC, masa berlaku, ctx, lalu check(issuer, proof, [C, root, ctx])"); // jeda
   const b5 = await blok(); // blok sebelum
   const log5 = uni.log.length; // log issuer sebelum
@@ -135,7 +135,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.verifikasiTanpaTransaksi = b5 === (await blok()) && uni.log.length === log5; // untuk tes
 
   /* ===== 6. Replay F6 ===== */
-  judul("6. Serangan: presentasi yang sama dikirim ulang   [uji F6]"); // judul
+  judul("6. Serangan: presentasi yang sama dikirim ulang"); // judul
   await aksi("Penyerang", "Verifier (PT Contoh)", "mengirim ulang presentasi yang sama dengan nonce yang sama"); // jeda
   const d6 = await pt.verifyPresentation(presentation, { nonce: req.nonce }); // replay
   langkahV(d6); // catatan langkah
@@ -143,7 +143,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.replayDitolak = !d6.accepted; // untuk tes
 
   /* ===== 7. Pemantauan P1 ===== */
-  judul("7. Serangan: verifier mencoba memantau status kredensial   [uji P1]"); // judul
+  judul("7. Serangan: verifier mencoba memantau status kredensial"); // judul
   const post = async (body) => { // POST /path
     const r = await fetch(`${uni.url}/path`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); // permintaan
     return r.status; // hanya kode status
@@ -156,7 +156,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.pantauDitolak = sTanpa === 401 && sTebak === 401; // untuk tes
 
   /* ===== 8. Issuer kedua ===== */
-  judul("8. Issuer 2: sertifikat berlaku dan sertifikat kedaluwarsa   [skema 2, RQ1, F10]"); // judul
+  judul("8. Issuer 2: sertifikat berlaku dan sertifikat kedaluwarsa"); // judul
   await aksi("Holder (Sari)", "Issuer 2", "penerbitan dua sertifikat (sampai 2027-10-01 dan 2026-01-31) lalu ambil lintasan"); // jeda
   const sertifikat = await sys.issueTo(sari, lpk, SAMPLE_SUBJECTS.sertifikat(sari.name), "2027-10-01T23:59:59Z"); // berlaku
   const kedaluwarsa = await sys.issueTo(sari, lpk, SAMPLE_SUBJECTS.sertifikat(sari.name), "2026-01-31T23:59:59Z"); // sudah lewat
@@ -173,7 +173,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.kedaluwarsaDitolak = !d8b.accepted && gagal8?.step === "masa berlaku"; // untuk tes
 
   /* ===== 9. Pencabutan ===== */
-  judul("9. Pencabutan ijazah B dan publikasi root dua hari   [BPS-4]"); // judul
+  judul("9. Pencabutan ijazah B dan publikasi root dua hari"); // judul
   await aksi("Holder (Andi)", "(lokal)", "membuat satu bukti ijazah A SEBELUM pencabutan (dipakai di langkah 11)"); // jeda
   const buktiLama = await sesi(andi, ijazah, pt); // bukti sah epoch 1
   const rootSebelum = uni.tree.root; // root sebelum pencabutan
@@ -197,7 +197,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   await sari.syncPaths(); // holder kedua juga
 
   /* ===== 10. F4 ===== */
-  judul("10. Holder dengan ijazah dicabut tidak dapat membuat bukti   [uji F4]"); // judul
+  judul("10. Holder dengan ijazah dicabut tidak dapat membuat bukti"); // judul
   await aksi("Holder (Andi)", "Issuer 1 (HTTP)", "POST /path untuk ijazah B yang sudah dicabut, lalu mencoba membuat bukti"); // jeda
   const jawab10 = await (await fetch(`${uni.url}/path`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ C: String(ijazahB.C), h: String(p2.h) }) })).json(); // jawaban issuer
   baris("POST /path ijazah B", JSON.stringify(jawab10)); // {revoked: true}
@@ -208,7 +208,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.dicabutTakBisaBukti = Boolean(galat10) && jawab10.revoked === true; // untuk tes
 
   /* ===== 11. F3 + kontrol ===== */
-  judul("11. Bukti lama ditolak (jendela W = 2), bukti baru diterima   [uji F3, kontrol F1]"); // judul
+  judul("11. Bukti lama ditolak (jendela W = 2), bukti baru diterima"); // judul
   await aksi("Holder (Andi)", "Verifier (PT Contoh)", "mengajukan bukti ijazah A yang dibuat dengan root epoch 1 (sekarang epoch 3)"); // jeda
   const d11a = await pt.verifyPresentation(buktiLama.presentation, { nonce: buktiLama.req.nonce }); // bukti lama
   baris("isValidRoot(root bukti lama)", String(await registry.isValidRoot(uni.address, BigInt(buktiLama.presentation.root)))); // kontrak menolak root epoch 1
@@ -221,7 +221,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   hasil.buktiBaruDiterima = d11b.accepted; // untuk tes
 
   /* ===== 12. Pindai blockchain ===== */
-  judul("12. Pindai seluruh blockchain: apa yang terlihat pengamat?   [P2, P3]"); // judul
+  judul("12. Pindai seluruh blockchain: apa yang terlihat pengamat?"); // judul
   await aksi("Pengamat", "Blockchain", "memindai setiap blok: data transaksi, event, dan log"); // jeda
   const ctxBerbeda = [...new Set(ctxSesi.map(String))]; // ctx unik
   const cari = { C_ijazahA: ijazah.C, C_ijazahB: ijazahB.C, C_sertifikat: sertifikat.C, h_ijazahA: p1.h, s_ijazahA: ijazah.s }; // nilai yang dicari
@@ -245,7 +245,7 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
   /* ===== Ringkasan ===== */
   cetak(`\n── Ringkasan ${"─".repeat(64)}`); // pemisah
   const daftar = [ // [kode, teks, lolos?]; null = informasi
-    ["RQ1", "ijazah dan sertifikat dari 2 issuer diterima modul yang sama", hasil.diterima && hasil.sertifikatDiterima],
+    ["Modul", "ijazah dan sertifikat dari 2 issuer diterima modul yang sama", hasil.diterima && hasil.sertifikatDiterima],
     ["F1", "kredensial sah dengan root terkini diterima", hasil.diterima && hasil.buktiBaruDiterima],
     ["F3", "bukti dengan root di luar jendela ditolak", hasil.buktiLamaDitolak],
     ["F4", "kredensial dicabut tidak dapat dibuktikan", hasil.dicabutTakBisaBukti],
@@ -254,12 +254,12 @@ async function runAlur({ provider, aksi = async () => {}, cetak = console.log })
     ["P1", "verifier tidak dapat memantau status lewat layanan lintasan", hasil.pantauDitolak],
     ["P2", "C, ctx, h, s tidak muncul di blockchain; verifikasi 0 transaksi", hasil.cDanCtxTidakDiChain && hasil.verifikasiTanpaTransaksi],
     ["P3", "blockchain hanya berisi deploy dan updateRoot", hasil.hanyaDeployDanUpdateRoot],
-    ["BPS-1", "penerbitan tanpa transaksi", hasil.penerbitanTanpaTransaksi],
+    ["Terbit", "penerbitan tanpa transaksi", hasil.penerbitanTanpaTransaksi],
     ["Aktor", "hanya deployer dan issuer yang mengirim transaksi", hasil.holderVerifierTanpaTransaksi],
-    ["RQ3", `gas updateRoot (gambaran): genesis ${hasil.gas.genesis}, root berubah ${hasil.gas.rootBerubah}, root tetap ${hasil.gas.rootTetap}`, null],
-    ["H1", `waktu bukti ${hasil.waktuBuktiMs.toFixed(0)} ms di mesin ini (keputusan H1 hanya dari benchmark fase 7)`, null],
+    ["Gas", `gas updateRoot (gambaran): genesis ${hasil.gas.genesis}, root berubah ${hasil.gas.rootBerubah}, root tetap ${hasil.gas.rootTetap}`, null],
+    ["Waktu", `waktu bukti ${hasil.waktuBuktiMs.toFixed(0)} ms di mesin ini (angka resmi dari benchmark fase 7)`, null],
   ];
-  for (const [kode, teks, ok] of daftar) cetak(`   ${ok === null ? "ℹ " : ok ? "✅" : "❌"} ${kode.padEnd(6)} ${teks}`); // satu baris
+  for (const [kode, teks, ok] of daftar) cetak(`   ${ok === null ? "[info]" : ok ? "[ok]" : "[gagal]"} ${kode.padEnd(6)} ${teks}`); // satu baris
   hasil.semuaSesuai = daftar.every(([, , ok]) => ok !== false); // informasi tidak dihitung
   cetak(`\n   Semua sesuai harapan: ${hasil.semuaSesuai ? "YA" : "TIDAK"}   (uji lengkap F1–F10 dan P1–P5: fase 6)`); // kesimpulan
   await sys.stop(); // matikan server issuer
@@ -275,7 +275,7 @@ if (require.main === module) { // dijalankan langsung lewat `hardhat run` (bukan
   const langsung = Boolean(process.env.LANGSUNG) || !process.stdin.isTTY; // tanpa jeda bila diminta atau bukan terminal
   const rl = langsung ? null : require("readline").createInterface({ input: process.stdin, output: process.stdout }); // pembaca Enter
   const aksi = async (dari, ke, isi) => { // jeda tiap pertukaran data
-    console.log(`\n   ▶ AKSI  ${dari} → ${ke}: ${isi}`); // apa yang akan terjadi
+    console.log(`\n   AKSI  ${dari} → ${ke}: ${isi}`); // apa yang akan terjadi
     if (rl) await new Promise((r) => rl.question("     [Enter] jalankan aksi ini… ", () => r())); // tunggu peneliti
   };
   runAlur({ provider, aksi })

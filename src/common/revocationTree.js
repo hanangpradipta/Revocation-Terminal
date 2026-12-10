@@ -16,7 +16,7 @@
  *   Template SMTLevIns di circomlib mensyaratkan sibling pada level terakhir
  *   bernilai 0. Akibatnya sebuah daun hanya dapat dibuktikan bila lintasannya
  *   memiliki kurang dari d sibling. Pencabutan yang membuat lintasan sedalam d
- *   atau lebih diperlakukan sebagai "tumbukan posisi daun" (Bab III 3.3.2) dan ditolak.
+ *   atau lebih diperlakukan sebagai "tumbukan posisi daun" dan ditolak.
  *
  * Istilah:
  *   root      = satu nilai hash yang mewakili SELURUH isi pohon; isi berubah → root berubah
@@ -78,7 +78,7 @@ class RevocationTree { // pohon pencabutan milik satu issuer
    */
   static async create(depth = 32) { // cara membuat pohon baru yang benar
     if (![8, 16, 24, 32].includes(depth)) { // hanya kedalaman yang punya sirkuit & kunci
-      throw new RangeError("Kedalaman pohon yang diuji hanya 8, 16, 24, atau 32 (Bab III 3.3.2)"); // galat bila kedalaman tidak didukung
+      throw new RangeError("Kedalaman pohon yang diuji hanya 8, 16, 24, atau 32"); // galat bila kedalaman tidak didukung
     }
     const smt = await newMemEmptyTrie(); // pohon kosong (root = 0)
     const tree = new RevocationTree(smt, depth); // bungkus dengan kelas ini
@@ -123,7 +123,7 @@ class RevocationTree { // pohon pencabutan milik satu issuer
       await this.smt.delete(C); // batalkan agar pohon kembali seperti semula
       throw new Error( // batalkan penyisipan dengan galat yang jelas
         `Tumbukan posisi daun: commitment ini berbagi ${after.siblings.length} bit awal ` + // pesan galat bagian 1
-          `dengan daun lain, melebihi kapasitas pohon kedalaman ${this.depth} (Bab III 3.3.2)` // pesan galat bagian 2
+          `dengan daun lain, melebihi kapasitas pohon kedalaman ${this.depth}` // pesan galat bagian 2
       );
     }
     return true; // berhasil dicabut

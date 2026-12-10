@@ -1,6 +1,6 @@
 # Fase 5 — Alur end-to-end di terminal
 
-> **Ringkas:** Fase ini tidak menambah komponen baru. Ia **merangkai** issuer, holder, verifier, dan kontrak dari fase 0–4 menjadi **satu cerita berurutan** yang dapat dijalankan dengan satu perintah (`npm run fase5`): penerbitan (BPS-1) → lintasan (BPS-2) → presentasi dan verifikasi (BPS-3) → serangan → pencabutan satu hari penuh (BPS-4) → pemindaian seluruh blockchain. Setiap pertukaran data diawali `▶ AKSI dari → ke` dan menunggu **Enter** (19 aksi).
+> **Ringkas:** Fase ini tidak menambah komponen baru. Ia **merangkai** issuer, holder, verifier, dan kontrak dari fase 0–4 menjadi **satu cerita berurutan** yang dapat dijalankan dengan satu perintah (`npm run fase5`): penerbitan (BPS-1) → lintasan (BPS-2) → presentasi dan verifikasi (BPS-3) → serangan → pencabutan satu hari penuh (BPS-4) → pemindaian seluruh blockchain. Setiap pertukaran data diawali `AKSI dari → ke` dan menunggu **Enter** (19 aksi).
 > **Hasil:** **13 tes lolos** (total 129 dengan fase 0–4); peragaan menutup dengan 11 pemeriksaan yang semuanya sesuai harapan.
 > **Belum ada di fase ini:** data sintetis 1.200 kredensial dan uji F1–F10 serta P1–P5 skala penuh (fase 6), benchmark resmi (fase 7), Sepolia (fase 8), versi perintah terpisah per langkah (ditunda ke akhir proyek).
 > **Penambahan di luar Bab III:** tidak ada. Satu catatan di bagian 2 menyangkut hal yang sudah disetujui sebelumnya.
@@ -169,7 +169,7 @@ npm run test:fase5
 npm run fase5
 ```
 
-- `npm run fase5` berhenti sebelum setiap aksi dengan `▶ AKSI dari → ke: isi` lalu `[Enter] jalankan aksi ini…`.
+- `npm run fase5` berhenti sebelum setiap aksi dengan `AKSI dari → ke: isi` lalu `[Enter] jalankan aksi ini…`.
 - Tanpa jeda: `LANGSUNG=1 npm run fase5` (Linux/WSL) atau `$env:LANGSUNG=1; npm run fase5` (PowerShell). Hardhat menolak opsi seperti `--langsung`, karena itu dipakai variabel lingkungan.
 - Pembuatan bukti memakan sekitar 1,5 detik; ada 5 bukti di alur ini, jadi seluruh peragaan sekitar 10 detik di luar waktu Enter Anda.
 

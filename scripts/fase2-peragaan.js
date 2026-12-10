@@ -17,6 +17,7 @@
  *                    RINGKAS=1 memendekkan bilangan panjang, PENUH=1 tidak memendekkan sel tabel
  */
 
+const { tungguEnter } = require("./lib/jeda"); // jeda Enter per langkah
 const fs = require("fs"); // membaca berkas
 const path = require("path"); // menyusun alamat berkas
 const crypto = require("crypto"); // hash SHA-256
@@ -38,10 +39,13 @@ const singkat = (x) => { // fungsi pembantu: memendekkan bilangan panjang
 };
 const ANGKA = (x) => (process.env.RINGKAS ? singkat(x) : String(x)); // bilangan penting: penuh kecuali RINGKAS=1
 const SEL = (x) => (process.env.PENUH ? String(x) : singkat(x)); // sel tabel: ringkas kecuali PENUH=1
-const judul = (teks) => console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 74 - teks.length))}`); // judul langkah
+const judul = async (teks) => { // judul langkah, lalu menunggu Enter sebelum langkah dijalankan
+  console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 74 - teks.length))}`); // mencetak judul langkah beserta garis pemisah
+  await tungguEnter(); // jeda: langkah baru berjalan setelah Enter (tanpa jeda bila LANGSUNG=1 atau bukan terminal)
+}; // akhir judul
 const baris = (nama, isi) => console.log(`   ${nama.padEnd(40)} ${isi}`); // satu pasang nama–isi
-const sub = (teks) => console.log(`   ▸ ${teks}`); // sub-judul di dalam langkah
-const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
+const sub = (teks) => console.log(`   - ${teks}`); // sub-judul di dalam langkah
+const tf = (b) => (b ? "true" : "false"); // tanda benar/salah
 const ms = (t0) => `${Math.round(performance.now() - t0)} ms`; // selisih waktu sejak t0, dalam milidetik
 const sha256 = (file) => common.sha256Berkas(path.join(common.ROOT, file)); // hash berkas (alamat relatif); berkas teks dinormalkan ke LF agar tahan CRLF Windows
 const sepakat = (...v) => v.every((x) => x === v[0]); // apakah semua jalur memberi jawaban yang sama?
@@ -82,7 +86,7 @@ const argumenKontrak = (proof, sinyal) => { const sp = common.toSolidityProof(pr
 /** Mencetak pesan galat asli sirkuit dan jejaknya ke baris kode sumber. */
 function cetakGalat(galat) { // memetakan pesan galat ke baris sumber
   baris("  pesan galat sirkuit", galat.split("\n")[0].replace(/\s+/g, " ").trim()); // pesan asli, satu baris
-  for (const b of R.lacakGalat(galat)) baris(`  ↳ ${b.template}`, `${b.berkas}:${b.baris}   ${b.kode.replace(/\s*\/\/.*$/, "")}`); // tiap bingkai dengan teks barisnya
+  for (const b of R.lacakGalat(galat)) baris(`  pada ${b.template}`, `${b.berkas}:${b.baris}   ${b.kode.replace(/\s*\/\/.*$/, "")}`); // tiap bingkai dengan teks barisnya
 }
 
 /**
@@ -107,11 +111,11 @@ async function main() { // fungsi utama: seluruh peragaan
   const provider = new ethers.BrowserProvider(hre.network.provider); // menyambungkan ethers ke jaringan lokal Hardhat
 
   // ── Langkah 1 ──────────────────────────────────────────────────────────────
-  judul("1. Hasil trusted setup: berkas, hash, dan keterkaitannya   [04-trusted-setup.js]"); // mencetak judul langkah 1
+  await judul("1. Hasil trusted setup: berkas, hash, dan keterkaitannya   [04-trusted-setup.js]"); // mencetak judul langkah 1
   const labelBeacon = rec.beacon.label; // teks sumber beacon
   const beaconUlang = crypto.createHash("sha256").update(labelBeacon).digest("hex"); // hitung ulang SHA-256 teks beacon
   baris("ptau", `${path.basename(rec.ptau.file)} · sha256 ${rec.ptau.sha256.slice(0, 12)}… · ${rec.contributions} kontribusi + beacon`); // berkas powers of tau
-  baris("beacon = SHA-256(label)", `${beaconUlang === rec.beacon.hex ? "✔ cocok dengan catatan" : "✘ BERBEDA"}   label "${labelBeacon}" · 2^${rec.beacon.iterationsExp} iterasi`); // beacon dihitung ulang
+  baris("beacon = SHA-256(label)", `${beaconUlang === rec.beacon.hex ? "cocok dengan catatan" : "BERBEDA"}   label "${labelBeacon}" · 2^${rec.beacon.iterationsExp} iterasi`); // beacon dihitung ulang
   let semuaUtuh = true; // apakah semua pemeriksaan berkas lolos?
   for (const r of rec.results) { // satu blok per kedalaman
     const vkey = JSON.parse(fs.readFileSync(path.join(common.ROOT, r.vkey.file), "utf8")); // verification key
@@ -156,7 +160,7 @@ async function main() { // fungsi utama: seluruh peragaan
   const vkey32 = common.loadVerificationKey(32); // verification key d = 32
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
-  judul("2. Holder membuat bukti Groth16 (d = 32)   [BPS-3 langkah 4]"); // mencetak judul langkah 2
+  await judul("2. Holder membuat bukti Groth16 (d = 32)"); // mencetak judul langkah 2
   sub("Input publik"); // tiga angka yang akan dilihat verifier
   baris("  C", ANGKA(input.C)); // commitment
   baris("  root", ANGKA(input.root)); // root pohon
@@ -169,7 +173,7 @@ async function main() { // fungsi utama: seluruh peragaan
   sub(`Tahap 2: groth16.prove(zkey, witness) dengan ${path.relative(common.ROOT, zkey32)}`); // tahap kedua
   const t2b = performance.now(); // mulai hitung waktu
   const { proof, publicSignals } = await snarkjs.groth16.prove(zkey32, { type: "mem", data: witness }); // bukti Groth16
-  baris("  waktu groth16.prove", `${ms(t2b)}   (gambaran saja, bukan data Bab IV)`); // waktu terukur di mesin ini
+  baris("  waktu groth16.prove", `${ms(t2b)}   (gambaran saja)`); // waktu terukur di mesin ini
   baris("  isi objek bukti", Object.keys(proof).join(", ")); // bagian bukti: tidak ada s, h, atau witness
   baris("  pi_a (titik G1)", `x ${SEL(proof.pi_a[0])}   y ${SEL(proof.pi_a[1])}`); // titik A
   baris("  pi_b (titik G2)", `x ${SEL(proof.pi_b[0][0])} + ${SEL(proof.pi_b[0][1])}i   y ${SEL(proof.pi_b[1][0])} + ${SEL(proof.pi_b[1][1])}i`); // titik B
@@ -182,7 +186,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("bukti dibuat, urutan [C, root, ctx]", urutan && valid.A && valid.B && valid.C ? "DIBUAT" : "SALAH", "DIBUAT", true); // catat untuk ringkasan
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
-  judul("3. Verifikasi off-chain diuraikan   [BPS-3 langkah 10]"); // mencetak judul langkah 3
+  await judul("3. Verifikasi off-chain diuraikan"); // mencetak judul langkah 3
   const nama = ["C", "root", "ctx"]; // nama public signal
   const t3 = performance.now(); // mulai hitung waktu
   const v3 = await G.hitungVkx(vkey32, publicSignals); // vk_x di JavaScript
@@ -194,15 +198,15 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("  pairing (replika JavaScript)", `${tf(pair3)}   (${ms(t3)})`); // hasil replika
   const snark3 = await snarkjs.groth16.verify(vkey32, publicSignals, proof); // snarkjs
   baris("  snarkjs groth16.verify", tf(snark3)); // jawaban snarkjs
-  baris("  replika ⇄ snarkjs", tf(pair3 === snark3)); // pencocokan
+  baris("  replika vs snarkjs", tf(pair3 === snark3)); // pencocokan
   catat("verifikasi off-chain", snark3 ? "DITERIMA" : "DITOLAK", "DITERIMA", pair3 === snark3); // catat untuk ringkasan
 
   // ── Langkah 4 ──────────────────────────────────────────────────────────────
-  judul("4. Kontrak Verifier di EVM lokal, diuraikan lewat precompile   [Verifier_d32.sol]"); // mencetak judul langkah 4
+  await judul("4. Kontrak Verifier di EVM lokal, diuraikan lewat precompile"); // mencetak judul langkah 4
   const { contract: v32, address, kodeByte } = await deployVerifier(provider, 32); // pasang kontrak Verifier d = 32
   baris("kontrak terpasang", `Groth16Verifier_d32 di ${address} · kode ${kodeByte} byte   (EVM lokal sementara)`); // alamat sementara
   const a4 = argumenKontrak(proof, publicSignals); // argumen (a, b, c, pub)
-  baris("verifyProof(a, b, c, [C, root, ctx])", `${tf(await v32.verifyProof(...a4))}   (perkiraan gas ${await v32.verifyProof.estimateGas(...a4)}; bukan data Bab IV)`); // jawaban kontrak
+  baris("verifyProof(a, b, c, [C, root, ctx])", `${tf(await v32.verifyProof(...a4))}   (perkiraan gas ${await v32.verifyProof.estimateGas(...a4)})`); // jawaban kontrak
   sub("Mengulang isi kontrak lewat eth_call langsung ke precompile"); // rekonstruksi
   const e4 = await G.vkxDiEvm(provider, vkey32, publicSignals); // vk_x di EVM
   e4.langkah.forEach((l) => { // tiap pasangan ecMul + ecAdd
@@ -213,11 +217,11 @@ async function main() { // fungsi utama: seluruh peragaan
   const p4 = await G.pairingDiEvm(provider, vkey32, proof, e4.vkx); // pairing di EVM
   baris("  0x08 pairing", `masukan ${p4.masukanByte} byte (4 pasang × 192 B) → keluaran ${p4.keluaran}   (1 = hasil kali pairing sama dengan 1)`); // hasil precompile
   const k4 = await v32.verifyProof(...a4); // jawaban kontrak
-  baris("  kontrak ⇄ precompile ⇄ replika", tf(sepakat(k4, p4.keluaran === 1n, pair3))); // tiga jalur sama
+  baris("  kontrak vs precompile vs replika", tf(sepakat(k4, p4.keluaran === 1n, pair3))); // tiga jalur sama
   catat("verifikasi on-chain (EVM lokal)", k4 ? "DITERIMA" : "DITOLAK", "DITERIMA", sepakat(k4, p4.keluaran === 1n, pair3)); // catat untuk ringkasan
 
   // ── Langkah 5 ──────────────────────────────────────────────────────────────
-  judul("5. Mengubah C, root, atau ctx (+ 1)   [ketiganya terikat pada bukti]"); // mencetak judul langkah 5
+  await judul("5. Mengubah C, root, atau ctx (+ 1)"); // mencetak judul langkah 5
   for (let idx = 0; idx < 3; idx++) { // ubah satu per satu
     const t = ubah(publicSignals, idx); // public signal dengan satu nilai diubah
     const j = await semuaJalur(provider, v32, 32, proof, t); // lima jalur pemeriksaan
@@ -231,7 +235,7 @@ async function main() { // fungsi utama: seluruh peragaan
   }
 
   // ── Langkah 6 ──────────────────────────────────────────────────────────────
-  judul("6. Bukti d = 8 diperiksa dengan kunci d = 32"); // mencetak judul langkah 6
+  await judul("6. Bukti d = 8 diperiksa dengan kunci d = 32"); // mencetak judul langkah 6
   const tree8 = await common.RevocationTree.create(8); // pohon d = 8
   await fx.revokeRandom(tree8, 12); // pencabutan lain
   const input8 = await fx.makeValidInput(tree8, await fx.makeCredential(), (await fx.makeSession()).ctx); // input sah d = 8
@@ -251,7 +255,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("bukti d=8 dengan kunci d=32", jSalah.js || jSalah.evm || jSalah.kontrak || jSalah.snark ? "DITERIMA" : "DITOLAK", "DITOLAK", sepakat(jSalah.js, jSalah.evm, jSalah.kontrak, jSalah.snark) && sepakat(jBenar.js, jBenar.evm, jBenar.kontrak, jBenar.snark)); // catat untuk ringkasan
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
-  judul("7. Rahasia s salah (s + 1)   [uji F7, tingkat bukti]"); // mencetak judul langkah 7
+  await judul("7. Rahasia s salah (s + 1)"); // mencetak judul langkah 7
   baris("yang diubah", "input.s → s + 1 (nilai tidak dicetak)"); // hanya satu nilai diubah
   const salahS = { ...input, s: (cred.s + 1n).toString() }; // s diganti → aturan 1 gagal
   let tahap = "tidak gagal"; // tahap tempat proses berhenti
@@ -272,7 +276,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("s salah (F7): bukti", buktiAda ? "DIBUAT" : "TIDAK ADA", "TIDAK ADA", Boolean(galat) && tahap === "calculateWitness"); // catat untuk ringkasan
 
   // ── Langkah 8 ──────────────────────────────────────────────────────────────
-  judul("8. TAMBAHAN di luar Bab III: serangan isOld0 pada bukti sungguhan (d = 8)   [keputusan 1c]"); // mencetak judul langkah 8
+  await judul("8. serangan isOld0 pada bukti sungguhan (d = 8)"); // mencetak judul langkah 8
   const t8 = await common.RevocationTree.create(8); // pohon d = 8
   await fx.revokeRandom(t8, 12); // pencabutan lain
   const cabut = await fx.makeRevokedCredential(t8); // kredensial yang SUDAH DICABUT
@@ -295,14 +299,14 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("pairing: JavaScript / EVM 0x08", `${ja.js} / ${ja.evm}`); // dua hasil pairing
   baris("kontrak / snarkjs", `${ja.kontrak} / ${ja.snark}`); // dua hasil lain
   const terima8 = ja.js && ja.evm && ja.kontrak && ja.snark; // semua jalur menerima?
-  baris("kredensial DICABUT diterima verifier?", `${tf(terima8)}   ⚠ celah 1c pada tingkat bukti`); // temuan
+  baris("kredensial DICABUT diterima verifier?", `${tf(terima8)}   PERHATIAN: celah isOld0 pada tingkat bukti`); // temuan
   baris("root yang dipakai", `root pohon sekarang (${SEL(pa.publicSignals[1])}); keterdaftaran di Registry baru dapat diuji di fase 3`); // batas pengujian
   catat("isOld0: bukti kredensial dicabut", terima8 ? "DITERIMA" : "DITOLAK", "DITERIMA (celah 1c)", sepakat(ja.js, ja.evm, ja.kontrak, ja.snark) && ev8.aturan1 && ev8.aturan2Root); // catat untuk ringkasan
 
   // ── Ringkasan ──────────────────────────────────────────────────────────────
-  judul("Ringkasan"); // mencetak judul ringkasan
+  await judul("Ringkasan"); // mencetak judul ringkasan
   const sesuai = (h) => h.harap.startsWith(h.hasil); // hasil sesuai harapan?
-  for (const h of hasil) console.log(`   ${sesuai(h) && h.sepakat ? "✅" : "❌"} ${h.nama.padEnd(38)} ${h.hasil.padEnd(10)} (diharapkan ${h.harap}; semua jalur ${h.sepakat ? "sepakat" : "TIDAK sepakat"})`); // ✅ bila sesuai harapan dan semua jalur sepakat
+  for (const h of hasil) console.log(`   ${sesuai(h) && h.sepakat ? "[ok]" : "[gagal]"} ${h.nama.padEnd(38)} ${h.hasil.padEnd(10)} (diharapkan ${h.harap}; semua jalur ${h.sepakat ? "sepakat" : "TIDAK sepakat"})`); // ✅ bila sesuai harapan dan semua jalur sepakat
   const baik = hasil.filter((h) => sesuai(h) && h.sepakat).length; // skenario yang lolos
   console.log(`\n${baik} dari ${hasil.length} skenario sesuai harapan dan semua jalur pemeriksaan sepakat.\n`); // penutup berdasarkan hitungan
   process.exit(baik === hasil.length ? 0 : 1); // kode keluar 0 bila semua sesuai

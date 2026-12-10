@@ -99,7 +99,7 @@ Tidak ada bagian Bab I–III yang diubah atau ditambah. Keputusan 6b dapat dibat
 | 5 | P1–P5 | tiap percobaan: LOLOS/GAGAL dan bukti terukur |
 | 6 | Tambahan 6a | 30 lintasan satu holder diklasifikasi (bagian 7) |
 
-Peragaan memiliki **19 aksi interaktif** (1 data, 1 tumbukan, 1 lingkungan, 10 F, 5 P, 1 tambahan); setiap skenario diawali `▶ AKSI penguji/penyerang → sistem: isi` dan menunggu Enter.
+Peragaan memiliki **19 aksi interaktif** (1 data, 1 tumbukan, 1 lingkungan, 10 F, 5 P, 1 tambahan); setiap skenario diawali `AKSI penguji/penyerang → sistem: isi` dan menunggu Enter.
 
 ---
 

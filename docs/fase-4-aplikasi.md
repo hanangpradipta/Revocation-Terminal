@@ -277,7 +277,7 @@ npm run test:fase4
 npm run fase4
 ```
 
-**Mode interaktif (bawaan).** `npm run fase4` berhenti **sebelum setiap pertukaran data** dan menampilkan siapa mengirim ke siapa, misalnya `▶ AKSI  Holder → Issuer: mengirim h; …`, lalu menunggu **Enter**. Dengan begitu setiap pertukaran terlihat sendiri-sendiri, tidak sebagai satu log panjang. Ada 18 aksi. Untuk menjalankan semuanya tanpa jeda:
+**Mode interaktif (bawaan).** `npm run fase4` berhenti **sebelum setiap pertukaran data** dan menampilkan siapa mengirim ke siapa, misalnya `AKSI  Holder → Issuer: mengirim h; …`, lalu menunggu **Enter**. Dengan begitu setiap pertukaran terlihat sendiri-sendiri, tidak sebagai satu log panjang. Ada 18 aksi. Untuk menjalankan semuanya tanpa jeda:
 
 ```bash
 LANGSUNG=1 npm run fase4

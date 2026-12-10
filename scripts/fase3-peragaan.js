@@ -16,6 +16,7 @@
  *                    RINGKAS=1 memendekkan bilangan panjang
  */
 
+const { tungguEnter } = require("./lib/jeda"); // jeda Enter per langkah
 const fs = require("fs"); // membaca results/fase3-gas.json
 const path = require("path"); // menyusun alamat berkas
 const hre = require("hardhat"); // lingkungan Hardhat: jaringan lokal dan konfigurasi kompilasi
@@ -36,10 +37,13 @@ const singkat = (x) => { // fungsi pembantu: memendekkan bilangan panjang
 };
 const ANGKA = (x) => (process.env.RINGKAS ? singkat(x) : String(x)); // bilangan penting: penuh kecuali RINGKAS=1
 const hs = (h) => `${String(h).slice(0, 10)}…${String(h).slice(-6)}`; // hash atau alamat: ringkas
-const judul = (teks) => console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 74 - teks.length))}`); // judul langkah
+const judul = async (teks) => { // judul langkah, lalu menunggu Enter sebelum langkah dijalankan
+  console.log(`\n── ${teks} ${"─".repeat(Math.max(0, 74 - teks.length))}`); // mencetak judul langkah beserta garis pemisah
+  await tungguEnter(); // jeda: langkah baru berjalan setelah Enter (tanpa jeda bila LANGSUNG=1 atau bukan terminal)
+}; // akhir judul
 const baris = (nama, isi) => console.log(`   ${nama.padEnd(40)} ${isi}`); // satu pasang nama–isi
-const sub = (teks) => console.log(`   ▸ ${teks}`); // sub-judul di dalam langkah
-const tf = (b) => (b ? "✔ true" : "✘ false"); // tanda benar/salah
+const sub = (teks) => console.log(`   - ${teks}`); // sub-judul di dalam langkah
+const tf = (b) => (b ? "true" : "false"); // tanda benar/salah
 const sepakat = (...v) => v.every((x) => x === v[0]); // apakah semua jalur memberi jawaban yang sama?
 
 async function main() { // fungsi utama: seluruh peragaan
@@ -51,7 +55,7 @@ async function main() { // fungsi utama: seluruh peragaan
   const [sD, s1, s2] = await Promise.all([deployer, issuer1, issuer2]); // objek signer yang sudah siap
 
   // ── Langkah 1 ──────────────────────────────────────────────────────────────
-  judul("1. Kompilasi dan pemasangan kontrak   [Verifier_d32.sol, RevocationRegistry.sol]"); // mencetak judul langkah 1
+  await judul("1. Kompilasi dan pemasangan kontrak"); // mencetak judul langkah 1
   const solc = hre.config.solidity.compilers[0]; // pengaturan compiler
   baris("solc / optimizer runs / hardfork", `${solc.version} / ${solc.settings.optimizer.runs} / ${hre.network.config.hardfork ?? "(bawaan Hardhat)"}`); // pengaturan yang memengaruhi gas
   const { registry, verifier, txHashes } = await deployRevocationSystem(sD, DEPTH); // Verifier lalu Registry
@@ -70,7 +74,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("kontrak terpasang, state awal nol", verRegistry === alamatVer && awal.root === 0n && awal.epoch === 0n ? "SIAP" : "SALAH", "SIAP", true); // catat untuk ringkasan
 
   // ── Langkah 2 ──────────────────────────────────────────────────────────────
-  judul("2. Hari 1: issuer memublikasikan root   [BPS-4, updateRoot]"); // mencetak judul langkah 2
+  await judul("2. Hari 1: issuer memublikasikan root"); // mencetak judul langkah 2
   const tree = await common.RevocationTree.create(DEPTH); // pohon d = 32 (sudah berisi daun genesis)
   await fx.revokeRandom(tree, 40); // 40 pencabutan acak
   const r1 = tree.root; // root hari 1
@@ -94,7 +98,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("updateRoot hari 1", s2a.root === r1 && s2a.epoch === 1n ? "TERSIMPAN" : "SALAH", "TERSIMPAN", ev.args.root === r1); // catat untuk ringkasan
 
   // ── Langkah 3 ──────────────────────────────────────────────────────────────
-  judul("3. Tiga hari berturut-turut: jendela riwayat W = 2   [isValidRoot]"); // mencetak judul langkah 3
+  await judul("3. Tiga hari berturut-turut: jendela riwayat W = 2"); // mencetak judul langkah 3
   const cred = await fx.makeCredential(addr1, 1n); // kredensial AKTIF milik issuer 1 (s tidak dicetak)
   const sesi = await fx.makeSession(); // nonce + ctx verifier A
   const bukti = {}; // bukti per hari
@@ -120,7 +124,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("jendela W = 2 (kontrak = model)", modelSama ? "SESUAI" : "BEDA", "SESUAI", modelSama); // catat untuk ringkasan
 
   // ── Langkah 4 ──────────────────────────────────────────────────────────────
-  judul("4. check() lewat eth_call, dibongkar   [BPS-3 langkah 10]"); // mencetak judul langkah 4
+  await judul("4. check() lewat eth_call, dibongkar"); // mencetak judul langkah 4
   const r3 = roots[2]; // root hari 3 (epoch terkini)
   const { a, b, c } = common.toSolidityProof(bukti[3]); // format argumen kontrak
   const argumen = [addr1, a, b, c, cred.C, r3, sesi.ctx]; // argumen check()
@@ -141,11 +145,11 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("  Groth16Verifier_d32.verifyProof(...)", tf(bagianBukti)); // bagian 2, dipanggil langsung
   baris("  check()  /  jalur off-chain", `${tf(jawabCheck)}  /  ${tf(offChain)}`); // dua jalur
   baris("  check() = bagian 1 DAN bagian 2?", tf(jawabCheck === (bagianRoot && bagianBukti))); // pencocokan rumus
-  baris("  perkiraan gas check() bila jadi transaksi", `${await registry.check.estimateGas(...argumen)}   (tidak dibayar siapa pun lewat eth_call; bukan data Bab IV)`); // gas informatif
+  baris("  perkiraan gas check() bila jadi transaksi", `${await registry.check.estimateGas(...argumen)}   (tidak dibayar siapa pun lewat eth_call)`); // gas informatif
   catat("check() lewat eth_call", jawabCheck ? "DITERIMA" : "DITOLAK", "DITERIMA", sepakat(jawabCheck, bagianRoot && bagianBukti, offChain, BigInt(mentah) === 1n)); // catat untuk ringkasan
 
   // ── Langkah 5 ──────────────────────────────────────────────────────────────
-  judul("5. Skenario Tabel 3.7 pada tingkat kontrak   [check() diuraikan]"); // mencetak judul langkah 5
+  await judul("5. Skenario uji pada tingkat kontrak"); // mencetak judul langkah 5
   const ctxB = await common.computeContext(sesi.nonce, common.addressToField(fx.VERIFIER_B)); // ctx verifier lain (F5)
   const ctxBaru = await common.computeContext(common.generateNonce(), sesi.verifierId); // ctx sesi lain (F6)
   const lain = await fx.makeCredential(addr1, 1n); // C kredensial lain (F8)
@@ -170,7 +174,7 @@ async function main() { // fungsi utama: seluruh peragaan
   }
 
   // ── Langkah 6 ──────────────────────────────────────────────────────────────
-  judul("6. Pencabutan berlaku paling lama dua epoch"); // mencetak judul langkah 6
+  await judul("6. Pencabutan berlaku paling lama dua epoch"); // mencetak judul langkah 6
   const credX = await fx.makeCredential(addr1, 1n); // kredensial yang akan dicabut
   const buktiX = (await common.generateProof(DEPTH, await fx.makeValidInput(tree, credX, sesi.ctx))).proof; // bukti X terhadap root hari 3
   const spX = common.toSolidityProof(buktiX); // format kontrak
@@ -199,7 +203,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("pencabutan berlaku ≤ 2 epoch", aturanHari[1].ck && !aturanHari[1].bm && !aturanHari[2].ck ? "SESUAI" : "BEDA", "SESUAI", true); // catat untuk ringkasan
 
   // ── Langkah 7 ──────────────────────────────────────────────────────────────
-  judul("7. Jejak di ledger: apa yang tercatat dan apa yang tidak   [kriteria P2]"); // mencetak judul langkah 7
+  await judul("7. Jejak di ledger: apa yang tercatat dan apa yang tidak"); // mencetak judul langkah 7
   const cari = { "C (commitment)": credX.C, "ctx": sesi.ctx, "bukti: pi_a.x": spX.a[0], "bukti: pi_a.y": spX.a[1], "bukti: pi_b[0][0]": spX.b[0][0], "bukti: pi_c.x": spX.c[0], "root hari 1": r1, "root hari 3": r3 }; // nilai yang dicari
   const jumlah = await I.pindaiLedger(provider, cari); // hitung kemunculan di semua transaksi dan log
   const blokAkhir = await provider.getBlockNumber(); // jumlah blok
@@ -213,7 +217,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("ledger tanpa C, ctx, bukti", bersih && jumlah["root hari 1"] > 0 ? "BERSIH" : "ADA JEJAK", "BERSIH", true); // catat untuk ringkasan
 
   // ── Langkah 8 ──────────────────────────────────────────────────────────────
-  judul("8. Gas updateRoot dari transaksi sungguhan, dengan slot storage yang berubah"); // mencetak judul langkah 8
+  await judul("8. Gas updateRoot dari transaksi sungguhan, dengan slot storage yang berubah"); // mencetak judul langkah 8
   const pohon2 = await common.RevocationTree.create(DEPTH); // pohon terpisah untuk issuer 2
   const rA = pohon2.root; // root awal
   await fx.makeRevokedCredential(pohon2); // satu pencabutan
@@ -241,9 +245,9 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("gas updateRoot terukur (4 kondisi)", eksekusi.tetapBerturut < eksekusi.tetapPertama && eksekusi.tetapPertama < eksekusi.berubah && eksekusi.berubah < eksekusi.pertama ? "TERURUT" : "TIDAK TERURUT", "TERURUT", samaEksekusi ?? true); // catat untuk ringkasan
 
   // ── Ringkasan ──────────────────────────────────────────────────────────────
-  judul("Ringkasan"); // mencetak judul ringkasan
+  await judul("Ringkasan"); // mencetak judul ringkasan
   const sesuai = (h) => h.harap.startsWith(h.hasil); // hasil sesuai harapan?
-  for (const h of hasil) console.log(`   ${sesuai(h) && h.sepakat ? "✅" : "❌"} ${h.nama.padEnd(38)} ${h.hasil.padEnd(10)} (diharapkan ${h.harap}; semua jalur ${h.sepakat ? "sepakat" : "TIDAK sepakat"})`); // ✅ bila sesuai harapan dan semua jalur sepakat
+  for (const h of hasil) console.log(`   ${sesuai(h) && h.sepakat ? "[ok]" : "[gagal]"} ${h.nama.padEnd(38)} ${h.hasil.padEnd(10)} (diharapkan ${h.harap}; semua jalur ${h.sepakat ? "sepakat" : "TIDAK sepakat"})`); // ✅ bila sesuai harapan dan semua jalur sepakat
   const baik = hasil.filter((h) => sesuai(h) && h.sepakat).length; // skenario yang lolos
   console.log(`\n${baik} dari ${hasil.length} pemeriksaan sesuai harapan dan semua jalur sepakat.\n`); // penutup berdasarkan hitungan
   process.exit(baik === hasil.length ? 0 : 1); // kode keluar 0 bila semua sesuai
