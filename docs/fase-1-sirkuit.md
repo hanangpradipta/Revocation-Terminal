@@ -1,8 +1,8 @@
 # Fase 1 — Sirkuit `NonRevocation(d)`
 
 > **Ringkas:** Fase ini menulis sirkuit Circom yang menyatakan "commitment `C` saya dibentuk dari rahasia saya dan `C` **tidak** ada di pohon pencabutan dengan root ini", tanpa membuka rahasia holder. Sirkuit dikompilasi untuk 4 kedalaman, dianalisis dengan Circomspect, dan diuji dengan witness yang benar maupun yang sengaja salah.
-> **Hasil:** constraint d = 32 = **20.498**; selisih per level konstan **534** (linear ✔); **16 tes lolos** (total 32 dengan fase 0); peragaan `npm run fase1`.
-> **Keputusan 1c (pilihan Anda):** sirkuit mengikuti Algoritma 3.1 **persis**, tanpa constraint tambahan `isOld0`. Konsekuensinya, celah `isOld0` **ada** dan dibuktikan oleh tes (bagian 8).
+> **Hasil:** constraint d = 32 = **20.499**; selisih per level konstan **534** (linear ✔); **16 tes lolos** (total 32 dengan fase 0); peragaan `npm run fase1`.
+> **Perbaikan isOld0 (keputusan 1c diubah atas pilihan Anda):** sirkuit utama menambahkan satu constraint `isOld0 * (isOld0 - 1) === 0` di luar Algoritma 3.1. Celah tanpa constraint ini dibuktikan pada varian uji, dan **perlu satu baris tambahan di Algoritma 3.1** (bagian 8).
 > **Belum ada di fase ini:** kunci Groth16, bukti sungguhan, kontrak. Fase 1 baru menghitung *witness*; bukti dibuat di fase 2.
 
 ---
@@ -47,10 +47,10 @@
 | Kedalaman 8, 16, 24, 32; konfigurasi utama 32 | 3.3.2, Tabel 3.9 | Sesuai |
 | Template `Poseidon` dan `SMTVerifier` dari circomlib dipakai apa adanya | 3.3.3 | Sesuai |
 | Circom 2.2.2, circomlib 2.0.5, snarkjs 0.7.6, Circomspect 0.9.0 | 3.8, Tabel 3.11 | Sesuai, terkunci |
-| **Tidak ada constraint tambahan pada `isOld0`** | Algoritma 3.1 (tidak menyebutnya) | **Sesuai Bab III, atas pilihan Anda (keputusan 1c)** |
+| **Constraint tambahan `isOld0 * (isOld0 - 1) === 0`** | Tidak ada di Algoritma 3.1 | **Penambahan di luar Bab III, disetujui peneliti; Algoritma 3.1 perlu satu baris (bagian 8)** |
 | Celah `isOld0` pada `SMTVerifier` circomlib 2.0.5 | **Tidak tertulis di Bab III** | **Temuan baru**, wajib dicatat di Bab IV (bagian 8) |
 
-Tidak ada bagian Bab I–III yang diubah atau ditambah. Satu-satunya hal baru adalah **temuan** celah, bukan perubahan desain.
+Bab I–III tidak saya ubah. Naskah Bab III perlu **Anda** ubah: Algoritma 3.1 mendapat satu baris, dan angka constraint (bila ditulis) menjadi 20.499.
 
 ---
 
@@ -129,7 +129,7 @@ BPS-3: Holder menyusun input = C, root, ctx + credId, issuerId, schemaId, s + li
 | 7 | `scripts/fase1-peragaan.js` | Peragaan 7 langkah di terminal (`npm run fase1`) yang menampilkan **nilai antara, pesan galat asli, dan baris kode sumber** setiap langkah |
 | 8 | `scripts/lib/replika-sirkuit.js` | Replika JavaScript tiga aturan sirkuit; dipakai peragaan untuk menghitung ulang C′, root′, dan ctx × ctx, serta memetakan pesan galat ke baris `.circom` |
 | 9 | `test/fase1-circuit.test.js`, `test/helpers/fixtures.js` | 16 tes dan pembantu |
-| 10 | `circuits/test/nonRevocationDiperbaiki.circom` | **Varian uji**: sirkuit yang sama + satu constraint, hanya sebagai pembanding |
+| 10 | `circuits/test/nonRevocationAlgoritma31.circom` | **Varian uji**: sirkuit lama (Algoritma 3.1 tanpa constraint isOld0), hanya sebagai pembanding yang membuktikan celah |
 
 Hasil: `build/circuits/d{8,16,24,32}/` (`.r1cs`, `.wasm`), `build/circuits/test/` (varian uji), `results/fase1-constraints.json`, `results/fase1-circomspect.txt`.
 
@@ -163,7 +163,7 @@ Hasil: `build/circuits/d{8,16,24,32}/` (`.r1cs`, `.wasm`), `build/circuits/test/
 
 | Skrip | Yang dilakukan | Keluaran |
 |---|---|---|
-| `01-compile-circuits.js` | Menulis berkas `main` per d, memanggil `circom --r1cs --wasm --sym`, membaca jumlah constraint (`snarkjs.r1cs.info`), menghitung selisih per level, mengompilasi varian uji | `build/circuits/`, `results/fase1-constraints.json` |
+| `01-compile-circuits.js` | Menulis berkas `main` per d, memanggil `circom --r1cs --wasm --sym`, membaca jumlah constraint (`snarkjs.r1cs.info`), menghitung selisih per level, mengompilasi varian uji Algoritma 3.1 | `build/circuits/`, `results/fase1-constraints.json` |
 | `02-lint-circuit.js` | Menjalankan `circomspect` pada sirkuit, menyimpan laporan, gagal hanya bila ada `error` | `results/fase1-circomspect.txt` |
 | `fase1-peragaan.js` | Untuk tiap skenario: menghitung ulang aturan di JavaScript, menjalankan sirkuit sungguhan, mencetak pesan galat asli beserta baris sumbernya, lalu mencocokkan keduanya | Terminal |
 
@@ -180,7 +180,7 @@ Hasil: `build/circuits/d{8,16,24,32}/` (`.r1cs`, `.wasm`), `build/circuits/test/
 | Langkah 2 | 182 | Input sah: aturan 1, 2, 3, jejak naik ke akar, jumlah nilai di witness, lokasi nilai replika di witness, `wtns.check` |
 | Langkah 3–5 | 218, 223, 229 | `s` salah, `C` orang lain, root palsu |
 | Langkah 6 | 234 | Kredensial dicabut: `smt.find`, galat pohon, dua pemalsuan |
-| Langkah 7 | 253 | Serangan `isOld0`: aritmetika `t`, sirkuit utama, dan varian |
+| Langkah 7 | 253 | Serangan `isOld0`: aritmetika `t`, varian Algoritma 3.1 (diterima), dan sirkuit utama (ditolak) |
 
 ### `scripts/lib/replika-sirkuit.js`
 
@@ -217,14 +217,14 @@ Replika ini **bukan** bagian sistem. Ia hanya alat peragaan untuk memperlihatkan
 
 | d | Constraint | Wire | Input publik | Input privat |
 |---|---|---|---|---|
-| 8 | 7.682 | 7.692 | 3 | 15 |
-| 16 | 11.954 | 11.972 | 3 | 23 |
-| 24 | 16.226 | 16.252 | 3 | 31 |
-| 32 | **20.498** | 20.532 | 3 | 39 |
+| 8 | 7.683 | 7.692 | 3 | 15 |
+| 16 | 11.955 | 11.972 | 3 | 23 |
+| 24 | 16.227 | 16.252 | 3 | 31 |
+| 32 | **20.499** | 20.532 | 3 | 39 |
 
 Selisih per level: 534 / 534 / 534, jadi **pertumbuhan linear** (syarat kedua H1 terpenuhi). Sirkuit d = 32 muat di ptau 2¹⁶ (kapasitas ≈ 65 ribu, dipakai di fase 2).
 
-> **Catatan angka.** Versi proyek sebelumnya memakai constraint tambahan `isOld0` sehingga angkanya 7.683 / 11.955 / 16.227 / **20.499** (satu lebih banyak). Angka di atas adalah milik sirkuit **tanpa** constraint itu, sesuai keputusan 1c. Bila ada angka 20.499 di naskah Anda, gantilah menjadi 20.498.
+> **Catatan angka.** Versi sebelum perbaikan isOld0 menghasilkan 7.682 / 11.954 / 16.226 / **20.498**. Constraint tambahan menambah tepat satu, sehingga Δ tetap 534 per level. Bila ada angka 20.498 di naskah Anda, gantilah menjadi 20.499.
 
 ### Circomspect
 
@@ -232,9 +232,9 @@ Selisih per level: 534 / 534 / 534, jadi **pertumbuhan linear** (syarat kedua H1
 |---|---|---|
 | error | 0 | — |
 | warning | 1 | `ctxSquared` hanya muncul di satu constraint. **Disengaja**: tugasnya hanya mengikat `ctx` (Algoritma 3.1 baris 7) |
-| note | 3 | Peringatan umum aritmetika lapangan dan perbandingan pada perulangan; tidak berisiko |
+| note | 4 | Peringatan umum aritmetika lapangan (termasuk pada constraint `isOld0` biner) dan perbandingan pada perulangan; tidak berisiko |
 
-> Circomspect **tidak** menganalisis isi pustaka circomlib, sehingga celah `isOld0` (bagian 8) tidak terdeteksi. Analisis statis saja tidak cukup; tes serangan tetap diperlukan.
+> Circomspect **tidak** menganalisis isi pustaka circomlib, sehingga celah `isOld0` (bagian 8) pada varian lama tidak terdeteksi olehnya. Analisis statis saja tidak cukup; tes serangan tetap diperlukan.
 
 ### Tes (16 lolos)
 
@@ -247,14 +247,14 @@ Selisih per level: 534 / 534 / 534, jadi **pertumbuhan linear** (syarat kedua H1
 | Kredensial dicabut tidak punya lintasan non-inklusi | 8, 32 | Tidak ada lintasan | F4 |
 | Lintasan inklusi dipakai sebagai non-inklusi (`isOld0 = 1`) | 8, 32 | Ditolak | F4 |
 | Lintasan inklusi + `oldKey = C` (`isOld0 = 0`) | 8, 32 | Ditolak | F4 |
-| Serangan `isOld0` pada **sirkuit utama** | 8 | **Lolos** (celah terbukti) | Keputusan 1c |
-| Serangan `isOld0` pada **varian diperbaiki** | 8 | Ditolak | Keputusan 1c |
+| Serangan `isOld0` pada **varian Algoritma 3.1** (tanpa constraint) | 8 | **Lolos** (celah terbukti) | Keputusan 1c |
+| Serangan `isOld0` pada **sirkuit utama** (+ constraint biner) | 8 | Ditolak | Perbaikan isOld0 |
 
 Baris `ERROR: … Error in template …` yang tampil di terminal saat tes negatif adalah keluaran sirkuit ketika menolak input salah. Itu **diharapkan**, bukan kegagalan tes.
 
 ---
 
-## 8. Keputusan 1c: celah `isOld0`
+## 8. Celah `isOld0` dan perbaikannya (keputusan 1c diubah)
 
 ### Apa yang terjadi
 
@@ -265,35 +265,46 @@ Template `SMTVerifier` milik circomlib 2.0.5 menerima sinyal `isOld0` tanpa memb
             ⇒  t = 1 − Hash1(C, 1) / Hash1(oldKey, oldValue)
 ```
 
-Root yang dihitung sirkuit pun sama dengan root asli, padahal `C` **ada** di pohon. Sirkuit menyimpulkan "C tidak ada", padahal sebaliknya.
+Root yang dihitung sirkuit pun sama dengan root asli, padahal `C` **ada** di pohon. Sirkuit menyimpulkan "C tidak ada", padahal sebaliknya. Ini kerentanan jenis *under-constrained* yang diperingatkan Bab II 2.1.8.
 
 ### Yang Anda putuskan
 
 | Pilihan | Dipilih |
 |---|---|
-| Tambahkan `isOld0 * (isOld0 - 1) === 0` (+1 constraint), Algoritma 3.1 perlu ditambah satu baris | — |
-| **Ikuti Bab III persis, tanpa constraint** | **✔ pilihan Anda** |
+| Ikuti Algoritma 3.1 persis, tanpa constraint (keputusan 1c semula; celah dicatat sebagai keterbatasan) | Diganti |
+| **Tambahkan `isOld0 * (isOld0 - 1) === 0` (+1 constraint)**, Algoritma 3.1 mendapat satu baris | **✔ pilihan Anda sekarang** |
+
+Alasan perubahan: tanpa constraint ini F4 ("kredensial dicabut tidak dapat dibuktikan belum dicabut") hanya terjamin oleh protokol (penyerang tidak punya siblings), bukan oleh sirkuit. Dengan constraint ini F4 terjamin secara kriptografis, sejalan dengan H3.
 
 ### Yang dibuktikan tes dan peragaan
 
 | Sirkuit | Serangan `isOld0` non-biner | Arti |
 |---|---|---|
-| **Utama** (Algoritma 3.1 persis) | **DITERIMA** | Celah nyata pada tingkat sirkuit |
-| Varian diperbaiki (+ satu constraint) | DITOLAK | Satu baris menutupnya |
+| Varian uji **Algoritma 3.1 apa adanya** (`circuits/test/nonRevocationAlgoritma31.circom`) | **DITERIMA** | Celah nyata pada rancangan tanpa constraint |
+| **Sirkuit utama** (+ `isOld0 * (isOld0 - 1) === 0`) | **DITOLAK** | Satu baris menutupnya (`nonRevocation.circom:86`) |
 
-Pemalsuan sederhana (`isOld0 = 1` atau `isOld0 = 0` dengan lintasan inklusi asli) **tetap ditolak** oleh sirkuit utama. Yang lolos hanya `isOld0` **non-biner** yang dipilih khusus.
+Pemalsuan sederhana (`isOld0 = 1` atau `isOld0 = 0` dengan lintasan inklusi asli) tetap ditolak oleh kedua sirkuit. Yang lolos pada varian lama hanya `isOld0` **non-biner** yang dipilih khusus.
 
-### Seberapa mudah dieksploitasi di sistem lengkap
+### Dampak perubahan
 
-Tes bekerja pada tingkat sirkuit: penyerang diberi lintasan inklusi (siblings) dari pohon. Pada sistem lengkap (fase 4), penyerang perlu mendapat `siblings` itu dari layanan lintasan issuer, dan layanan itu **tidak melayani kredensial yang dicabut** (ia menjawab `{revoked: true}`, keputusan 1b). Jadi eksploitasi praktis lebih sulit daripada yang ditunjukkan tes. Namun seberapa mudah penyerang memperoleh siblings dari sumber lain **belum dianalisis**, dan pertahanan di lapisan sirkuit tetap yang paling kuat. Ini layak dicatat apa adanya.
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Constraint d = 8 / 16 / 24 / 32 | 7.682 / 11.954 / 16.226 / 20.498 | **7.683 / 11.955 / 16.227 / 20.499** |
+| Selisih per level | 534 | **534** (constraint tambahan hanya satu, tidak bergantung level) |
+| Kunci, kontrak Verifier | dari sirkuit lama | dibuat ulang (fase 2) |
+| Serangan `isOld0` di fase 2, 4 | bukti diterima verifier | bukti **tidak dapat dibuat** |
 
-### Kalimat usulan untuk Bab IV (Keterbatasan)
+### Yang perlu Anda ubah di naskah Bab III
 
-> Sirkuit mengikuti Algoritma 3.1 apa adanya. Pengujian menemukan bahwa template `SMTVerifier` pada circomlib 2.0.5 tidak membatasi sinyal `isOld0` pada nilai 0 atau 1. Pemegang rahasia sebuah kredensial yang telah dicabut dapat memilih `isOld0` non-biner sehingga constraint non-inklusi terpenuhi (diperagakan pada tes fase 1). Penambahan constraint `isOld0 · (isOld0 − 1) = 0` menutup celah ini dengan satu constraint tambahan (terbukti pada varian uji), dan direkomendasikan pada pengembangan lanjutan.
+Algoritma 3.1 perlu satu baris tambahan setelah baris 6 (misalnya: `6b: constrain isOld0 · (isOld0 − 1) = 0 // isOld0 biner`). Jumlah constraint di Bab III/IV (bila disebut) menjadi 20.499 pada d = 32, dan Δ tetap 534 per level. Celah tanpa constraint ini dapat diceritakan sebagai **temuan dan perbaikan** (varian lama dibuktikan rentan oleh tes), bukan keterbatasan yang tersisa.
 
-### Bila nanti Anda berubah pikiran
+### Kalimat usulan untuk Bab IV
 
-Cukup satu baris di `circuits/nonRevocation.circom` (lihat isi `circuits/test/nonRevocationDiperbaiki.circom` baris yang diberi tanda "SATU-SATUNYA PERBEDAAN"), lalu `npm run circuit:compile`. Fase 2 dan seterusnya menyesuaikan otomatis. Sirkuit utama **tidak** saya ubah tanpa persetujuan Anda.
+> Pengujian terhadap sirkuit yang mengikuti rancangan awal (Algoritma 3.1 tanpa pembatas) menemukan bahwa template `SMTVerifier` pada circomlib 2.0.5 tidak membatasi sinyal `isOld0` pada nilai 0 atau 1, sehingga pemegang kredensial yang telah dicabut dapat memilih `isOld0` non-biner dan memenuhi constraint non-inklusi (diperagakan pada tes fase 1). Penambahan satu constraint `isOld0 · (isOld0 − 1) = 0` menutup celah ini dengan tambahan satu constraint (20.499 pada d = 32) tanpa mengubah selisih 534 constraint per level; setelah perbaikan, serangan yang sama ditolak pada tingkat witness maupun pembuatan bukti.
+
+### Seberapa penting kebocoran lain: lintasan non-inklusi ke holder
+
+Perbaikan ini **tidak** menutup kebocoran terbatas yang berbeda: lintasan non-inklusi yang berujung di daun lain memuat `oldKey` daun itu (genesis atau C kredensial dicabut), dan itu terlihat oleh holder sah (diukur di fase 6, keputusan 6a). Itu tetap menjadi keterbatasan.
 
 ---
 
@@ -392,13 +403,13 @@ Per langkah:
 
 | Langkah | Yang perlu Anda lihat |
 |---|---|
-| 1 | Jumlah constraint, sinyal, dan input **dibaca langsung dari `.r1cs`**; tiga selisih dihitung di layar (`(11954 − 7682) / (16 − 8) = 534`) dan dicocokkan dengan `results/fase1-constraints.json` |
+| 1 | Jumlah constraint, sinyal, dan input **dibaca langsung dari `.r1cs`**; tiga selisih dihitung di layar (`(11955 − 7683) / (16 − 8) = 534`) dan dicocokkan dengan `results/fase1-constraints.json` |
 | 2 | Tiga aturan dengan nilainya; tabel **naik ke akar** (tingkat, bit kunci, sibling, hasil); `w[1], w[2], w[3]` = `C, root, ctx`; `root′` dan `ctx × ctx` hitungan JavaScript **ditemukan di witness** milik `.wasm`; `wtns.check` |
 | 3 | Hanya aturan 1 yang `✘`; baris galat menunjuk `nonRevocation.circom:60` |
 | 4 | Aturan 1 `✘` karena `C′` dihitung dari `s` milik sendiri, sedangkan `C` publik milik orang lain |
 | 5 | Hanya aturan 2 yang `✘`; galat menelusuri tiga bingkai sampai `smtverifier.circom:134` |
 | 6 | `smt.find(C).found = true`, galat pohon, pemalsuan A gagal di root′, pemalsuan B lolos root′ tetapi gagal di `keysOk` (`smtverifier.circom:128`) |
-| 7 | `t` dihitung dari dua hash daun; `(1 − t) × palsu = asli`; `st_iold + st_i0 = 1`; sirkuit utama menerima dan `wtns.check` true; varian gagal di `nonRevocationDiperbaiki.circom:41` |
+| 7 | `t` dihitung dari dua hash daun; `(1 − t) × palsu = asli`; `st_iold + st_i0 = 1`; varian Algoritma 3.1 menerima dan `wtns.check` true; sirkuit utama gagal di `nonRevocation.circom:86` |
 | Ringkasan | ✅ bila hasil sesuai harapan **dan** replika sama dengan sirkuit |
 
 Pilihan tampilan: `RINGKAS=1 npm run fase1` memendekkan bilangan panjang, `PENUH=1 npm run fase1` mencetak sel tabel tanpa dipendekkan. Nilai `s` dan `h` **tidak pernah dicetak**. Angka acak (C, root, ctx, `isOld0` penyerang) berbeda setiap kali.
@@ -412,9 +423,9 @@ Pilihan tampilan: `RINGKAS=1 npm run fase1` memendekkan bilangan panjang, `PENUH
       ✔ F4 (3 tes)
     kedalaman d = 32
       ✔ … (7 tes)
-    Keputusan 1c: serangan isOld0 non-biner pada SMTVerifier circomlib
-      ✔ SIRKUIT UTAMA …: kredensial dicabut LOLOS seluruh constraint → celah TERBUKTI …
-      ✔ VARIAN DIPERBAIKI …: serangan yang sama ditolak
+    Perbaikan isOld0: serangan isOld0 non-biner pada SMTVerifier circomlib
+      ✔ VARIAN ALGORITMA 3.1 …: kredensial dicabut LOLOS seluruh constraint → celah TERBUKTI
+      ✔ SIRKUIT UTAMA …: serangan yang sama ditolak
 
   16 passing
 ```
@@ -428,7 +439,7 @@ Pilihan tampilan: `RINGKAS=1 npm run fase1` memendekkan bilangan panjang, `PENUH
 3. Apa arti `===` dan `<==` di Circom? *(bagian 3)*
 4. Mengapa `ctxSquared <== ctx * ctx` ada, dan mengapa Circomspect memberi peringatan tentangnya? *(bagian 3 dan 7)*
 5. Mengapa jumlah constraint naik **linear** (534 per level), bukan eksponensial? Apa hubungannya dengan H1? *(bagian 7)*
-6. Apa itu celah `isOld0`, mengapa pemalsuan sederhana ditolak tetapi `isOld0` non-biner lolos, dan apa yang Anda putuskan tentangnya? *(bagian 8)*
+6. Apa itu celah `isOld0`, mengapa pemalsuan sederhana ditolak tetapi `isOld0` non-biner lolos pada varian lama, dan mengapa Anda memutuskan menambah constraint? *(bagian 8)*
 7. Mengapa Circomspect tidak menemukan celah `isOld0`? *(bagian 7)*
 
 Bila sudah paham, katakan **lanjut ke fase 2**. Fase 2 membuat kunci Groth16 (trusted setup) agar sirkuit ini menghasilkan **bukti sungguhan** dan kontrak Verifier.
@@ -444,4 +455,4 @@ Bila sudah paham, katakan **lanjut ke fase 2**. Fase 2 membuat kunci Groth16 (tr
 | `Cannot find module '…/build/circuits/…'` | Hasil kompilasi belum ada | `git pull`, atau `npm run circuit:compile` |
 | `circomspect tidak ditemukan` | Belum dipasang | `cargo install circomspect --version 0.9.0` |
 | Kompilasi Rust sangat lama | Normal, ±45 menit | Tunggu; tidak perlu bila hanya menjalankan tes |
-| Jumlah constraint 20.499, bukan 20.498 | Memakai sirkuit dengan constraint `isOld0` | Pastikan `circuits/nonRevocation.circom` tidak berisi `isOld0 * (isOld0 - 1)` |
+| Jumlah constraint 20.498, bukan 20.499 | Memakai sirkuit lama tanpa constraint `isOld0` | Pastikan `circuits/nonRevocation.circom` berisi `isOld0 * (isOld0 - 1) === 0`, lalu `npm run circuit:compile` |

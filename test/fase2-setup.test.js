@@ -11,8 +11,8 @@
  * Ditambah: bukti kedalaman 8 tidak berlaku untuk kunci kedalaman 32, dan rahasia s yang salah
  * tidak dapat menghasilkan bukti (F7).
  *
- * Ada satu kelompok tes TAMBAHAN di luar Bab III (keputusan 1c): serangan isOld0 pada tingkat
- * BUKTI sungguhan. Kelompok itu ditandai jelas dan dapat dihapus tanpa memengaruhi tes lain.
+ * Ada satu kelompok tes TAMBAHAN di luar Bab III (keputusan 2d): serangan isOld0 pada tingkat
+ * BUKTI sungguhan. Sejak perbaikan isOld0, sirkuit utama menolak serangan itu: bukti tidak dapat dibuat. Kelompok itu ditandai jelas dan dapat dihapus tanpa memengaruhi tes lain.
  *
  * Jalankan:  npm run test:fase2   (kunci hasil setup sudah ada di build/keys/)
  */
@@ -168,14 +168,19 @@ describe("FASE 2 — Trusted setup Groth16", function () { // kelompok tes terbe
     expect(galat).to.not.equal(null); // tidak ada bukti yang dihasilkan
   });
 
-  describe("TAMBAHAN di luar Bab III (keputusan 1c): serangan isOld0 pada tingkat bukti", function () { // dapat dihapus tanpa memengaruhi tes lain
-    it("sirkuit utama: kredensial yang SUDAH DICABUT dapat menghasilkan bukti yang diterima verifier (celah 1c)", async function () { // celah terbukti pada bukti sungguhan
+  describe("TAMBAHAN di luar Bab III (keputusan 2d): serangan isOld0 pada tingkat bukti", function () { // dapat dihapus tanpa memengaruhi tes lain
+    it("sirkuit utama (dengan constraint isOld0 biner): kredensial yang SUDAH DICABUT tidak dapat menghasilkan bukti", async function () { // serangan gagal pada pembuatan bukti sungguhan
       const tree = await RevocationTree.create(8); // pohon d = 8
       const cred = await makeRevokedCredential(tree); // kredensial ini SUDAH DICABUT
       const session = await makeSession(); // sesi baru
-      const input = await makeIsOld0AttackInput(tree, cred, session.ctx); // input serangan isOld0
-      const { proof, publicSignals } = await generateProof(8, input); // bukti Groth16 dari witness serangan
-      expect(await verifyProofOffChain(8, proof, publicSignals)).to.equal(true); // bukti diterima: celah terbukti pada tingkat bukti
+      const input = await makeIsOld0AttackInput(tree, cred, session.ctx); // input serangan isOld0 (isOld0 bukan 0 atau 1)
+      let galat = null; // galat yang ditangkap
+      try { // coba buat bukti dari witness serangan
+        await generateProof(8, input); // witness melanggar constraint isOld0 biner
+      } catch (e) { // galat berarti bukti tidak dapat dibuat
+        galat = e; // simpan galat
+      }
+      expect(galat, "bukti serangan seharusnya tidak dapat dibuat").to.not.equal(null); // tidak ada bukti yang dihasilkan
     });
   });
 });

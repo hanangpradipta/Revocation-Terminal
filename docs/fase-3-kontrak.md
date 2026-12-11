@@ -208,7 +208,7 @@ Gas **eksekusi** deterministik. Gas **total** berbeda sampai belasan unit antar-
 
 | Operasi lain | Gas |
 |---|---|
-| Deploy `Groth16Verifier_d32` | 390.209 (kode 1.560 byte) |
+| Deploy `Groth16Verifier_d32` | 390.437 (kode 1.561 byte) |
 | Deploy `RevocationRegistry` | 339.837 (kode 1.320 byte) |
 | `check()` lewat `estimateGas` | ±235.980 (tidak dibayar siapa pun karena `eth_call`) |
 
@@ -223,7 +223,7 @@ Gas **eksekusi** deterministik. Gas **total** berbeda sampai belasan unit antar-
 | `updateRoot` menerima **nilai apa pun** dari issuer; kontrak tidak memeriksa bahwa root berasal dari pohon yang sah | **Diasumsikan**: issuer dipercaya mengelola pohonnya |
 | Pencabutan baru berlaku di verifier paling lama **2 epoch** (bukti lama masih lolos di e−1) | **Terbukti** oleh tes dan peragaan langkah 6; konsekuensi W = 2 |
 | `check()` bergantung pada Verifier satu kedalaman (d = 32) | Benchmark kedalaman lain men-deploy Registry terpisah (fase 7) |
-| Celah `isOld0` (keputusan 1c) | Kini dapat diuji dengan syarat root terdaftar di Registry (fase 4–6); eksploitabilitas di sistem utuh **belum dianalisis** |
+| Celah `isOld0` | Sudah diperbaiki di sirkuit utama (constraint biner); serangan dengan root terdaftar diuji di fase 4 (keputusan 4d) dan ditolak sirkuit |
 | Gas dari Hardhat lokal | Sepolia dapat berbeda (fase 8) |
 
 **Catatan teknis ethers.** `ethers` menyimpan permintaan baca yang identik selama 250 ms. Setelah transaksi yang cepat, pembacaan storage atau `eth_call` yang sama dapat mengembalikan hasil **basi**. Tes dan peragaan memakai `cacheTimeout: -1` untuk mematikan cache itu. Peragaan awal fase ini sempat menampilkan "epoch 3" setelah dua transaksi tambahan karena hal ini.

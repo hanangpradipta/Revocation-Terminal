@@ -2,7 +2,7 @@
 
 > **Ringkas:** Groth16 membutuhkan sepasang "kunci" khusus untuk setiap sirkuit: *proving key* (dipakai holder membuat bukti) dan *verification key* (dipakai verifier memeriksa bukti). Fase ini membuat kunci untuk keempat kedalaman pohon, mengekspor kontrak Verifier Solidity, lalu **membuat dan memverifikasi bukti sungguhan**, off-chain maupun di EVM lokal.
 > **Hasil:** 4 set kunci terverifikasi (`ZKey Ok!`); **36 tes lolos** (total 68 dengan fase 0 dan 1); peragaan `npm run fase2`.
-> **Temuan baru:** celah `isOld0` (keputusan 1c) ternyata lolos sampai **bukti Groth16 sungguhan**, termasuk pada kontrak Verifier (bagian 8). Ini uji TAMBAHAN di luar Bab III dan **sudah disetujui Anda**.
+> **Temuan:** celah `isOld0` sudah diperbaiki di sirkuit utama (constraint biner); serangan itu kini tidak dapat menghasilkan bukti Groth16 sama sekali (bagian 8). Ini uji TAMBAHAN di luar Bab III dan **sudah disetujui Anda**.
 > **Belum ada di fase ini:** kontrak `RevocationRegistry` (fase 3), issuer/holder/verifier sebagai aplikasi (fase 4), benchmark resmi (fase 7).
 
 ---
@@ -229,7 +229,7 @@ Replika ini **bukan** bagian sistem; ia hanya alat peragaan. Kebenarannya diuji 
 | 5 | 137 | Mengubah `C`, `root`, atau `ctx` |
 | 6 | 149 | Bukti d = 8 dengan kunci d = 32 |
 | 7 | 161 | `s` salah (uji F7) |
-| 8 | 170 | **TAMBAHAN**: serangan `isOld0` pada bukti sungguhan |
+| 8 | 170 | **TAMBAHAN**: serangan `isOld0` pada pembuatan bukti sungguhan (kini ditolak) |
 
 ---
 
@@ -239,16 +239,16 @@ Replika ini **bukan** bagian sistem; ia hanya alat peragaan. Kebenarannya diuji 
 
 | d | Proving key | Verification key | `Verifier.sol` | `zkey verify` | sha256 zkey (12 awal) |
 |---|---|---|---|---|---|
-| 8 | 3.383.854 B | 3.284 B | 8.116 B | OK | `4e41c5103984` |
-| 16 | 5.457.264 B | 3.291 B | 8.125 B | OK | `4c92d3964bf4` |
-| 24 | 7.006.384 B | 3.289 B | 8.123 B | OK | `8b8a2855ff5c` |
-| 32 | 9.604.080 B | 3.289 B | 8.123 B | OK | `935ae4d10ddd` |
+| 8 | 3.383.986 B | 3.289 B | 8.121 B | OK | `021279bff7f0` |
+| 16 | 5.457.396 B | 3.287 B | 8.121 B | OK | `aafaaa24c39a` |
+| 24 | 7.006.516 B | 3.290 B | 8.124 B | OK | `2d44b3961689` |
+| 32 | 9.604.212 B | 3.294 B | 8.128 B | OK | `623b865f0515` |
 
 Ukuran verification key hampir sama di semua kedalaman karena hanya bergantung pada jumlah public input (3), bukan ukuran sirkuit.
 
 > **Angka dari peragaan bukan data Bab IV.** Pada peragaan di lingkungan pengembangan: pembuatan bukti d = 32 ±1,8 detik, bukti ±725 byte (JSON), perkiraan gas panggilan `verifyProof` ±229 ribu. Itu hanya gambaran. Data resmi diukur di fase 7 (laptop uji) dan fase 3 (gas Registry), lalu disimpan di `results/`.
 
-> **Sirkuit lama vs baru.** Kunci di repositori lama (`Revocation-Blockchain.V1`) dibuat dari sirkuit dengan constraint `isOld0` (20.499 constraint) dan **tidak cocok** dengan sirkuit ini (20.498). Karena itu kunci dibuat ulang di sini.
+> **Sirkuit lama vs baru.** Kunci di repositori lama (`Revocation-Blockchain.V1`) dibuat dari sirkuit dengan constraint `isOld0` (20.499 constraint). Sirkuit ini juga memuat constraint itu; kunci tetap dibuat ulang di sini dari R1CS terbaru (20.499).
 
 ### Tes (36 lolos)
 
@@ -265,52 +265,39 @@ Ukuran verification key hampir sama di semua kedalaman karena hanya bergantung p
 | Kontrak di EVM lokal menerima bukti sah, menolak public input yang diubah | ✔ | Kontrak bekerja dengan bukti sungguhan |
 | Bukti d = 8 ditolak oleh vkey d = 32 | — | Kunci tidak tertukar |
 | F7: `s` salah → bukti tidak dapat dibuat | — | Bab III uji F7 pada tingkat bukti |
-| **TAMBAHAN**: serangan `isOld0` menghasilkan bukti yang diterima | — | Keputusan 1c (bagian 8) |
+| **TAMBAHAN**: serangan `isOld0` tidak dapat menghasilkan bukti | — | Keputusan 2d (bagian 8) |
 
 Hitungan: 1 + 4 × 8 + 1 + 1 + 1 = **36**.
 
 ---
 
-## 8. Temuan: celah `isOld0` lolos sampai bukti sungguhan
+## 8. Serangan `isOld0` pada pembuatan bukti sungguhan (setelah perbaikan)
 
 ### Apa yang terjadi
 
-Pada fase 1, serangan `isOld0` terbukti lolos pada tingkat **witness** (seluruh constraint terpenuhi). Fase 2 memberi kunci Groth16, sehingga untuk pertama kali dapat diuji pada tingkat **bukti**. Hasilnya (tes TAMBAHAN dan langkah 8 peragaan, d = 8):
+Pada fase 1, serangan `isOld0` terbukti lolos pada tingkat **witness** untuk varian Algoritma 3.1 tanpa constraint. Sirkuit utama sekarang memuat constraint `isOld0 * (isOld0 - 1) === 0`, jadi serangan yang sama **tidak dapat menghasilkan witness**, sehingga tidak ada bukti Groth16 yang dapat dibuat. Hasilnya (tes TAMBAHAN dan langkah 8 peragaan, d = 8):
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Bukti untuk kredensial yang **sudah dicabut** dapat dibuat | Ya |
-| Verifikasi off-chain (`groth16.verify`) | **Diterima** |
-| Verifikasi oleh kontrak `Groth16Verifier_d8` di EVM lokal | **Diterima** |
-
-Penyebabnya sama dengan fase 1: sirkuit utama mengikuti Algoritma 3.1 persis dan tidak membatasi `isOld0` pada 0 atau 1 (keputusan 1c).
+| Witness serangan (isOld0 non-biner) dihitung | **Galat**: `Assert Failed ... line: 86` (`nonRevocation.circom:86`) |
+| `groth16.prove` dijalankan | Tidak (tahap tidak tercapai) |
+| Bukti untuk kredensial yang sudah dicabut | **Tidak ada** |
 
 ### Yang sudah dan belum terbukti
 
 | Hal | Status |
 |---|---|
-| Bukti sungguhan dari witness serangan diterima verifier dan kontrak | **Terbukti** (fase 2) |
-| Penyerang perlu `s`, `credId`, dan siblings jalur `C` | Ya |
-| Layanan issuer memberi siblings untuk kredensial dicabut | Tidak (keputusan 1b) |
-| Seberapa mudah penyerang mendapat siblings dari sumber lain | **Belum dianalisis** |
-| Root yang dipakai harus terdaftar di Registry (fase 3) | Belum diuji karena Registry belum ada |
+| Penyerang yang memegang `s`, `credId`, dan siblings jalur `C` tidak dapat membuat bukti | **Terbukti** (fase 2, dan pada sistem utuh di fase 4) |
+| Bukti dari varian lama (tanpa constraint) diterima verifier dan kontrak | Terbukti sebelum perbaikan (keputusan 2d semula); kini tidak dapat diulang karena kunci sirkuit utama menolak witness itu |
+| Layanan issuer memberi siblings untuk kredensial dicabut | Tidak (keputusan 1b), tetapi kini tidak lagi menjadi satu-satunya penghalang |
 
-Jadi celah kini terbukti sampai tingkat bukti dan kontrak Verifier, tetapi eksploitabilitas di sistem utuh tetap belum diukur.
+### Keputusan 2d (disetujui peneliti)
 
-### Keputusan yang diminta dari Anda (keputusan 2d)
+Tes TAMBAHAN ini melampaui Bab III. Setelah perbaikan, tes ini membuktikan bahwa F4 terjamin oleh sirkuit pada tingkat pembuatan bukti. Menghapusnya cukup menghilangkan blok `describe("TAMBAHAN …")` di `test/fase2-setup.test.js` dan langkah 8 di `scripts/fase2-peragaan.js`.
 
-Tes TAMBAHAN ini melampaui Bab III. Pilihan:
+### Kalimat usulan untuk Bab IV
 
-| Pilihan | Dampak |
-|---|---|
-| A. Pertahankan sebagai uji tambahan berlabel (saran saya) | Bab IV dapat menulis keterbatasan dengan bukti pada tingkat bukti, tidak hanya witness |
-| B. Hapus kelompok tes dan langkah 8 peragaan | Celah tetap tercatat dari fase 1, tetapi tidak ada bukti pada tingkat bukti |
-
-Menghapusnya cukup menghilangkan blok `describe("TAMBAHAN …")` di `test/fase2-setup.test.js` dan langkah 8 di `scripts/fase2-peragaan.js`.
-
-### Kalimat usulan untuk Bab IV (Keterbatasan), versi diperbarui
-
-> Sirkuit mengikuti Algoritma 3.1 apa adanya dan tidak membatasi sinyal `isOld0` pada nilai 0 atau 1. Pengujian menunjukkan bahwa pemegang kredensial yang sudah dicabut dapat menyusun witness yang memenuhi seluruh constraint dan menghasilkan bukti Groth16 yang diterima oleh verifier off-chain maupun kontrak Verifier. Eksploitabilitas pada sistem lengkap bergantung pada kemampuan penyerang memperoleh siblings jalur kredensialnya, yang tidak disediakan oleh layanan issuer dan belum dianalisis lebih jauh. Perbaikannya berupa satu constraint tambahan, `isOld0 · (isOld0 − 1) = 0`.
+> Setelah penambahan constraint `isOld0 · (isOld0 − 1) = 0` pada sirkuit non-revocation, witness serangan isOld0 non-biner melanggar constraint dan pembangkit witness menghentikan proses, sehingga bukti Groth16 tidak dapat dibuat untuk kredensial yang sudah dicabut, walaupun penyerang memegang rahasia dan siblings jalur kredensial itu.
 
 ---
 
@@ -382,8 +369,8 @@ Angka acak, waktu, ukuran, dan gas berbeda setiap kali dan di setiap komputer; j
     ✔ bukti kedalaman 8 tidak berlaku untuk verification key kedalaman 32
     ✔ F7: rahasia s yang salah tidak dapat menghasilkan bukti
     kedalaman d = 8   (8 tes) … d = 16, d = 24, d = 32 (masing-masing 8 tes)
-    TAMBAHAN di luar Bab III (keputusan 1c): serangan isOld0 pada tingkat bukti
-      ✔ sirkuit utama: kredensial yang SUDAH DICABUT dapat menghasilkan bukti yang diterima verifier (celah 1c)
+    TAMBAHAN di luar Bab III (keputusan 2d): serangan isOld0 pada tingkat bukti
+      ✔ sirkuit utama: kredensial yang SUDAH DICABUT tidak dapat menghasilkan bukti
 
   36 passing
 ```

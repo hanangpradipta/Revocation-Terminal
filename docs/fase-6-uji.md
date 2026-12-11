@@ -183,7 +183,7 @@ Ini **tidak membatalkan P1–P5** (kriteria itu tidak mencakup holder sah). Disa
 2. **H3 dan skor P bergantung pada definisi** (F1–F9 untuk H3; F10 terpisah). Cocokkan dengan teks Bab III.
 3. **P4 memakai acak** (`Math.random`) pada jumlah presentasi; hasil tidak ber-seed.
 4. **Satu eksekusi per skenario.** F1–F10 dan P1–P5 adalah uji penerimaan (lolos/gagal), bukan pengukuran statistik; tidak ada interval kepercayaan.
-5. **Celah `isOld0` (1c)** tidak diuji ulang di fase ini; ia dibuktikan di fase 2 dan 4 dan dicatat sebagai keterbatasan.
+5. **Serangan `isOld0`** tidak diuji ulang di fase ini; celahnya dibuktikan pada varian lama di fase 1 dan ditolak sirkuit utama di fase 2 dan 4. F4 pada fase ini diuji dengan holder jujur (bukti tidak dapat dibangkitkan).
 6. **Pesan galat dari pustaka circom** (`ERROR: Error in template NonRevocation_300 line: 60`) tercetak di terminal pada F7 dan P1; itu bukti nyata constraint gagal, bukan galat tes.
 7. **Data sintetis dan hasil di-commit.** Berkas `results/fase6-*.json` berisi `generatedAt` sehingga berubah setiap tes dijalankan; commit hanya bila hasilnya memang dimaksudkan sebagai data Bab IV.
 

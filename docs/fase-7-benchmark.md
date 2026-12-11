@@ -74,7 +74,7 @@ Peneliti mencocokkan dengan naskah Bab III: Tabel 3.10 menyebut "median waktu pe
 1. **Lingkungan:** CPU, versi, commit, kolom manual "BELUM DIISI".
 2. **Statistik dengan tangan:** data `[10,12,11,13,40]` → median 12, IQR 2, pagar Tukey [8, 16], pencilan 40.
 3. **Seri d = 8:** 5 bukti sungguhan; waktu witness, bukti, verifikasi per run.
-4. **Kedalaman 8/16/24/32:** constraint 7.682 / 11.954 / 16.226 / 20.498, selisih **534 per level** pada ketiga langkah.
+4. **Kedalaman 8/16/24/32:** constraint 7.683 / 11.955 / 16.227 / 20.499, selisih **534 per level** pada ketiga langkah.
 5. **Issuer:** pohon 1.000 ijazah, 10% dicabut, bangun ulang → root sama; layanan `/path`.
 6. **Gas:** `updateRoot` konstan (eksekusi 17.376 untuk n = 1, 10, 50) versus status eksplisit yang tumbuh (22.751 → 223.685 → 1.116.725).
 
@@ -109,16 +109,16 @@ Peneliti mencocokkan dengan naskah Bab III: Tabel 3.10 menyebut "median waktu pe
 
 ### Tes (18 lolos): `npm run test:fase7`
 
-Statistik dari contoh tangan, kolom manual E0, seri d = 8 (7.682 constraint, calldata 256 + 96 byte, bukti sah), pohon dan layanan, gas (konstan terhadap n, pertama > tunak, pembanding tumbuh, determinisme, analitik). Tes menulis ke memori, bukan `results/`.
+Statistik dari contoh tangan, kolom manual E0, seri d = 8 (7.683 constraint, calldata 256 + 96 byte, bukti sah), pohon dan layanan, gas (konstan terhadap n, pertama > tunak, pembanding tumbuh, determinisme, analitik). Tes menulis ke memori, bukan `results/`.
 
 ### Gambaran dari mesin cloud (BUKAN data Bab IV)
 
 | d | constraint | median bukti | RAM puncak |
 |---|---|---|---|
-| 8 | 7.682 | ≈ 340 ms | ≈ 379 MB |
-| 16 | 11.954 | ≈ 540 ms | ≈ 384 MB |
+| 8 | 7.683 | ≈ 340 ms | ≈ 379 MB |
+| 16 | 11.955 | ≈ 540 ms | ≈ 384 MB |
 
-Gas (deterministik, jadi angka ini berlaku): deploy Verifier 390.209 (d = 32) dan Registry 339.837; `updateRoot` eksekusi 48.776 (pertama), 34.476 (root berubah), 17.376 (tunak); `check()` `estimateGas` 235.979; `verifyProof` sebagai transaksi 226.142.
+Gas (deterministik, jadi angka ini berlaku): deploy Verifier 390.437 (d = 32) dan Registry 339.837; `updateRoot` eksekusi 48.776 (pertama), 34.476 (root berubah), 17.376 (tunak); `check()` `estimateGas` 235.979; `verifyProof` sebagai transaksi 226.142.
 
 ---
 

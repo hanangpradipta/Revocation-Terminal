@@ -11,8 +11,8 @@
  *   3. Membaca jumlah constraint N(d) dan menghitung selisih per level
  *      Δk = (N(d_k+1) − N(d_k)) / (d_k+1 − d_k)   (Persamaan 3.5).
  *   4. Menyimpan hasilnya ke results/fase1-constraints.json.
- *   5. Mengompilasi juga varian uji "diperbaiki" (d = 8): sirkuit yang sama ditambah satu constraint isOld0,
- *      hanya sebagai PEMBANDING di tes serangan isOld0.
+ *   5. Mengompilasi juga varian uji "Algoritma 3.1" (d = 8): sirkuit lama TANPA constraint isOld0,
+ *      hanya sebagai PEMBANDING yang membuktikan celah isOld0 di tes (sirkuit utama sudah menutupnya).
  *
  * Butuh program `circom` 2.2.2 terpasang (lihat docs/fase-1-sirkuit.md bagian 6).
  * Hasil kompilasi sudah tersedia di build/circuits/, jadi skrip ini TIDAK wajib dijalankan.
@@ -97,9 +97,9 @@ async function main() { // fungsi utama: kompilasi semua kedalaman
   // Pertumbuhan linear bila Δ1 = Δ2 = Δ3 (kriteria H1, Tabel 3.10).
   const linear = deltas.every((d) => d.deltaPerLevel === deltas[0].deltaPerLevel); // linear bila ketiga selisih sama persis
 
-  // Langkah 5: varian uji "diperbaiki" sebagai pembanding peragaan serangan isOld0.
-  console.log(`=== Kompilasi varian uji diperbaiki (d = 8) ===`); // tampilkan kemajuan
-  runCircom(path.join(ROOT, "circuits", "test", "nonRevocationDiperbaiki.circom"), path.join(ROOT, "build", "circuits", "test")); // kompilasi varian uji (hanya untuk pembanding tes)
+  // Langkah 5: varian uji Algoritma 3.1 (tanpa constraint isOld0) sebagai pembanding peragaan serangan isOld0.
+  console.log(`=== Kompilasi varian uji Algoritma 3.1 tanpa constraint isOld0 (d = 8) ===`); // tampilkan kemajuan
+  runCircom(path.join(ROOT, "circuits", "test", "nonRevocationAlgoritma31.circom"), path.join(ROOT, "build", "circuits", "test")); // kompilasi varian uji (hanya untuk pembanding tes)
 
   // Langkah 4: simpan hasil.
   const result = { compiler: circomVersion, generatedAt: new Date().toISOString(), rows, deltas, linear }; // susun hasil lengkap

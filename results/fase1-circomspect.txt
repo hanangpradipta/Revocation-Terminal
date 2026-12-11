@@ -1,37 +1,45 @@
 circomspect: analyzing template 'NonRevocation'
 note: Field element arithmetic could overflow, which may produce unexpected results.
-   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:71:34
+   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:72:34
    │
-71 │     for (var i = 0; i < nLevels; i++) {
+72 │     for (var i = 0; i < nLevels; i++) {
    │                                  ^^^ Field element arithmetic here.
    │
    = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#field-element-arithmetic.
 
 note: Field element arithmetic could overflow, which may produce unexpected results.
-   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:86:20
+   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:86:5
    │
-86 │     ctxSquared <== ctx * ctx;
+86 │     isOld0 * (isOld0 - 1) === 0;           // isOld0 biner: akar persamaan hanya 0 dan 1
+   │     ^^^^^^^^^^^^^^^^^^^^^ Field element arithmetic here.
+   │
+   = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#field-element-arithmetic.
+
+note: Field element arithmetic could overflow, which may produce unexpected results.
+   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:94:20
+   │
+94 │     ctxSquared <== ctx * ctx;
    │                    ^^^^^^^^^ Field element arithmetic here.
    │
    = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#field-element-arithmetic.
 
 note: Comparisons with field elements greater than `p/2` may produce unexpected results.
-   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:71:21
+   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:72:21
    │
-71 │     for (var i = 0; i < nLevels; i++) {
+72 │     for (var i = 0; i < nLevels; i++) {
    │                     ^^^^^^^^^^^ Field element comparison here.
    │
    = Field elements are always normalized to the interval `(-p/2, p/2]` before they are compared.
    = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#field-element-comparison.
 
 warning: Intermediate signals should typically occur in at least two separate constraints.
-   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:85:5
+   ┌─ /home/user/revocation-terminal/circuits/nonRevocation.circom:93:5
    │
-85 │     signal ctxSquared;
+93 │     signal ctxSquared;
    │     ^^^^^^^^^^^^^^^^^ The intermediate signal `ctxSquared` is declared here.
-86 │     ctxSquared <== ctx * ctx;
+94 │     ctxSquared <== ctx * ctx;
    │     ------------------------ The intermediate signal `ctxSquared` is constrained here.
    │
    = For more details, see https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md#under-constrained-signal.
 
-circomspect: 4 issues found.
+circomspect: 5 issues found.

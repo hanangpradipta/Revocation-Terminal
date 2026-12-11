@@ -4,7 +4,7 @@
  * Groth16 membutuhkan trusted setup dua fase (Bab III 3.3.6). Fase 1 tidak dibuat sendiri,
  * melainkan memakai berkas publik powersOfTau28_hez_final_16.ptau yang dirujuk dokumentasi
  * snarkjs (hasil seremoni Hermez dengan banyak kontribusi dan satu random beacon).
- * Ukuran 2^16 cukup untuk sirkuit hingga ±65 ribu constraint; sirkuit d = 32 berisi 20.498.
+ * Ukuran 2^16 cukup untuk sirkuit hingga ±65 ribu constraint; sirkuit d = 32 berisi 20.499.
  *
  * Yang dilakukan:
  *   1. Mengunduh berkas (±72 MB) ke build/ptau/ bila belum ada.

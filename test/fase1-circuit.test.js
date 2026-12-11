@@ -10,9 +10,10 @@
  *                        bila ada constraint "===" yang dilanggar.
  *   - wtns.check       : memeriksa SEMUA constraint R1CS terhadap witness.
  *
- * KEPUTUSAN 1c: sirkuit utama mengikuti Algoritma 3.1 persis (tanpa constraint isOld0).
- * Dua tes terakhir membuktikan konsekuensinya: serangan isOld0 BERHASIL pada sirkuit
- * utama (celah dicatat sebagai keterbatasan) dan GAGAL pada varian uji yang diperbaiki.
+ * PERBAIKAN isOld0 (menggantikan keputusan 1c semula): sirkuit utama kini memuat constraint
+ * isOld0 * (isOld0 - 1) === 0. Dua tes terakhir membuktikan keduanya: serangan isOld0
+ * BERHASIL pada varian uji Algoritma 3.1 (tanpa constraint; celah nyata) dan DITOLAK
+ * pada sirkuit utama (F4 terjamin oleh sirkuit, bukan hanya oleh protokol).
  *
  * Jalankan:  npm run test:fase1   (hasil kompilasi sudah ada di build/circuits/)
  */
@@ -38,10 +39,10 @@ const { // pembantu tes
   ISSUER_1, // alamat issuer contoh
 } = require("./helpers/fixtures"); // semua diambil dari test/helpers/fixtures.js
 
-/** Path varian uji "diperbaiki" (sirkuit utama + constraint isOld0 biner), kedalaman 8. */
-const DIPERBAIKI = { // lokasi berkas varian uji diperbaiki
-  wasm: path.join(ROOT, "build", "circuits", "test", "nonRevocationDiperbaiki_js", "nonRevocationDiperbaiki.wasm"), // pembangkit witness varian uji
-  r1cs: path.join(ROOT, "build", "circuits", "test", "nonRevocationDiperbaiki.r1cs"), // constraint varian uji
+/** Path varian uji Algoritma 3.1 (sirkuit lama TANPA constraint isOld0), kedalaman 8. */
+const ALGORITMA31 = { // lokasi berkas varian uji tanpa constraint isOld0
+  wasm: path.join(ROOT, "build", "circuits", "test", "nonRevocationAlgoritma31_js", "nonRevocationAlgoritma31.wasm"), // pembangkit witness varian uji
+  r1cs: path.join(ROOT, "build", "circuits", "test", "nonRevocationAlgoritma31.r1cs"), // constraint varian uji
 };
 
 /**
@@ -145,7 +146,7 @@ describe("FASE 1 — Sirkuit NonRevocation(d)", function () { // kelompok tes te
     });
   }
 
-  describe("Keputusan 1c: serangan isOld0 non-biner pada SMTVerifier circomlib", function () { // kelompok tes keputusan 1c (celah isOld0)
+  describe("Perbaikan isOld0: serangan isOld0 non-biner pada SMTVerifier circomlib", function () { // kelompok tes keputusan 1c (celah isOld0)
     /**
      * Menyusun input SERANGAN untuk kredensial yang SUDAH DICABUT.
      *
@@ -181,15 +182,15 @@ describe("FASE 1 — Sirkuit NonRevocation(d)", function () { // kelompok tes te
       session = await makeSession(); // sesi baru
     });
 
-    it("SIRKUIT UTAMA (Algoritma 3.1 persis): kredensial dicabut LOLOS seluruh constraint → celah TERBUKTI, dicatat sebagai keterbatasan", async function () { // tes 15: sirkuit utama dapat ditipu (celah terbukti)
+    it("VARIAN ALGORITMA 3.1 (tanpa constraint isOld0): kredensial dicabut LOLOS seluruh constraint → celah TERBUKTI", async function () { // tes 15: varian tanpa constraint dapat ditipu (celah terbukti)
       const input = await buildAttackInput(tree, cred, session.ctx); // input serangan
-      const wtns = await calculateWitness(8, input); // sirkuit utama TIDAK menolak
-      expect(await checkAllConstraints(circuitPaths(8).r1cs, wtns)).to.equal(true); // semua constraint terpenuhi: bukti palsu mungkin dibuat
+      const wtns = await calculateWitness(8, input, ALGORITMA31.wasm); // varian tanpa constraint TIDAK menolak
+      expect(await checkAllConstraints(ALGORITMA31.r1cs, wtns)).to.equal(true); // semua constraint terpenuhi: bukti palsu mungkin dibuat
     });
 
-    it("VARIAN DIPERBAIKI (+ isOld0 * (isOld0 - 1) === 0): serangan yang sama ditolak", async function () { // tes 16: varian diperbaiki menolak serangan yang sama
+    it("SIRKUIT UTAMA (+ isOld0 * (isOld0 - 1) === 0): serangan yang sama ditolak", async function () { // tes 16: sirkuit utama menolak serangan yang sama
       const input = await buildAttackInput(tree, cred, session.ctx); // input serangan yang sama
-      expect(await rejects(() => calculateWitness(8, input, DIPERBAIKI.wasm))).to.equal(true); // varian uji menolak
+      expect(await rejects(() => calculateWitness(8, input))).to.equal(true); // sirkuit utama menolak (constraint isOld0 biner dilanggar)
     });
   });
 });

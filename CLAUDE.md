@@ -17,7 +17,7 @@ Prototipe modul pencabutan kredensial digital pendidikan (Sparse Merkle Tree + G
 |---|---|---|
 | 1a | Daun genesis saat pohon dibuat (root pohon kosong = 0 ditolak kontrak) | Disetujui. Perlu 1 kalimat di Bab III 3.3.2 |
 | 1b | Layanan lintasan memakai C **dan** h = Poseidon(s) | Disetujui. Perlu 1 kalimat di 3.2.2 |
-| 1c | Constraint `isOld0 * (isOld0 - 1) === 0` | **Peneliti memilih TIDAK menambahkan** (ikuti Algoritma 3.1 persis). Jangan menambahkannya ke sirkuit utama tanpa persetujuan. Celahnya dibuktikan di tes dan dicatat sebagai keterbatasan Bab IV. Varian uji pembanding ada di `circuits/test/nonRevocationDiperbaiki.circom` |
+| 1c | Constraint `isOld0 * (isOld0 - 1) === 0` | **DITAMBAHKAN atas keputusan peneliti (2026-12-11), menggantikan keputusan semula (tidak menambahkan).** Sirkuit utama `circuits/nonRevocation.circom` memuat constraint itu (baris 86). Algoritma 3.1 perlu satu baris tambahan di naskah Bab III. Varian lama (Algoritma 3.1 persis, TANPA constraint) disimpan di `circuits/test/nonRevocationAlgoritma31.circom` hanya sebagai pembanding yang membuktikan celah di `test/fase1-circuit.test.js`. Jangan menghapus constraint ini dari sirkuit utama tanpa persetujuan |
 
 Keputusan fase 2 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
 
@@ -26,9 +26,9 @@ Keputusan fase 2 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus ta
 | 2a | Kunci proving (±25 MB, `build/keys/`) di-commit ke repositori; ptau (72 MB) tidak | Disetujui |
 | 2b | Hash R1CS dicatat di `results/fase2-setup.json` agar kunci basi terdeteksi | Disetujui |
 | 2c | Kontrak Verifier diuji di EVM lokal sejak fase 2 (Bab III menempatkannya di fase Registry) | Disetujui |
-| 2d | Uji TAMBAHAN: serangan isOld0 pada **bukti sungguhan** (celah 1c lolos sampai verifier off-chain dan kontrak Verifier) | Disetujui |
+| 2d | Uji TAMBAHAN: serangan isOld0 pada pembuatan **bukti sungguhan**. Setelah perbaikan 1c, sirkuit utama menolak witness serangan (bukti tidak dapat dibuat); sebelum perbaikan bukti itu diterima verifier off-chain dan kontrak Verifier | Disetujui |
 
-Jumlah constraint sirkuit utama: 7.682 / 11.954 / 16.226 / **20.498** (d = 8/16/24/32), selisih 534 per level. Versi lama (dengan constraint isOld0) 20.499; bila naskah masih menulis 20.499, ganti. Kunci di repositori lama tidak cocok dengan sirkuit ini; kunci fase 2 dibuat ulang dari R1CS 20.498.
+Jumlah constraint sirkuit utama: 7.683 / 11.955 / 16.227 / **20.499** (d = 8/16/24/32), selisih 534 per level (constraint isOld0 menambah tepat satu, konstan). Sebelum perbaikan 1c: 7.682 / 11.954 / 16.226 / 20.498; bila naskah masih menulis 20.498, ganti. Kunci proving, vkey, dan 4 kontrak Verifier **dibuat ulang** pada 2026-12-11 dari R1CS 20.499 (hash baru di `results/fase2-setup.json`); gas deploy Verifier d=32 jadi 390.437. **Hasil `npm run bench` pertama dari laptop peneliti (Windows tanpa WSL, kondisi ukur kosong, sirkuit 20.498) tidak berlaku: ulangi di WSL2 dengan variabel `BENCH_*` terisi.**
 
 Keputusan fase 3 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus tanpa memengaruhi desain):
 
@@ -43,7 +43,7 @@ Keputusan fase 4 yang **disetujui peneliti** (sudah diterapkan, dapat dihapus ta
 
 | No | Penambahan di luar Bab III | Status |
 |---|---|---|
-| 4d | Uji TAMBAHAN: serangan isOld0 pada sistem utuh dengan root yang **terdaftar di Registry** (bukti kredensial dicabut diterima verifier; siblings disimulasikan dari pohon issuer; kemudahan memperoleh siblings belum dianalisis) | Disetujui |
+| 4d | Uji TAMBAHAN: serangan isOld0 pada sistem utuh dengan root yang **terdaftar di Registry** (siblings disimulasikan dari pohon issuer = penyerang terkuat). Setelah perbaikan 1c, bukti tidak dapat dibuat, sehingga F4 terjamin oleh sirkuit; sebelum perbaikan bukti kredensial dicabut diterima verifier | Disetujui |
 | 4e | Uji awal tingkat aplikasi: verifikasi tanpa transaksi dan tanpa kontak issuer (P2, P5), log layanan tanpa C dan h (dasar P4), replay F5/F6; pengujian resmi tetap fase 6 | Disetujui |
 
 Usulan penyesuaian Excel `Rencana_Data_Percobaan_Paper_ZKP_Revocation.xlsx` tanpa mengubah Bab I–III ada di `docs/penyesuaian-rencana-data.md` (keputusan 4a–4c di sana, belum dijawab peneliti: tidak menambah `registerIssuer`, butir E10-09, benchmark E4 awal). Catatan: 4a–4c adalah usulan Excel, 4d–4e adalah penambahan uji fase 4.
@@ -79,9 +79,9 @@ Rekomendasi yang belum disetujui/dikerjakan:
 - Fase 6 (selesai, keputusan 6a): uji yang mengukur seberapa banyak yang dipelajari holder sah dari lintasannya sendiri.
 - Fase 1 dokumen bagian 8: tambahkan catatan ini di samping keputusan 1c, bila peneliti setuju.
 
-Eksploitabilitas celah isOld0 di sistem lengkap: penyerang butuh siblings jalur C, sedangkan layanan issuer tidak melayani kredensial dicabut (1b). Seberapa mudah mendapatkan siblings dari sumber lain **belum dianalisis**. Fase 2 membuktikan bahwa bukti Groth16 dari witness serangan diterima `groth16.verify` dan kontrak `Groth16Verifier_d8` (EVM lokal); syarat root terdaftar di Registry baru dapat diuji setelah fase 3.
+Celah isOld0 (diperbaiki): template SMTVerifier circomlib tidak membatasi isOld0 pada 0 atau 1; varian Algoritma 3.1 persis terbukti rentan (fase 1 dan, sebelum perbaikan, fase 2 dan 4d); sirkuit utama sekarang menolak serangan itu. Narasi Bab IV: temuan dan perbaikan, bukan keterbatasan tersisa (kalimat usulan di `docs/fase-1-sirkuit.md` bagian 8 dan `docs/fase-2-trusted-setup.md` bagian 8). Kebocoran C ke holder lewat lintasan non-inklusi (6a) tetap keterbatasan.
 
-Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revocation-terminal/beacon/20261130`), jadi keamanan setup asumtif; beacon tidak menambah keacakan. Usulan kalimat keterbatasan ada di `docs/fase-2-trusted-setup.md` bagian 8 dan 9.
+Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revocation-terminal/beacon/20261130`), jadi keamanan setup asumtif; beacon tidak menambah keacakan. Usulan kalimat keterbatasan ada di `docs/fase-2-trusted-setup.md` bagian 9.
 
 ## Status fase
 
@@ -126,4 +126,5 @@ Peneliti belajar sambil jalan dan sering meminta penjelasan ulang yang lebih sed
 3. 3.2.1 dan Tabel 3.5: atribut ijazah menjadi nama, nomor induk, program studi, **fakultas, nomor ijazah**, gelar, tanggal lulus (keputusan 6b), atau kembalikan data ke versi semula.
 4. 3.4: bila seri C (7a) dipakai, tambah kalimat bahwa klaim "jumlah pencabutan tidak memengaruhi waktu bukti" juga diperiksa pengukuran. 3.6.4: tulis bahwa kontrak status eksplisit hanya memeriksa rumus g_e (7d).
 5. Salah ketik: kata "Tertumpuk" (3.3.2, 3.4; kemungkinan hasil ganti-otomatis dari "collision"); "diterbitkanmasih" di 1.2.
-6. Keterbatasan (Bab IV atau V, bukan Bab III): celah isOld0 (1c, 2d, 4d) dan kebocoran C ke holder lewat lintasan non-inklusi (6a).
+6. Algoritma 3.1: tambah satu baris setelah baris 6 (`6b: constrain isOld0 · (isOld0 − 1) = 0`), dan angka constraint (bila ditulis) menjadi 20.499 pada d = 32 (keputusan 1c diubah).
+7. Bab IV/V: ceritakan celah isOld0 sebagai temuan dan perbaikan (varian lama dibuktikan rentan); kebocoran C ke holder lewat lintasan non-inklusi (6a) tetap keterbatasan.

@@ -10,7 +10,7 @@ Status dokumen: usulan, menunggu persetujuan peneliti. Teks Bab III tidak tersed
 |---|---|---|---|---|
 | 1 | Daftar Data E8-02 `registerIssuer` | Gas `registerIssuer` 92.300 | Ubah nama butir menjadi "updateRoot pertama (issuer baru)"; isi dari hasil ukur (awal: eksekusi 48.776 gas) | Kontrak tidak punya fungsi `registerIssuer`; issuer terdaftar pada `updateRoot` pertama. `results/fase3-gas.json` |
 | 2 | Daftar Data E12-02 | Hash tx `registerIssuer`, 3 `updateRoot`, 1 verifikasi (5 tx) | Hash tx `updateRoot` pertama, 2 `updateRoot` berikutnya, 1 verifikasi (`eth_call` tanpa tx) | Konsisten dengan no 1 |
-| 3 | Daftar Data E2-01; F-E2 Sirkuit (baris dummy) | 3.264 / 5.328 / 7.392 / 9.456 | **7.682 / 11.954 / 16.226 / 20.498** (d = 8/16/24/32) | `results/fase1-constraints.json` |
+| 3 | Daftar Data E2-01; F-E2 Sirkuit (baris dummy) | 3.264 / 5.328 / 7.392 / 9.456 | **7.683 / 11.955 / 16.227 / 20.499** (d = 8/16/24/32) | `results/fase1-constraints.json` |
 | 4 | Daftar Data E2-05; F-E2 "Dummy paper" | 258 per level, 1.200 konstanta | **534 per level** (intersep dihitung ulang dari 4 titik; R² dihitung otomatis) | Selisih tiap 8 level = 4.272 → 534 per level |
 | 5 | Daftar Data E2-04 | zkey 1,9 / 3,0 / 4,1 / 5,2 MB | **3,4 / 5,5 / 7,0 / 9,6 MB** (3.383.854 / 5.457.264 / 7.006.384 / 9.604.080 B) | `results/fase2-setup.json` |
 | 6 | Daftar Data E2-07 | 1 kontribusi + beacon | Tidak berubah. Catat sumber beacon: teks tetap `revocation-terminal/beacon/20261130` (beacon tidak menambah keacakan) | Keterbatasan trusted setup, `docs/fase-2-trusted-setup.md` |

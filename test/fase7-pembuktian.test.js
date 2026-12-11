@@ -1,6 +1,6 @@
 /**
  * fase7-pembuktian.test.js — Tes E4 skala kecil: seri d=8 dengan 2 run. Memeriksa bentuk hasil dan jumlah constraint
- * (7.682, CLAUDE.md), bukan kecepatan (angka kecepatan resmi hanya dari laptop uji).
+ * (7.683, CLAUDE.md), bukan kecepatan (angka kecepatan resmi hanya dari laptop uji).
  */
 
 const { expect } = require("chai"); // pernyataan tes
@@ -12,8 +12,8 @@ describe("FASE 7 — E4 pembuktian (skala kecil)", function () { // kelompok tes
   let s; // hasil seri
   before(async function () { s = await ukurSeri({ depth: 8, revoked: 10, runs: 2, warmup: 1 }); }); // satu seri kecil
 
-  it("jumlah constraint d=8 = 7.682 dan jumlah pengukuran sesuai", function () { // constraint dan n
-    expect(s.constraints).to.equal(7682); // sesuai sirkuit utama
+  it("jumlah constraint d=8 = 7.683 dan jumlah pengukuran sesuai", function () { // constraint dan n
+    expect(s.constraints).to.equal(7683); // sesuai sirkuit utama
     expect(s.prove.n).to.equal(2); // dua run dihitung, pemanasan tidak
     expect(s.mentah).to.have.length(2); // data mentah tersimpan
   }); // akhir it

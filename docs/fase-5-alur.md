@@ -130,7 +130,7 @@ Rujukan nomor baris untuk `scripts/fase5-alur.js` (versi saat dokumen ini dibuat
 
 ### Tes (13 lolos)
 
-Alur dijalankan **sekali**, lalu 13 pernyataan memeriksa hasilnya: semua pemeriksaan sesuai; penerbitan tanpa transaksi; verifikasi tanpa transaksi dan tanpa kontak issuer; F6; P1; RQ1 dan F10; F4; F3 dan F1; P2 dan P3 (termasuk "verifier tidak pernah mengirim transaksi"); urutan gas; **nilai `s` dan `h` tidak muncul di keluaran**; keluaran memuat pesan galat asli dan tidak memuat "20.499"; dan tepat 19 aksi, masing-masing dengan pengirim, penerima, dan isi.
+Alur dijalankan **sekali**, lalu 13 pernyataan memeriksa hasilnya: semua pemeriksaan sesuai; penerbitan tanpa transaksi; verifikasi tanpa transaksi dan tanpa kontak issuer; F6; P1; RQ1 dan F10; F4; F3 dan F1; P2 dan P3 (termasuk "verifier tidak pernah mengirim transaksi"); urutan gas; **nilai `s` dan `h` tidak muncul di keluaran**; keluaran memuat pesan galat asli dan tidak memuat angka constraint lama "20.498"; dan tepat 19 aksi, masing-masing dengan pengirim, penerima, dan isi.
 
 ### Peragaan (contoh keluaran nyata)
 
@@ -152,7 +152,7 @@ Gas di atas adalah **gas total** satu kali jalan (gambaran). Angka untuk Bab IV 
 
 1. **Kedua issuer punya root genesis yang sama** (`8868682256…518674`) karena pohon baru hanya berisi daun genesis yang sama. Wajar, dan tidak membocorkan apa pun: Registry menyimpan root **per issuer**.
 2. **Dua `updateRoot` berturut-turut tanpa pencabutan menghasilkan root yang sama** (epoch 2 dan 3 pada tabel di atas), tetapi `prevRoot` ikut bergeser; itu sebabnya bukti epoch 1 jatuh di luar jendela pada epoch 3.
-3. **Celah `isOld0` (keputusan 1c) tidak diperagakan di alur ini.** Ia dibuktikan di fase 2 dan fase 4 (keputusan 4d) dan akan dicatat sebagai keterbatasan Bab IV.
+3. **Serangan `isOld0` tidak diperagakan di alur ini.** Celahnya dibuktikan pada varian lama di fase 1, dan sirkuit utama yang sudah diperbaiki menolaknya di fase 2 dan fase 4 (keputusan 4d).
 4. **Kebocoran terbatas ke holder lewat lintasan non-inklusi** (lihat catatan di `CLAUDE.md`) belum diuji; direncanakan di fase 6.
 5. **Pemeriksaan P2 di sini hanya mencari nilai tertentu** (`C`, `ctx`, `h`, `s`) dalam data transaksi dan log. Itu tidak membuktikan tidak ada informasi lain yang bocor; pengujian resmi di fase 6.
 6. **Satu kredensial per kasus.** Hasil di sini bukan data statistik.

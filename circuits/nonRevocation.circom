@@ -13,12 +13,13 @@ pragma circom 2.1.9;
 // Witness privat: credId, issuerId, schemaId, s,
 //                 siblings[d], oldKey, oldValue, isOld0   (hanya holder)
 //
-// CATATAN KEPUTUSAN 1c (dipilih peneliti): sirkuit ini mengikuti Algoritma 3.1 PERSIS,
-// tanpa constraint tambahan pada isOld0. Template SMTVerifier milik circomlib tidak
-// membatasi isOld0 hanya bernilai 0 atau 1, sehingga kredensial yang SUDAH DICABUT dapat
-// menyusun bukti non-inklusi palsu. Celah ini DIBUKTIKAN oleh test/fase1-circuit.test.js
-// dan dicatat sebagai keterbatasan. Perbaikannya satu baris (lihat circuits/test/
-// nonRevocationDiperbaiki.circom): isOld0 * (isOld0 - 1) === 0.
+// CATATAN PERBAIKAN isOld0 (menggantikan keputusan 1c semula, atas persetujuan peneliti):
+// Template SMTVerifier milik circomlib tidak membatasi isOld0 hanya bernilai 0 atau 1,
+// sehingga kredensial yang SUDAH DICABUT dapat menyusun bukti non-inklusi palsu bila
+// penyerang memiliki siblings jalur C. Sirkuit ini menambahkan SATU constraint,
+// isOld0 * (isOld0 - 1) === 0, yang memaksa isOld0 bernilai 0 atau 1. Celah pada versi
+// tanpa constraint ini tetap DIBUKTIKAN pada varian uji circuits/test/nonRevocationAlgoritma31.circom
+// (test/fase1-circuit.test.js) dan menjadi dasar penambahan satu baris di Algoritma 3.1.
 // =============================================================================
 
 // Template dari circomlib (tidak ditulis ulang, dipakai apa adanya):
@@ -76,6 +77,13 @@ template NonRevocation(nLevels) {
     smt.isOld0 <== isOld0;
     smt.key <== C;             // key yang dibuktikan tidak ada = C
     smt.value <== 0;           // value diabaikan pada mode non-inklusi
+
+    // =========================================================================
+    // Constraint 2b (perbaikan celah isOld0; satu baris tambahan pada Algoritma 3.1):
+    // isOld0 wajib bernilai 0 atau 1. Tanpa ini, penyerang dapat memilih isOld0 sembarang
+    // sehingga daun C yang sebenarnya ADA di pohon tampak "tidak ada" (F4 tidak terjamin).
+    // =========================================================================
+    isOld0 * (isOld0 - 1) === 0;           // isOld0 biner: akar persamaan hanya 0 dan 1
 
     // =========================================================================
     // Constraint 3 (Algoritma 3.1 baris 7): ikat ctx ke sistem constraint.

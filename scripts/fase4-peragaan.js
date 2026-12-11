@@ -26,6 +26,12 @@ const { requestMessage } = require("../src/holder/HolderWallet"); // teks permin
 const { bongkarJws, periksaEs256kNode, hashPenandatanganan } = require("./lib/replika-vc"); // pembongkar JWS + pemeriksa node:crypto
 const fx = require("../test/helpers/fixtures"); // pembantu serangan isOld0 (fase 2)
 
+/* Pesan "ERROR: ..." dari mesin witness snarkjs muncul mentah saat sirkuit menolak input; alasan penolakan yang sebenarnya dicetak oleh peragaan ini. */
+for (const nama of ["log", "error"]) { // dua saluran keluaran konsol
+  const asli = console[nama].bind(console); // fungsi cetak asli
+  console[nama] = (...a) => { if (typeof a[0] === "string" && /^\s*ERROR:/.test(a[0])) return; asli(...a); }; // buang hanya pesan yang diawali ERROR:
+} // akhir penyaring
+
 /* ---------- pencetak ---------- */
 
 /** Menyingkat bilangan panjang: 10 digit awal … 6 digit akhir. */
@@ -297,22 +303,26 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("verifikasi tanpa layanan issuer (dalam jendela)", k9.accepted ? "DITERIMA" : "DITOLAK", "DITERIMA"); // ringkasan
 
   /* ===== Langkah 10 ===== */
-  judul("10. celah isOld0 dengan root yang terdaftar"); // judul langkah 10
+  judul("10. serangan isOld0 dengan root yang terdaftar"); // judul langkah 10
   baris("status kredensial Andi di issuer", `${uni.records.get(credId.toString()).status}   (jalur resmi: ${JSON.stringify(jawabCabut.body)})`); // tertutup
   baris("root terkini terdaftar di Registry?", `${singkat(uni.tree.root)}   isValidRoot ${tf(await registry.isValidRoot(uni.address, uni.tree.root))}`); // syarat yang sebelumnya belum dapat diuji
-  await aksi("Penyerang", "Verifier", "bukti dari witness serangan isOld0 untuk kredensial yang sudah DICABUT (root terdaftar)"); // jeda sebelum serangan
+  await aksi("Penyerang", "Verifier", "upaya membuat bukti dari witness serangan isOld0 untuk kredensial yang sudah DICABUT (root terdaftar)"); // jeda sebelum serangan
   const rA = await vA.createRequest(); // permintaan verifier
   const ctxA = await common.computeContext(BigInt(rA.nonce), common.addressToField(vA.address)); // ctx sesi
   const inc = await uni.tree.getInclusionPath(C); // SIMULASI: siblings jalur C (belum dianalisis bagaimana penyerang mendapatkannya)
-  baris("siblings jalur C diperoleh dari", "pohon issuer (simulasi; bukan dari layanan resmi)"); // asal siblings
+  baris("siblings jalur C diperoleh dari", "pohon issuer (simulasi penyerang terkuat; bukan dari layanan resmi)"); // asal siblings
   baris("daun C ada di pohon? (isRevoked)", tf(await uni.tree.isRevoked(C))); // kredensial memang dicabut
   const input = await fx.makeIsOld0AttackInput(uni.tree, { s: cred.s, credId, issuerId: common.addressToField(uni.address), schemaId: 1n, C }, ctxA); // input serangan
-  baris("isOld0 pilihan penyerang", `${singkat(input.isOld0)}   ∈ {0, 1}? ${tf(input.isOld0 === "0" || input.isOld0 === "1")}   (celah: sirkuit tidak memeriksanya)`); // nilai bukan biner
-  const { proof } = await common.generateProof(sys.depth, input); // bukti dari witness serangan
-  const kSerang = await vA.verifyPresentation({ vcJwt: cred.vcJwt, proof, root: uni.tree.root.toString() }, { nonce: rA.nonce }); // verifikasi lengkap
-  for (const st of kSerang.steps) baris(st.step, `${st.ok ? "lolos" : "GAGAL"}  ${st.detail}`); // langkah verifier
-  baris("kredensial DICABUT diterima verifier?", `${tf(kSerang.accepted)}   PERHATIAN: celah isOld0 pada sistem utuh (root terdaftar); eksploitabilitas siblings belum dianalisis`); // hasil
-  catat("isOld0: bukti kredensial dicabut dengan root terdaftar", kSerang.accepted ? "DITERIMA" : "DITOLAK", "DITERIMA (celah 1c)"); // ringkasan
+  baris("isOld0 pilihan penyerang", `${singkat(input.isOld0)}   ∈ {0, 1}? ${tf(input.isOld0 === "0" || input.isOld0 === "1")}   (sirkuit utama memeriksanya)`); // nilai bukan biner
+  let galatSerang = null; // galat pembuatan bukti
+  try { // coba buat bukti dari witness serangan
+    await common.generateProof(sys.depth, input); // sirkuit utama menolak isOld0 bukan 0 atau 1
+  } catch (e) { // galat berarti bukti tidak dapat dibuat
+    galatSerang = e; // simpan galat
+  }
+  baris("pembuatan bukti", galatSerang ? `GALAT  ${String(galatSerang.message).split("\n")[0]}` : "bukti terbentuk (tidak diharapkan)"); // pesan galat asli
+  baris("ada bukti yang dapat dipresentasikan ke verifier?", tf(!galatSerang)); // tanpa bukti, tidak ada yang dapat diperiksa verifier
+  catat("isOld0: bukti kredensial dicabut dengan root terdaftar", galatSerang ? "TIDAK ADA" : "DIBUAT", "TIDAK ADA"); // ringkasan
 
   /* ===== Ringkasan ===== */
   console.log(`\n── Ringkasan ${"─".repeat(64)}`); // pemisah ringkasan

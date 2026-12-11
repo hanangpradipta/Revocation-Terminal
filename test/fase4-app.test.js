@@ -9,7 +9,7 @@
  *   - F9 (tanda tangan VC) dan F10 (masa berlaku), yang belum tercakup fase 1 sampai 3
  *   - BPS-4 pencabutan: batch harian, masa toleransi dua epoch pada sistem utuh
  *   - P5: verifikasi tetap berhasil ketika layanan issuer dimatikan
- *   - TAMBAHAN (keputusan 4d, menunggu persetujuan): serangan isOld0 dengan root yang terdaftar di Registry
+ *   - TAMBAHAN (keputusan 4d): serangan isOld0 dengan root yang terdaftar di Registry (kini ditolak sirkuit)
  *
  * Jalankan:  npm run test:fase4
  */
@@ -388,21 +388,24 @@ describe("FASE 4 — Aplikasi issuer, holder, verifier", function () { // kelomp
     });
   });
 
-  describe("TAMBAHAN keputusan 4d: celah isOld0 dengan root yang terdaftar di Registry", function () { // menunggu persetujuan peneliti
-    it("bukti serangan (kredensial DICABUT) diterima check() karena rootnya terdaftar; layanan issuer sendiri menolak melayani", async function () { // celah 1c pada sistem utuh
+  describe("TAMBAHAN keputusan 4d: serangan isOld0 dengan root yang terdaftar di Registry", function () { // disetujui peneliti
+    it("kredensial DICABUT tidak dapat dibuktikan belum dicabut walau siblings jalur C diketahui: sirkuit menolak, layanan issuer juga menolak", async function () { // F4 terjamin oleh sirkuit
       const cred = await sys.issueTo(andi, uni, SAMPLE_SUBJECTS.ijazah(andi.name)); // penerbitan
       uni.revoke(cred.credId); // dicabut
       await sys.advanceDay(); // root dengan daun C dipublikasikan di Registry
       expect(await uni.servePath({ C: cred.C.toString(), h: cred.h.toString() })).to.deep.equal({ revoked: true }); // jalur resmi tertutup
+      expect(await sys.contracts.registry.isValidRoot(uni.address, uni.tree.root)).to.equal(true); // root memang terdaftar
       const request = await sys.verifier.createRequest(); // permintaan verifier
       const ctx = await common.computeContext(BigInt(request.nonce), common.addressToField(sys.verifier.address)); // ctx sesi
       const kredensial = { s: cred.s, credId: cred.credId, issuerId: common.addressToField(cred.issuerAddress), schemaId: cred.schemaId, C: cred.C }; // nilai penyusun C
-      const input = await makeIsOld0AttackInput(uni.tree, kredensial, ctx); // SIMULASI: siblings jalur C diperoleh dari luar layanan (belum dianalisis kemudahannya)
-      const { proof } = await common.generateProof(sys.depth, input); // bukti dari witness serangan
-      const presentation = { vcJwt: cred.vcJwt, proof, root: uni.tree.root.toString() }; // presentasi dengan root TERDAFTAR
-      expect(await sys.contracts.registry.isValidRoot(uni.address, uni.tree.root)).to.equal(true); // root memang terdaftar
-      const hasil = await sys.verifier.verifyPresentation(presentation, { nonce: request.nonce }); // verifikasi lengkap
-      expect(hasil.accepted, "celah 1c: bukti kredensial dicabut diterima").to.equal(true); // keterbatasan Bab IV, bukan kegagalan tes
+      const input = await makeIsOld0AttackInput(uni.tree, kredensial, ctx); // SIMULASI: siblings jalur C diperoleh dari luar layanan (penyerang terkuat)
+      let galat = null; // galat pembuatan bukti
+      try { // coba buat bukti dari witness serangan
+        await common.generateProof(sys.depth, input); // sirkuit utama menolak isOld0 bukan 0 atau 1
+      } catch (e) { // galat berarti bukti tidak dapat dibuat
+        galat = e; // simpan galat
+      }
+      expect(galat, "bukti serangan seharusnya tidak dapat dibuat, sehingga tidak ada yang dapat dipresentasikan ke verifier").to.not.equal(null); // F4 terjamin oleh sirkuit
     });
   });
 });

@@ -220,7 +220,7 @@ test/fase4-app.test.js    31 tes fase 4
 | 7 | F5, F6, F9, F10 dengan pesan galat asli |
 | 8 | Pencabutan satu hari penuh dan masa toleransi dua epoch |
 | 9 | Issuer dimatikan, verifikasi tetap jalan |
-| 10 | **Tambahan 4d:** celah `isOld0` dengan root terdaftar |
+| 10 | **Tambahan 4d:** serangan `isOld0` dengan root terdaftar (ditolak sirkuit) |
 
 ---
 
@@ -235,7 +235,7 @@ test/fase4-app.test.js    31 tes fase 4
 | BPS-2 Lintasan | 4 | 200/401/404; epoch dan root lintasan; log tanpa C dan h; issuer mati |
 | BPS-3 Presentasi | 13 | Dua skema × dua jalur; tanpa transaksi dan tanpa kontak issuer; isi presentasi; tanda tangan permintaan; **F6, F5 (dua cara), F9 (dua cara)**; Registry asing; **F10 (dua tes)**; P5 |
 | BPS-4 Pencabutan | 4 | Batch harian; masa toleransi e−1 dan e−2; isolasi antar-issuer; lintasan tidak melayani yang dicabut |
-| Tambahan 4d | 1 | Celah `isOld0` dengan root terdaftar |
+| Tambahan 4d | 1 | Serangan `isOld0` dengan root terdaftar: bukti tidak dapat dibuat |
 
 ### Peragaan
 
@@ -247,7 +247,7 @@ test/fase4-app.test.js    31 tes fase 4
 
 | Hal | Status | Catatan |
 |---|---|---|
-| **Celah `isOld0` pada sistem utuh** (keputusan 1c) | **Terbukti** | Dengan root yang terdaftar di Registry, bukti dari witness serangan **diterima** `check()` dan verifier (tes dan peragaan langkah 10). Syaratnya penyerang memegang siblings jalur C. Layanan issuer tidak melayani kredensial dicabut, jadi jalur resmi tertutup. **Seberapa mudah siblings didapat dari sumber lain belum dianalisis.** Catat sebagai keterbatasan Bab IV |
+| **Serangan `isOld0` pada sistem utuh** (keputusan 4d) | **Ditutup oleh sirkuit** | Dengan root terdaftar di Registry dan penyerang yang memegang siblings jalur C (simulasi penyerang terkuat), witness serangan melanggar constraint `isOld0 * (isOld0 - 1) === 0` sehingga bukti **tidak dapat dibuat** (tes dan peragaan langkah 10). Pada varian lama tanpa constraint, bukti serangan diterima `check()`; itu dibuktikan sebelum perbaikan. F4 kini terjamin oleh sirkuit, bukan hanya oleh layanan issuer |
 | **Kebocoran terbatas lewat lintasan non-inklusi** | Terdokumentasi di CLAUDE.md, **belum diukur** | Lintasan dapat memuat `oldKey` daun lain (genesis atau C kredensial yang dicabut). Pada peragaan langkah 4 pohon hanya berisi genesis, sehingga `oldKey` = genesis. Pengukuran ada di keputusan 4b dan fase 6 |
 | Autentikasi lintasan memakai `h`, bukan tanda tangan | **Diasumsikan** | Pemegang C dan h dilayani. Bila basis data issuer bocor, `h` ikut bocor. `h` tidak membuka `s` |
 | Nonce verifier tidak punya batas waktu dan hanya di memori | **Diasumsikan** | Nonce valid selama proses berjalan; belum ada kedaluwarsa nonce |
@@ -306,7 +306,7 @@ Fase ini menambah lima pustaka (jose, did-resolver, ethr-did-resolver, ethr-did-
 | 7 | F6 ditolak di langkah `nonce`, F5 di `nonce` atau `bukti non-revocation`, F9 di `tanda tangan VC` (pesan jose asli `signature verification failed`), F10 di `masa berlaku` |
 | 8 | `epoch 1 → 2`, gas `updateRoot`, `prevRoot` = root lama; holder: `revoked true`, bukti baru mustahil; bukti lama **diterima di e−1, ditolak di e−2** |
 | 9 | Layanan mati (`fetch failed`), `syncPaths` gagal tetapi lintasan lama dipertahankan, verifikasi tetap **DITERIMA** |
-| 10 | **Tambahan 4d:** `isOld0` pilihan penyerang bukan 0 atau 1; semua langkah verifier lolos; kredensial **dicabut** diterima (celah 1c) |
+| 10 | **Tambahan 4d:** `isOld0` pilihan penyerang bukan 0 atau 1; sirkuit menolak (`Assert Failed ... line: 86`); **tidak ada bukti** yang dapat dipresentasikan |
 | Ringkasan | 10 baris ✅ |
 
 Angka acak (credId, C, nonce, root, tanda tangan) berbeda setiap kali. Waktu dan gas **jangan dikutip** ke Bab IV.
@@ -320,7 +320,7 @@ Angka acak (credId, C, nonce, root, tanda tangan) berbeda setiap kali. Waktu dan
     BPS-2 Pengambilan lintasan                     (4 tes)
     BPS-3 Presentasi dan verifikasi                (13 tes)
     BPS-4 Pencabutan dan publikasi root harian     (4 tes)
-    TAMBAHAN keputusan 4d                          (1 tes)
+    TAMBAHAN keputusan 4d                          (1 tes, serangan ditolak sirkuit)
 
   31 passing
 ```

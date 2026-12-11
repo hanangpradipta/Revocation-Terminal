@@ -281,7 +281,7 @@ async function main() { // fungsi utama: seluruh peragaan
   catat("s salah (F7): bukti", buktiAda ? "DIBUAT" : "TIDAK ADA", "TIDAK ADA", Boolean(galat) && tahap === "calculateWitness"); // catat untuk ringkasan
 
   // ── Langkah 8 ──────────────────────────────────────────────────────────────
-  await judul("8. serangan isOld0 pada bukti sungguhan (d = 8)"); // mencetak judul langkah 8
+  await judul("8. serangan isOld0 pada pembuatan bukti sungguhan (d = 8)"); // mencetak judul langkah 8
   const t8 = await common.RevocationTree.create(8); // pohon d = 8
   await fx.revokeRandom(t8, 12); // pencabutan lain
   const cabut = await fx.makeRevokedCredential(t8); // kredensial yang SUDAH DICABUT
@@ -294,19 +294,23 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("t = isOld0 pilihan penyerang", ANGKA(tt)); // bukan 0 atau 1
   baris("t ∈ {0, 1}?  /  (1 − t) × palsu = asli?", `${tf(tt === 0n || tt === 1n)}  /  ${tf(R.mod((1n - tt) * palsu) === asli)}`); // aritmetika serangan
   const ev8 = await R.evaluasi(serangan); // replika aturan fase 1
-  baris("replika fase 1: C′ = C, root′ = root, keysOk", `${tf(ev8.aturan1)}, ${tf(ev8.aturan2Root)}, ${ev8.keysOk}`); // semua aturan lolos
+  baris("replika fase 1: C′ = C, root′ = root, keysOk", `${tf(ev8.aturan1)}, ${tf(ev8.aturan2Root)}, ${ev8.keysOk}`); // tiga aturan lama lolos; aturan isOld0 biner menentukan
+  const biner = R.mod(tt * (tt - 1n)); // isOld0 × (isOld0 − 1) mod p: harus 0 pada sirkuit utama
+  baris("isOld0 × (isOld0 − 1) mod p = 0?", `${ANGKA(biner)}   ${tf(biner === 0n)}   (constraint circuits/nonRevocation.circom:86)`); // aturan isOld0 biner
   const t8a = performance.now(); // mulai hitung waktu
-  const w8 = await common.calculateWitness(8, serangan); // witness serangan
-  const pa = await snarkjs.groth16.prove(common.circuitPaths(8).zkeyFinal, { type: "mem", data: w8 }); // bukti Groth16 dari witness serangan
-  baris("groth16.prove dari witness serangan", `bukti dibuat   (${ms(t8a)})`); // bukti terbentuk
-  const { contract: v8 } = await deployVerifier(provider, 8); // pasang kontrak Verifier d = 8
-  const ja = await semuaJalur(provider, v8, 8, pa.proof, pa.publicSignals); // lima jalur pemeriksaan
-  baris("pairing: JavaScript / EVM 0x08", `${ja.js} / ${ja.evm}`); // dua hasil pairing
-  baris("kontrak / snarkjs", `${ja.kontrak} / ${ja.snark}`); // dua hasil lain
-  const terima8 = ja.js && ja.evm && ja.kontrak && ja.snark; // semua jalur menerima?
-  baris("kredensial DICABUT diterima verifier?", `${tf(terima8)}   PERHATIAN: celah isOld0 pada tingkat bukti`); // temuan
-  baris("root yang dipakai", `root pohon sekarang (${SEL(pa.publicSignals[1])}); keterdaftaran di Registry baru dapat diuji di fase 3`); // batas pengujian
-  catat("isOld0: bukti kredensial dicabut", terima8 ? "DITERIMA" : "DITOLAK", "DITERIMA (celah 1c)", sepakat(ja.js, ja.evm, ja.kontrak, ja.snark) && ev8.aturan1 && ev8.aturan2Root); // catat untuk ringkasan
+  let galat8 = null; // pesan galat pembangkit witness
+  let buktiAda8 = false; // apakah bukti terbentuk
+  try { // coba buat bukti dari witness serangan
+    const w8 = await senyap(() => common.calculateWitness(8, serangan)); // witness serangan: melanggar constraint isOld0 biner
+    await senyap(() => snarkjs.groth16.prove(common.circuitPaths(8).zkeyFinal, { type: "mem", data: w8 })); // bukti Groth16 (tidak tercapai)
+    buktiAda8 = true; // bukti terbentuk (tidak diharapkan)
+  } catch (e) { // galat berarti bukti tidak dapat dibuat
+    galat8 = String(e.message); // simpan pesan galat asli
+  }
+  baris("groth16.prove dari witness serangan", `${buktiAda8 ? "bukti dibuat" : "TIDAK ADA bukti"}   (${ms(t8a)})`); // hasil pembuatan bukti
+  if (galat8) cetakGalat(galat8); // pesan galat asli dan baris sumber
+  baris("kredensial DICABUT dapat dibuktikan belum dicabut?", `${tf(buktiAda8)}   (sirkuit utama menutup celah isOld0 pada tingkat bukti)`); // temuan
+  catat("isOld0: bukti kredensial dicabut", buktiAda8 ? "DIBUAT" : "TIDAK ADA", "TIDAK ADA", Boolean(galat8) && ev8.aturan1 && ev8.aturan2Root && biner !== 0n); // catat untuk ringkasan
 
   // ── Ringkasan ──────────────────────────────────────────────────────────────
   await judul("Ringkasan"); // mencetak judul ringkasan

@@ -81,11 +81,11 @@ describe("FASE 5 — Alur end-to-end di terminal", function () { // kelompok tes
     for (const r of hasil.rahasia) expect(keluaran.includes(r), "rahasia tercetak").to.equal(false); // tidak ada yang tercetak
   });
 
-  it("gaya peragaan: keluaran memuat bukti teknis (catatan langkah verifier, pesan galat asli) dan tidak memuat '20.499'", function () { // bukti nyata
+  it("gaya peragaan: keluaran memuat bukti teknis (catatan langkah verifier, pesan galat asli) dan tidak memuat angka constraint lama '20.498'", function () { // bukti nyata
     expect(keluaran).to.include("Nonce sudah pernah dipakai"); // pesan asli verifier
     expect(keluaran).to.include("Kredensial sudah dicabut: bukti non-revocation tidak dapat dibuat"); // pesan asli holder
     expect(keluaran).to.include("Root di luar jendela riwayat (W = 2)"); // pesan asli kontrak/verifier
-    expect(keluaran).to.not.include("20.499"); // angka lama yang salah
+    expect(keluaran).to.not.include("20.498"); // angka lama (sebelum perbaikan isOld0)
   });
 
   it("interaktif: setiap pertukaran data diawali satu aksi (dari → ke) dengan isi yang jelas", function () { // pola aksi

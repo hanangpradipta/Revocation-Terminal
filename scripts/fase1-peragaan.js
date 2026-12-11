@@ -28,7 +28,8 @@ const fx = require("../test/helpers/fixtures"); // pembantu: revokeRandom (isi p
 
 const ISSUER = "0x1000000000000000000000000000000000000001"; // issuer contoh (fiktif)
 const VERIFIER = "0x00000000000000000000000000000000000000aa"; // verifier contoh (fiktif)
-const WASM_DIPERBAIKI = path.join(common.ROOT, "build", "circuits", "test", "nonRevocationDiperbaiki_js", "nonRevocationDiperbaiki.wasm"); // varian uji + constraint isOld0 biner
+const WASM_ALGORITMA31 = path.join(common.ROOT, "build", "circuits", "test", "nonRevocationAlgoritma31_js", "nonRevocationAlgoritma31.wasm"); // varian uji TANPA constraint isOld0 (Algoritma 3.1 apa adanya)
+const R1CS_ALGORITMA31 = path.join(common.ROOT, "build", "circuits", "test", "nonRevocationAlgoritma31.r1cs"); // constraint varian uji
 
 /* ---------- pencetak ---------- */
 
@@ -102,12 +103,14 @@ function cetakGalat(galat) { // memetakan pesan galat ke baris sumber
  * Mencetak nilai antara aturan dari hasil replika.
  * rinci: cetak juga jenis ujung lintasan (isOld0, oldKey, nilai ujung); ctx3: cetak juga aturan 3.
  */
-function cetakAturan(ev, input, { varian, rinci, ctx3 } = {}) { // tampilkan nilai antara tiap aturan
-  sub(`Aturan 1 · circuits/nonRevocation.circom:60 · ${kodeBaris("circuits/nonRevocation.circom", 60)}`); // baris sumber aturan 1
+function cetakAturan(ev, input, { biner, rinci, ctx3, tanpaBiner } = {}) { // tampilkan nilai antara tiap aturan
+  const F = tanpaBiner ? "circuits/test/nonRevocationAlgoritma31.circom" : "circuits/nonRevocation.circom"; // berkas sumber yang sedang dijalankan
+  const [b1, b2, b3] = tanpaBiner ? [60, "67–78", 86] : [61, "68–79", 94]; // nomor baris aturan 1, 2, dan 3 pada berkas itu
+  sub(`Aturan 1 · ${F}:${b1} · ${kodeBaris(F, b1)}`); // baris sumber aturan 1
   baris("  C′ (dihitung ulang)", ANGKA(ev.cPrime)); // C′ dari replika
   baris("  C  (input publik)", ANGKA(input.C)); // C dari input
   baris("  C′ === C", tf(ev.aturan1)); // keputusan aturan 1
-  sub(`Aturan 2 · circuits/nonRevocation.circom:67–78 · SMTVerifier mode non-inklusi`); // aturan 2
+  sub(`Aturan 2 · ${F}:${b2} · SMTVerifier mode non-inklusi`); // aturan 2
   if (rinci) { // jenis ujung lintasan
     baris("  isOld0", singkat(input.isOld0)); // 1 = ujung kosong, 0 = ujung daun lain
     baris("  oldKey", BigInt(input.oldKey) === 0n ? "0" : singkat(input.oldKey)); // kunci daun lain di ujung
@@ -118,12 +121,12 @@ function cetakAturan(ev, input, { varian, rinci, ctx3 } = {}) { // tampilkan nil
   baris("  root′ === root", tf(ev.aturan2Root)); // keputusan aturan 2 bagian root
   baris("  keysOk (harus 0)", `${singkat(ev.keysOk)}   ${tf(ev.aturan2Kunci)}`); // oldKey tidak boleh sama dengan C
   if (ctx3) { // aturan 3 hanya dicetak bila diminta (nilainya sama di semua skenario)
-    sub(`Aturan 3 · circuits/nonRevocation.circom:86 · ${kodeBaris("circuits/nonRevocation.circom", 86)}`); // aturan 3
+    sub(`Aturan 3 · ${F}:${b3} · ${kodeBaris(F, b3)}`); // aturan 3
     baris("  ctx × ctx mod p", ANGKA(ev.ctxKuadrat)); // kuadrat ctx
   }
-  if (varian) { // varian uji: tambahan constraint isOld0 biner
-    sub(`Tambahan varian · circuits/test/nonRevocationDiperbaiki.circom:41 · ${kodeBaris("circuits/test/nonRevocationDiperbaiki.circom", 41)}`); // baris tambahan varian
-    baris("  isOld0 × (isOld0 − 1) mod p", `${ANGKA(varian.nilai)}   ${tf(varian.nilai === 0n)}`); // hasil perkalian
+  if (biner) { // sirkuit utama: constraint isOld0 biner (perbaikan celah isOld0)
+    sub(`Aturan 2b · circuits/nonRevocation.circom:86 · ${kodeBaris("circuits/nonRevocation.circom", 86)}`); // baris aturan isOld0 biner
+    baris("  isOld0 × (isOld0 − 1) mod p", `${ANGKA(biner.nilai)}   ${tf(biner.nilai === 0n)}`); // hasil perkalian
   }
 }
 
@@ -131,12 +134,12 @@ function cetakAturan(ev, input, { varian, rinci, ctx3 } = {}) { // tampilkan nil
  * Satu skenario lengkap: replika JavaScript → sirkuit sungguhan → pencocokan jawaban.
  * @returns {Promise<{replika: boolean, sirkuit: boolean, witness: any}>}
  */
-async function skenario(depth, input, { wasm, varian, rinci } = {}) { // replika, sirkuit, lalu cocokkan
+async function skenario(depth, input, { wasm, tanpaBiner, rinci } = {}) { // replika, sirkuit, lalu cocokkan
   const ev = await R.evaluasi(input); // hitung ulang aturan 1, 2, 3
-  const extra = varian ? { nilai: R.mod(BigInt(input.isOld0) * (BigInt(input.isOld0) - 1n)) } : null; // constraint tambahan varian
-  cetakAturan(ev, input, { varian: extra, rinci }); // cetak nilai antara
+  const extra = tanpaBiner ? null : { nilai: R.mod(BigInt(input.isOld0) * (BigInt(input.isOld0) - 1n)) }; // constraint isOld0 biner (hanya sirkuit utama)
+  cetakAturan(ev, input, { biner: extra, rinci, tanpaBiner }); // cetak nilai antara
   const replika = ev.aturan1 && ev.aturan2Root && ev.aturan2Kunci && (!extra || extra.nilai === 0n); // keputusan replika
-  sub(`Sirkuit sungguhan · calculateWitness(${depth}, input${wasm ? ", varian" : ""})`); // jalankan .wasm
+  sub(`Sirkuit sungguhan · calculateWitness(${depth}, input${wasm ? ", varian Algoritma 3.1" : ""})`); // jalankan .wasm
   const r = await jalankan(depth, input, wasm); // jawaban sirkuit
   baris("  jawaban sirkuit", `${r.diterima ? "DITERIMA" : "DITOLAK"}   (${r.waktu})`); // diterima atau ditolak
   if (!r.diterima) cetakGalat(r.galat); // pesan galat asli dan jejak baris
@@ -270,14 +273,14 @@ async function main() { // fungsi utama: seluruh peragaan
   baris("  = daun asli?", tf(R.mod((1n - t) * daunPalsu) === daunAsli)); // pembuktian aritmetika
   baris("st_iold + st_i0 = (1 − t) + t", `${ANGKA(R.mod(1n - t + t))}   ${tf(R.mod(1n - t + t) === 1n)}   (smtverifier.circom:92, lolos untuk t apa pun)`); // pemeriksaan jumlah status
   const serangan = common.buildCircuitInput({ ...dasar8, path: { siblings: inc.siblings, oldKey: fakeKey, oldValue: 1n, isOld0: t } }); // penyerang memilih isOld0 = t
-  sub("Sirkuit UTAMA (sesuai rancangan, tanpa constraint tambahan)"); // sirkuit utama
-  const utama = await skenario(8, serangan, { rinci: true }); // replika dan sirkuit
-  const lengkap = utama.witness ? await snarkjs.wtns.check(common.circuitPaths(8).r1cs, { type: "mem", data: utama.witness }) : false; // semua constraint R1CS?
-  baris("  wtns.check (semua constraint)", tf(lengkap)); // bukti seluruh constraint terpenuhi
-  catat("serangan isOld0: sirkuit utama", utama, "DITERIMA (celah 1c)"); // catat untuk ringkasan
-  sub("Varian uji + isOld0 × (isOld0 − 1) = 0"); // varian diperbaiki
-  const varian = await skenario(8, serangan, { wasm: WASM_DIPERBAIKI, varian: true, rinci: true }); // replika dan sirkuit varian
-  catat("serangan isOld0: varian diperbaiki", varian, "DITOLAK"); // catat untuk ringkasan
+  sub("Varian uji Algoritma 3.1 apa adanya (TANPA constraint isOld0 biner)"); // sirkuit lama sebelum perbaikan
+  const lama = await skenario(8, serangan, { wasm: WASM_ALGORITMA31, tanpaBiner: true, rinci: true }); // replika dan sirkuit varian
+  const lengkap = lama.witness ? await snarkjs.wtns.check(R1CS_ALGORITMA31, { type: "mem", data: lama.witness }) : false; // semua constraint R1CS varian?
+  baris("  wtns.check (semua constraint varian)", tf(lengkap)); // bukti seluruh constraint varian terpenuhi
+  catat("serangan isOld0: varian Algoritma 3.1", lama, "DITERIMA (celah)"); // catat untuk ringkasan
+  sub("Sirkuit UTAMA (dengan constraint isOld0 × (isOld0 − 1) = 0)"); // sirkuit setelah perbaikan
+  const utama = await skenario(8, serangan, { rinci: true }); // replika dan sirkuit utama
+  catat("serangan isOld0: sirkuit utama", utama, "DITOLAK"); // catat untuk ringkasan
 
   // ── Ringkasan ──────────────────────────────────────────────────────────────
   await judul("Ringkasan"); // mencetak judul ringkasan
