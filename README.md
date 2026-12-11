@@ -80,10 +80,10 @@ npm test
 | `npm run sepolia:wallet` | Membuat tiga dompet uji ke `.env` (kunci tidak ditampilkan) | 8 |
 | `npm run sepolia:cek` | Memeriksa kesiapan Sepolia (tanpa transaksi) | 8 |
 | `npm run fase8` | Demonstrasi di Sepolia sungguhan → `results/fase8/sepolia.json` | 8 |
-| `npm run test:fase8` | 19 tes demonstrasi (di Hardhat lokal, tanpa Sepolia) | 8 |
+| `npm run test:fase8` | 21 tes demonstrasi (di Hardhat lokal, tanpa Sepolia) | 8 |
 | `npm run data:generate` | Membangkitkan ulang data sintetis (seed 20261112) | 6 |
 | `npm run contracts:compile` | Mengompilasi kontrak (otomatis di `npm test`) | 2–3 |
-| `npm test` | Semua tes yang sudah ada (188) | semua |
+| `npm test` | Semua tes yang sudah ada (190) | semua |
 
 ## Struktur (sampai fase 8)
 

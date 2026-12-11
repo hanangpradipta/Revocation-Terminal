@@ -1,7 +1,7 @@
 # Fase 8 — Demonstrasi di jaringan uji Sepolia
 
 > **Ringkas:** Fase ini menjalankan modul pencabutan di **jaringan uji publik Sepolia**, satu kali, pada kedalaman 32. Dua issuer memublikasikan root, satu ijazah dicabut, tiga hari `updateRoot` berlalu, lalu verifier memeriksa lewat `eth_call`: kredensial sah **diterima**, kredensial dicabut dan root kedaluwarsa **ditolak**. Alamat kontrak dan hash transaksi dicatat di `results/fase8/sepolia.json` agar siapa pun dapat membuktikannya di penjelajah blok.
-> **Yang sudah diuji di sesi kerja ini:** seluruh kode demonstrasi, di jaringan **Hardhat lokal** (19 tes). **Yang belum:** menjalankannya di Sepolia sungguhan. Sesi kerja ini tidak dapat menjangkau Sepolia, jadi **hanya Anda yang dapat menjalankannya** (butuh ETH uji dari faucet). Bagian 8 adalah tutorial lengkapnya.
+> **Yang sudah diuji di sesi kerja ini:** seluruh kode demonstrasi, di jaringan **Hardhat lokal** (21 tes). **Yang belum:** menjalankannya di Sepolia sungguhan. Sesi kerja ini tidak dapat menjangkau Sepolia, jadi **hanya Anda yang dapat menjalankannya** (butuh ETH uji dari faucet). Bagian 8 adalah tutorial lengkapnya.
 > **Penambahan di luar Bab III yang memerlukan persetujuan Anda:** 8a–8d (bagian 2).
 
 ---
@@ -30,7 +30,7 @@ Mengapa perlu? Bab III menyatakan pengukuran di Hardhat lokal, **demonstrasi** d
 | Pemeriksa kesiapan | `scripts/08-cek-sepolia.js` | `npm run sepolia:cek` |
 | Demonstrasi Sepolia | `scripts/fase8-sepolia.js` | `npm run fase8` |
 | Latihan lokal | `scripts/fase8-lokal.js` | `npm run fase8:lokal` |
-| Tes | `test/fase8-sepolia.test.js` | `npm run test:fase8` (19 tes) |
+| Tes | `test/fase8-sepolia.test.js` | `npm run test:fase8` (21 tes) |
 
 **Satu kode, dua jaringan.** `runSepolia()` menerima `provider` dan dompet dari luar. Tes dan latihan lokal memberinya Hardhat; skrip Sepolia memberinya Sepolia. Karena itu perilaku di Sepolia sudah teruji; yang berbeda hanya kecepatan dan biaya jaringan.
 
@@ -107,21 +107,37 @@ Total transaksi: **8** (2 transfer, 2 deploy, 4 `updateRoot`). Verifikasi (langk
 ### `src/app/demo-sepolia.js`
 | Baris | Bagian | Penjelasan |
 |---|---|---|
-| 52 | `runSepolia` | Fungsi utama; menerima provider, tiga dompet, alamat registri did:ethr |
-| 61 | `catat` | Mencatat satu transaksi dari receipt: hash, blok, pengirim, gas, gas eksekusi (gas dikurangi gas intrinsik calldata), biaya |
-| 80 | `sinkron` | Menunggu node menyusul sebelum membaca |
-| 83 | `sesi` | Satu sesi verifier ↔ holder; mencatat ctx dan bukti untuk diperiksa di langkah 8 |
-| 92 | langkah 0 | Jaringan, saldo, pendanaan issuer |
-| 112 | langkah 1 | Deploy Verifier dan Registry |
-| 127 | langkah 2 | Issuer dan root genesis |
-| 147 | langkah 3 | Penerbitan |
-| 176 | langkah 4 | Verifikasi kredensial sah; perbandingan `eth_call` dan off-chain; `estimateGas` `check()` |
-| 207 | langkah 5 | Pencabutan ijazah B (epoch 2) |
-| 224 | langkah 6 | Epoch 3 |
-| 236 | langkah 7 | Verifikasi setelah epoch 3 |
-| 268 | langkah 8 | Pemeriksaan isi transaksi dan pengirim |
-| 293 | Ringkasan | Delapan pemeriksaan lolos/gagal + informasi gas |
-| 315 | `finally` | Layanan HTTP issuer selalu dimatikan, berhasil maupun gagal |
+| 61 | `runSepolia` | Fungsi utama; menerima provider, tiga dompet, alamat registri did:ethr |
+| 75 | `catat` | Mencatat satu transaksi **dan menampilkan buktinya**: hash menurut node vs hash dihitung ulang dari isi bertanda tangan, pengirim dipulihkan dari tanda tangan, nonce/tujuan/nilai, data masukan, blok dan hash blok, gas |
+| 103 | `sinkron` | Menunggu node menyusul sebelum membaca |
+| 106 | `sesi` | Satu sesi verifier ↔ holder; mencatat ctx dan bukti untuk diperiksa di langkah 8 |
+| 116 | `bukaStorage` | Membaca mentah tiga slot storage Registry (`eth_getStorageAt`, alamat slot dihitung `keccak256`) dan membandingkannya dengan nilai hitungan issuer |
+| 128 | `buktiUpdateRoot` | Bukti satu `updateRoot`: selector dihitung ulang dari teks fungsi, argumen di data = root issuer, event `RootUpdated` didekode (topik dihitung ulang), storage setelahnya |
+| 141 | langkah 0 | `eth_chainId` mentah, blok terbaru dan `parentHash`, saldo dalam wei, transaksi pendanaan |
+| 169 | langkah 1 | Deploy Verifier dan Registry; alamat kontrak dihitung ulang dari (pengirim, nonce); hash kode di jaringan vs hasil kompilasi; `alpha_x` dari `verification_key.json` tertanam di kode Verifier |
+| 197 | langkah 2 | Issuer dan root genesis; root genesis dihitung ulang dari pohon kosong baru; DID → kunci → alamat |
+| 221 | langkah 3 | Penerbitan |
+| 241 | `buktiVC` | Header JWS, SHA-256 yang ditandatangani, r/s, kunci dari DID, tanda tangan diperiksa ulang dengan `node:crypto`, C dihitung ulang dari credId/issuerId/schemaId/h |
+| 267 | `buktiLintasan` | Nilai ujung, jumlah tingkat, root dihitung ulang dari lintasan lalu dibandingkan dengan root di storage Registry |
+| 281 | langkah 4 | Verifikasi kredensial sah; perbandingan `eth_call` dan off-chain; `estimateGas` `check()` |
+| 293 | `buktiSesiVerifikasi` | Tanda tangan permintaan verifier dipulihkan, ctx dihitung ulang, public signal, data `eth_call` mentah (C, root, ctx tampak di data), jawaban 32 byte |
+| 336 | langkah 5 | Pencabutan ijazah B (epoch 2); jawaban HTTP mentah issuer |
+| 361 | langkah 6 | Epoch 3; `isValidRoot` mentah untuk root epoch 1 dan 2 |
+| 377 | langkah 7 | Verifikasi setelah epoch 3 |
+| 379 | `bukaAlasan` | Menunjukkan MENGAPA bukti ditolak: root bukti dibandingkan dengan `root` dan `prevRoot` di storage |
+| 432 | langkah 8 | Tabel transaksi, calldata penuh satu `updateRoot`, pencarian nilai C dan ctx (64 heksa) di data dan log, pengirim |
+| 466 | Ringkasan | Sepuluh baris, termasuk jumlah perbandingan asal-usul yang lolos |
+| 491 | `finally` | Layanan HTTP issuer selalu dimatikan, berhasil maupun gagal |
+
+### `src/chain/bukti.js` (baru: pembuktian asal-usul)
+| Baris | Fungsi | Penjelasan |
+|---|---|---|
+| 17 | `pendek` | Memotong teks heksa panjang untuk tampilan |
+| 26 | `periksaTransaksi` | Mengambil transaksi dan receipt dari node, lalu **membangun ulang** transaksi dari isinya (`Transaction.from`): hash dan pengirim dihitung sendiri, tidak mempercayai klaim node |
+| 65 | `alamatDeployHitung` | Alamat kontrak = `keccak256(rlp[pengirim, nonce])`, 20 byte terakhir |
+| 77 | `bandingkanKode` | Hash kode di jaringan vs hasil kompilasi; memeriksa nilai tertentu tertanam di kode |
+| 98 | `periksaEthCall` | Membentuk data panggilan mentah, mengirim `eth_call`, mengembalikan selector (juga dihitung ulang), ukuran, nilai yang tampak di data, dan jawaban 32 byte |
+| 118 | `dekodeRootUpdated` | Mendekode event `RootUpdated`, topik dihitung ulang dari teks event |
 
 ### `scripts/fase8-sepolia.js`
 | Baris | Fungsi | Penjelasan |
@@ -133,12 +149,13 @@ Total transaksi: **8** (2 transfer, 2 deploy, 4 `updateRoot`). Verifikasi (langk
 
 ## 5. Hasil
 
-### Tes (19 lolos): `npm run test:fase8`
+### Tes (21 lolos): `npm run test:fase8`
 Tes **tidak menyentuh Sepolia**. Isinya:
 - 7 tes konfigurasi dan keselamatan: pembaca `.env`; kunci hilang/salah/kembar ditolak **tanpa** nilai kunci di pesan; kunci API tidak tercetak; pembuat dompet (tiga kunci berbeda, izin 0600, tidak menimpa, tidak menghapus isi `.env` lain); jaringan yang salah ditolak.
+- 2 tes bukti asal-usul: (1) seluruh perbandingan bukti (±100) lolos dan tiap hash transaksi tampil bersama hitung ulangnya; (2) uji negatif: pemeriksa **menolak** hash palsu, alamat kontrak palsu, kode berbeda, dan topik/issuer event yang salah, sehingga tulisan `sama: true` bukan sekadar cetakan tetap.
 - 12 tes demonstrasi di Hardhat lokal: 8 transaksi dengan hitungan benar; gas eksekusi sama dengan fase 3 dan 7 (48.776 dan 34.476); epoch akhir 3 dan 1; kredensial sah diterima dan dua jalur sama; ijazah dicabut tidak dapat dibuktikan; jendela W = 2; ledger tanpa C/h/s/ctx/bukti; pengirim hanya deployer dan issuer; keluaran tanpa s, h, kunci privat, ikon, atau rujukan dokumen; berkas hasil tanpa rahasia dan tanpa alamat RPC lengkap.
 
-Seluruh rangkaian: **188 tes** (169 lama + 19 baru).
+Seluruh rangkaian: **190 tes** (169 lama + 21 baru).
 
 ### Gambaran dari Hardhat lokal (bukan data Bab IV)
 `updateRoot` gas eksekusi 48.776 / 48.776 / 34.476 / 14.576, `check()` `estimateGas` 235.967. Di Sepolia angkanya dapat sedikit berbeda (hardfork dan aturan biaya calldata berbeda dari Hardhat lokal). Itu bukan kesalahan; catat selisihnya di Bab IV.
@@ -147,6 +164,27 @@ Seluruh rangkaian: **188 tes** (169 lama + 19 baru).
 `jaringan`, `rpcHost` (host saja), `commit`, `alamat` (deployer, issuer, Registry, Verifier, registri DID), `transaksi` (8 buah: label, hash, blok, pengirim, gas, gas eksekusi, harga gas, biaya), `verifikasi` (tiap pemeriksaan: diterima/ditolak, langkah yang menolak, alasan), `ledger`, `gasCheck`, `ringkasanIssuer`, `tautan` (penjelajah blok). **Tidak ada** kunci privat, s, h, atau alamat RPC lengkap.
 
 ---
+
+### Bukti tiap langkah: dari mana nilai berasal
+
+Peragaan tidak hanya mencetak `DITERIMA` atau `true`. Setiap klaim diikuti **data mentah** dan **hitung ulang independen** di komputer Anda. Baris yang menjorok adalah bukti.
+
+| Klaim | Data mentah yang ditampilkan | Hitung ulang / pembanding |
+|---|---|---|
+| Transaksi benar-benar ada | hash, nonce, tujuan, nilai wei, data masukan, nomor dan hash blok, status | hash = `keccak256` isi bertanda tangan; pengirim dipulihkan dari tanda tangan ECDSA; hash blok dibaca ulang |
+| Rantai blok utuh | `parentHash` blok terbaru | sama dengan hash blok sebelumnya |
+| Alamat kontrak | alamat di receipt | `keccak256(rlp[pengirim, nonce])` |
+| Kontrak yang berjalan = hasil kompilasi | `eth_getCode` | hash kode vs hash `deployedBytecode` hasil kompilasi; `alpha_x` dari `verification_key.json` ada di dalam kode Verifier |
+| `updateRoot` benar | data masukan 36 byte, log, tiga slot storage | selector = `keccak256("updateRoot(uint256)")`; argumen = root issuer; topik event dihitung ulang; isi storage = root |
+| Root genesis | root di storage | dihitung ulang dari pohon kosong baru |
+| VC asli | header, SHA-256 yang ditandatangani, r dan s | tanda tangan diperiksa ulang dengan `node:crypto` memakai kunci dari resolusi DID; C dihitung ulang dari atribut |
+| Lintasan non-inklusi | sibling, nilai ujung, tingkat | root dihitung ulang naik dari ujung = root di storage Registry |
+| Verifikasi `eth_call` | selector, ukuran data, C/root/ctx tampak di data, jawaban 32 byte | tanda tangan permintaan verifier dipulihkan; ctx = Poseidon(nonce, verifierId) dihitung ulang; dua jalur (on-chain dan off-chain) sama |
+| Mengapa bukti lama ditolak | root bukti, `root` dan `prevRoot` di storage | perbandingan langsung; buktinya sendiri sah off-chain, hanya rootnya yang kedaluwarsa |
+| Ijazah dicabut | jawaban HTTP mentah issuer, galat asli pohon | C ada di pohon |
+| Tidak ada rahasia di blockchain | calldata penuh, nilai C dan ctx (64 heksa) yang dicari | jumlah kemunculan per kelompok = 0 (nilai h dan s tidak ditampilkan) |
+
+Ringkasan menutup dengan jumlah perbandingan yang lolos. Bila ada yang gagal, namanya dicetak dan `Semua sesuai harapan` menjadi `TIDAK`.
 
 ## 6. Catatan desain dan keterbatasan
 
@@ -193,7 +231,7 @@ Pastikan fase 8 sudah ada:
 ```bash
 npm run test:fase8
 ```
-Hasil yang benar: `19 passing`.
+Hasil yang benar: `21 passing`.
 
 ### Langkah B — Berlatih dulu di jaringan lokal (tanpa wallet, tanpa ETH)
 ```bash

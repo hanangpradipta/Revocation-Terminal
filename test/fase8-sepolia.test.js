@@ -203,6 +203,52 @@ describe("FASE 8 — Demonstrasi jaringan uji", function () { // kelompok tes fa
       expect(aksiDipanggil.length).to.be.greaterThan(12); // setiap pertukaran data diawali aksi
     });
 
+    it("bukti asal-usul: setiap transaksi dan kontrak diperiksa dengan hitung ulang independen, tanpa satu pun perbandingan gagal", function () { // inti perbaikan peragaan
+      expect(hasil.cekAsalUsul.gagal, "perbandingan yang gagal").to.deep.equal([]); // tidak ada yang gagal
+      expect(hasil.cekAsalUsul.jumlah).to.be.greaterThan(80); // banyak perbandingan nyata, bukan segelintir kalimat
+      for (const t of hasil.transaksi) { // tiap transaksi: hash di keluaran harus muncul bersama hitung ulangnya
+        expect(keluaran, `hash ${t.label}`).to.include(t.hash); // hash tercetak
+        const i = keluaran.indexOf(t.hash); // posisi pertama
+        expect(keluaran.slice(i, i + 400), `hitung ulang ${t.label}`).to.include("hash dihitung ulang dari isi bertanda tangan"); // dengan hitung ulang
+      }
+      expect(keluaran).to.include("pengirim dipulihkan dari tanda tangan"); // pemulihan pengirim
+      expect(keluaran).to.include("alamat dihitung dari keccak256(rlp[pengirim, nonce])"); // alamat kontrak dihitung
+      expect(keluaran).to.include("kode Verifier: hash di jaringan / hasil kompilasi"); // kode dibandingkan
+      expect(keluaran).to.include("alpha_x dari verification_key.json"); // kunci trusted setup tertanam
+      expect(keluaran).to.include("storage slot root[issuer]"); // storage mentah
+      expect(keluaran).to.include("tanda tangan diperiksa ulang (node:crypto)"); // VC diperiksa independen
+      expect(keluaran).to.include("C dihitung ulang (credId, issuerId, schemaId, h)"); // C dihitung ulang
+      expect(keluaran).to.include("naik ke akar: jumlah tingkat / root dihitung ulang"); // root dihitung ulang dari lintasan
+      expect(keluaran).to.include("jawaban mentah eth_call"); // jawaban 32 byte
+      const root3 = hasil.transaksi.find((t) => t.label.includes("epoch 3")); // transaksi epoch 3
+      expect(root3.selector).to.equal("0xbcfd3d47"); // selector updateRoot(uint256)
+    });
+
+    it("bukti.js: pemeriksa benar-benar menolak data yang dipalsukan (bukan hanya mencetak true)", async function () { // uji negatif
+      const { periksaTransaksi, alamatDeployHitung, bandingkanKode, dekodeRootUpdated } = require("../src/chain/bukti"); // pemeriksa
+      const asli = hasil.transaksi[4].hash; // satu transaksi updateRoot
+      const tx = await provider.getTransaction(asli); // transaksi asli dari node
+      const palsu = { ...tx, hash: "0x" + "11".repeat(32), from: tx.from }; // node mengklaim hash lain
+      const fakeProvider = { getTransaction: async () => ({ ...tx, hash: palsu.hash, signature: tx.signature, type: tx.type, to: tx.to, nonce: tx.nonce, data: tx.data, value: tx.value, gasLimit: tx.gasLimit, chainId: tx.chainId, maxFeePerGas: tx.maxFeePerGas, maxPriorityFeePerGas: tx.maxPriorityFeePerGas, gasPrice: tx.gasPrice, accessList: tx.accessList, from: tx.from }), getBlock: (x) => provider.getBlock(x) }; // provider bohongan
+      const ambil = async (_p, h) => (await provider.getTransactionReceipt(asli)); // receipt asli
+      const r = await periksaTransaksi(fakeProvider, asli, ambil); // pemeriksaan
+      expect(r.cocok, "hash palsu harus terdeteksi").to.equal(false); // terdeteksi
+      const benar = await periksaTransaksi(provider, asli, async (p, h) => p.getTransactionReceipt(h)); // pemeriksaan data jujur
+      expect(benar.cocok).to.equal(true); // data jujur lolos
+      expect(benar.hashHitung).to.equal(asli); // hash dihitung sendiri sama dengan hash asli
+      const a = alamatDeployHitung(benar.pengirim, benar.nonce, "0x" + "22".repeat(20)); // alamat kontrak diklaim lain
+      expect(a.cocok).to.equal(false); // terdeteksi
+      const k = bandingkanKode("0x6080", "0x6081", { x: "ff" }); // kode berbeda
+      expect(k.samaPersis).to.equal(false); // terdeteksi
+      expect(k.memuat.x).to.equal(false); // nilai tidak tertanam
+      const log = { alamat: "0x" + "00".repeat(20), topik: ["0x" + "33".repeat(32), "0x" + "00".repeat(12) + "44".repeat(20)], data: "0x" + "00".repeat(31) + "01" + "00".repeat(31) + "02" }; // log dengan topik salah
+      const ev = dekodeRootUpdated(log, "0x" + "55".repeat(20)); // dekode
+      expect(ev.topik0Cocok).to.equal(false); // topik salah terdeteksi
+      expect(ev.issuerCocok).to.equal(false); // issuer salah terdeteksi
+      expect(ev.epoch).to.equal(1n); // dekode epoch benar
+      expect(ev.root).to.equal(2n); // dekode root benar
+    });
+
     it("simpanHasil: berkas hasil hanya berisi data publik (tanpa s, h, kunci privat, alamat RPC lengkap)", function () { // berkas yang di-commit
       const folder = path.join(tmp, "hasil"); // folder uji
       const rpc = "https://eth-sepolia.g.alchemy.com/v2/KUNCI-API-RAHASIA"; // RPC dengan kunci API
