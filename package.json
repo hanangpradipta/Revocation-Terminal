@@ -31,7 +31,12 @@
     "fase6": "hardhat run scripts/fase6-peragaan.js",
     "test:fase7": "hardhat test test/fase7-stats.test.js test/fase7-lingkungan.test.js test/fase7-pembuktian.test.js test/fase7-pohon.test.js test/fase7-gas.test.js",
     "bench": "hardhat run scripts/07-benchmark.js",
-    "fase7": "hardhat run scripts/fase7-peragaan.js"
+    "fase7": "hardhat run scripts/fase7-peragaan.js",
+    "sepolia:wallet": "node scripts/08-siapkan-wallet.js",
+    "sepolia:cek": "node scripts/08-cek-sepolia.js",
+    "fase8": "hardhat run scripts/fase8-sepolia.js",
+    "test:fase8": "hardhat test test/fase8-sepolia.test.js",
+    "fase8:lokal": "hardhat run scripts/fase8-lokal.js"
   },
   "dependencies": {
     "circomlib": "2.0.5",

@@ -137,7 +137,7 @@ class Issuer {
     }
     const tx = await this.registry.updateRoot(this.tree.root); // langkah 4: TRANSAKSI updateRoot(root baru)
     const receipt = await tx.wait(); // tunggu sampai transaksi masuk blok
-    const epoch = Number(await this.registry.epoch(this.address)); // langkah 5: baca epoch baru dari kontrak
+    const epoch = Number(await this.registry.epoch(this.address, { blockTag: receipt.blockNumber })); // langkah 5: baca epoch baru dari kontrak PADA blok transaksi ini (node publik bisa tertinggal; hasil di jaringan lokal sama)
     const entry = {
       epoch, // nomor hari
       root: this.tree.root.toString(), // root yang dipublikasikan

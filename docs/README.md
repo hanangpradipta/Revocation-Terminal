@@ -21,6 +21,7 @@ Setiap dokumen berstruktur sama:
 | 4 | [fase-4-aplikasi.md](fase-4-aplikasi.md) | ✔ |
 | 5 | [fase-5-alur.md](fase-5-alur.md) | ✔ |
 | 6 | [fase-6-uji.md](fase-6-uji.md) | ✔ |
-| 7 | [fase-7-benchmark.md](fase-7-benchmark.md) | ✔ (alat) |
+| 7 | [fase-7-benchmark.md](fase-7-benchmark.md) | ✔ (alat; angka resmi tercatat) |
+| 8 | [fase-8-sepolia.md](fase-8-sepolia.md) | ✔ (kode dan tes lokal; menunggu dijalankan di Sepolia) |
 
 Dokumen fase berikutnya ditambahkan satu per satu setelah fase sebelumnya Anda pahami.

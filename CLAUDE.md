@@ -70,6 +70,17 @@ Keputusan fase 7 yang **disetujui peneliti** (dapat dihapus tanpa memengaruhi de
 
 Catatan fase 7: **ambang H1 diputuskan** (sesudah peneliti menyerahkan draf Bab I–III 26-11-2026): Tabel 3.10 = median waktu **bukti** d=32 ≤ 1 detik dan Δ constraint konstan; Excel A1 (median total witness+bukti ≤ 1,0 s) mengalah dan hanya dilaporkan sebagai informasi tambahan. `results/fase7/h1.json` memuat keduanya. Aturan H3 = F1–F9 dan Skor P = jumlah P lolos juga **sudah cocok** dengan Tabel 3.10 dan Persamaan 3.7. Angka resmi hanya dari laptop peneliti (isi `BENCH_DAYA/MODE/APLIKASI/SUHU_AWAL/FREKUENSI_AWAL`); hasil cloud tidak di-commit; tes menulis ke memori. Seri pembuktian lewat proses anak (`scripts/lib/bench-worker.js`) agar RAM puncak bersih. Banding gas pada gas eksekusi. Gas deterministik: `updateRoot` eksekusi 48.776 / 34.476 / 17.376 (pertama / root berubah / tunak), `check()` estimateGas 235.979, verifyProof 226.142.
 
+Keputusan fase 8 yang **MENUNGGU persetujuan peneliti** (dapat dihapus tanpa memengaruhi desain inti):
+
+| No | Penambahan di luar Bab III | Status |
+|---|---|---|
+| 8a | Pembagian akun: tiga akun baru dibuat lokal (`npm run sepolia:wallet` → `.env`); hanya deployer diisi dari faucet, deployer mendanai issuer 0,01 ETH; verifier memakai kunci acak tanpa saldo | Menunggu |
+| 8b | **Empat** `updateRoot` (3 issuer 1: genesis, pencabutan, hari tanpa pencabutan + 1 genesis issuer 2), bukan "tiga kali" di 3.6.3; tiga saja tidak dapat memperlihatkan root kedaluwarsa dan dua issuer sekaligus | Menunggu (atau peneliti menulis di Bab IV) |
+| 8c | Pemeriksaan isi transaksi demonstrasi (tanpa C/h/s/ctx/bukti), `estimateGas` `check()` di Sepolia, gas eksekusi dibandingkan lokal; bukan metrik resmi | Menunggu |
+| 8d | Penjaga `chainId` 11155111, latihan lokal `fase8:lokal`, dan `Issuer.publishRoot` membaca epoch pada blok transaksinya (`blockTag`); perilaku lokal tidak berubah | Menunggu |
+
+Catatan fase 8: kode demonstrasi satu untuk dua jaringan: `runSepolia({provider, dompet, alamatRegistriDid, danaIssuerWei, aksi, cetak, tautanTx})` di `src/app/demo-sepolia.js` (dipakai `scripts/fase8-sepolia.js` untuk Sepolia, `scripts/fase8-lokal.js` dan `test/fase8-sepolia.test.js` untuk Hardhat). **Sesi cloud tidak dapat menjangkau Sepolia** (proxy menolak host RPC), jadi Sepolia nyata BELUM pernah dijalankan; hanya Hardhat lokal (19 tes). Hasil resmi nanti di `results/fase8/sepolia.json` (alamat, hash, gas; tanpa kunci, s, h, alamat RPC lengkap); `hasil.rahasia` hanya untuk tes. Kunci privat hanya di `.env` lokal peneliti (izin 0600, diabaikan git); jangan pernah diminta atau diterima di chat. RPC bawaan `ethereum-sepolia-rpc.publicnode.com`; alamat RPC lengkap tidak boleh dicetak/dicatat (bisa memuat kunci API), hanya host. Registri did:ethr resmi Sepolia `0x03d5003bf0e79C5F5223588F347ebA39AfbC3818` (bawaan ethr-did-resolver; `sepolia:cek` memeriksa kodenya). Regex tes "tanpa rujukan dokumen" harus tahan potongan alamat acak seperti `...Bab`.
+
 ## Temuan yang harus dicatat (belum dimasukkan ke dokumen)
 
 **Kebocoran terbatas ke holder lewat lintasan non-inklusi.** Bila jalur C berakhir di daun lain (`isOld0 = 0`), lintasan memuat `oldKey`/`oldValue` daun itu: daun genesis (publik, tidak sensitif) **atau commitment C milik kredensial yang sudah dicabut**. Yang bocor hanya nilai C (tanpa atribut/identitas), hanya ke holder yang memiliki h, dan tidak ke verifier (input privat sirkuit). Holder yang meminta berulang dapat mengumpulkan beberapa C yang dicabut dan memperkirakan jumlah pencabutan; bila ia mengenal C milik orang lain, ia dapat memastikan orang itu dicabut. **Belum diperiksa** apakah Bab III sudah membahasnya. Uji P3 hanya memeriksa blockchain dan pihak tanpa autentikasi, jadi tidak mencakup ini. **Sudah diukur di fase 6 (keputusan 6a):** holder dengan 30 kredensial melihat 18–22 dari 100 nilai C dicabut.
@@ -95,14 +106,14 @@ Catatan trusted setup (fase 2): satu kontributor + beacon dari teks tetap (`revo
 | 5 | Alur end-to-end di terminal (`scripts/fase5-alur.js`, `runAlur`) | ✔ (menunggu peneliti) |
 | 6 | Data sintetis, uji F1–F10 dan P1–P5 (`src/scenarios/`, `data/synthetic/`) | ✔ (menunggu peneliti) |
 | 7 | Benchmark (H1, RQ3): alat di `src/bench/`, `scripts/07-*.js` | ✔ alat (menunggu peneliti menjalankan di laptop uji) |
-| 8 | Demonstrasi Sepolia (butuh wallet peneliti + `.env`) | belum |
+| 8 | Demonstrasi Sepolia (`src/app/demo-sepolia.js`, `scripts/fase8-*.js`, `src/chain/sepolia.js`) | ✔ kode dan tes lokal; **belum dijalankan di Sepolia** (menunggu peneliti: wallet, faucet, `npm run fase8`) |
 | 9 | Analisis biaya/privasi, laporan | belum |
 
 Repositori lama (referensi, jangan diubah): `hanangpradipta/Revocation-Blockchain.V1`, branch `v1-web-lengkap` (dengan web) dan `terminal`.
 
 ## Perintah
 
-`npm ci` · `npm test` (169 tes) · `npm run fase0` … `fase7` · `npm run test:fase0` … `test:fase7` · `npm run bench` (E0/E4/E6/E8 → `results/fase7/`, di laptop uji) · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
+`npm ci` · `npm test` (188 tes) · `npm run fase0` … `fase7` · `npm run test:fase0` … `test:fase8` · `npm run fase8:lokal` (latihan) · `npm run sepolia:wallet` / `sepolia:cek` / `fase8` (Sepolia, butuh `.env` dan ETH uji) · `npm run bench` (E0/E4/E6/E8 → `results/fase7/`, di laptop uji) · `npm run data:generate` · `npm run circuit:compile` / `circuit:lint` (butuh circom 2.2.2 dan circomspect 0.9.0; hasil kompilasi sudah ada di `build/circuits/`) · `npm run ptau:download` / `setup:groth16` (hanya bila setup diulang; jangan diulang tanpa alasan karena kunci dan kontrak Verifier berubah). Sejak fase 2, `hardhat test` mengompilasi kontrak (compiler Solidity 0.8.28 diunduh otomatis pertama kali).
 
 ## Git
 
