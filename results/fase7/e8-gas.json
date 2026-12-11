@@ -1,0 +1,554 @@
+{
+  "deploy": {
+    "8": {
+      "verifierGas": 390221,
+      "registryGas": 339837,
+      "verifierBytecodeByte": 1560,
+      "registryBytecodeByte": 1320
+    },
+    "16": {
+      "verifierGas": 390461,
+      "registryGas": 339837,
+      "verifierBytecodeByte": 1561,
+      "registryBytecodeByte": 1320
+    },
+    "24": {
+      "verifierGas": 390461,
+      "registryGas": 339837,
+      "verifierBytecodeByte": 1561,
+      "registryBytecodeByte": 1320
+    },
+    "32": {
+      "verifierGas": 390437,
+      "registryGas": 339837,
+      "verifierBytecodeByte": 1561,
+      "registryBytecodeByte": 1320
+    }
+  },
+  "updateRoot": {
+    "issuer1": {
+      "pertama": {
+        "total": 70340,
+        "eksekusi": 48776,
+        "calldataByte": 36
+      },
+      "tunak": [
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        }
+      ],
+      "epoch": [
+        48776,
+        34476,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376
+      ]
+    },
+    "issuer2": {
+      "pertama": {
+        "total": 70340,
+        "eksekusi": 48776,
+        "calldataByte": 36
+      },
+      "tunak": [
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38928,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38928,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38940,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        },
+        {
+          "total": 38952,
+          "eksekusi": 17376,
+          "calldataByte": 36
+        }
+      ],
+      "epoch": [
+        48776,
+        34476,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376,
+        17376
+      ]
+    }
+  },
+  "konstanTerhadapN": {
+    "1": {
+      "total": 38952,
+      "eksekusi": 17376,
+      "calldataByte": 36
+    },
+    "10": {
+      "total": 38952,
+      "eksekusi": 17376,
+      "calldataByte": 36
+    },
+    "50": {
+      "total": 38940,
+      "eksekusi": 17376,
+      "calldataByte": 36
+    },
+    "100": {
+      "total": 38940,
+      "eksekusi": 17376,
+      "calldataByte": 36
+    }
+  },
+  "check": {
+    "8": {
+      "estimateGas": 235991,
+      "identik": true,
+      "panggilan": 30
+    },
+    "16": {
+      "estimateGas": 235979,
+      "identik": true,
+      "panggilan": 30
+    },
+    "24": {
+      "estimateGas": 235943,
+      "identik": true,
+      "panggilan": 30
+    },
+    "32": {
+      "estimateGas": 235979,
+      "identik": true,
+      "panggilan": 30
+    }
+  },
+  "verifyProofTx": {
+    "8": {
+      "gasTotal": 226154,
+      "calldataByte": 356
+    },
+    "16": {
+      "gasTotal": 226142,
+      "calldataByte": 356
+    },
+    "24": {
+      "gasTotal": 226106,
+      "calldataByte": 356
+    },
+    "32": {
+      "gasTotal": 226142,
+      "calldataByte": 356
+    }
+  },
+  "pembanding": {
+    "revokeSatu": {
+      "total": 43650,
+      "eksekusi": 22446,
+      "calldataByte": 36
+    },
+    "isRevokedTx": {
+      "gasTotal": 23667
+    },
+    "perEpoch": {
+      "1": {
+        "total": 44247,
+        "eksekusi": 22751,
+        "calldataByte": 100
+      },
+      "10": {
+        "total": 246549,
+        "eksekusi": 223685,
+        "calldataByte": 388
+      },
+      "50": {
+        "total": 1145657,
+        "eksekusi": 1116725,
+        "calldataByte": 1668
+      },
+      "100": {
+        "total": 2269569,
+        "eksekusi": 2233025,
+        "calldataByte": 3268
+      }
+    }
+  },
+  "analitik": {
+    "komponen": {
+      "pairing": 181000,
+      "perkalian": 18000,
+      "penjumlahan": 450,
+      "total": 199450,
+      "catatan": "hanya precompile; belum termasuk gas EVM lain dan calldata"
+    },
+    "bitstring": [
+      {
+        "n": 1,
+        "panjangBit": 131072,
+        "mentahByte": 16384,
+        "gzipByte": 52,
+        "gas": 65720
+      },
+      {
+        "n": 10,
+        "panjangBit": 131072,
+        "mentahByte": 16384,
+        "gzipByte": 84,
+        "gas": 88440
+      },
+      {
+        "n": 50,
+        "panjangBit": 131072,
+        "mentahByte": 16384,
+        "gzipByte": 144,
+        "gas": 133684
+      },
+      {
+        "n": 100,
+        "panjangBit": 131072,
+        "mentahByte": 16384,
+        "gzipByte": 133,
+        "gas": 133520
+      }
+    ]
+  },
+  "biayaTahunan": {
+    "gasTunakTotalRata": 38949,
+    "gasTunakEksekusiRata": 17376,
+    "setahunTotal": 14216385,
+    "setahunEksekusi": 6342240
+  },
+  "determinisme": {
+    "ulangan": [
+      [
+        69992,
+        55692,
+        38592,
+        35792
+      ],
+      [
+        69992,
+        55692,
+        38592,
+        35792
+      ],
+      [
+        69992,
+        55692,
+        38592,
+        35792
+      ]
+    ],
+    "identik": true
+  }
+}

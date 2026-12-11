@@ -1,0 +1,19 @@
+{
+  "versiBabIII": {
+    "medianBuktiMs": 732.0413359999657,
+    "ambangMs": 1000,
+    "lolos": true,
+    "deltaConstraintPerLevel": [
+      534,
+      534,
+      534
+    ],
+    "deltaKonstan": true
+  },
+  "versiExcelA1": {
+    "medianTotalMs": 813.537965499796,
+    "ambangMs": 1000,
+    "lolos": true
+  },
+  "catatan": "Dua rumusan ambang berbeda; peneliti mencocokkan dengan Tabel 3.10. Ambang tidak dipilih setelah melihat hasil."
+}
