@@ -1,0 +1,263 @@
+{
+  "generatedAt": "2026-12-12T00:16:24.494Z",
+  "jaringan": "Sepolia",
+  "rpcHost": "ethereum-sepolia-rpc.publicnode.com",
+  "commit": "f59dcfc8c4b0649018278e46ff5df5ab9e322066",
+  "verifikasi": [
+    {
+      "nama": "sertifikat, epoch 1",
+      "jalur": "eth_call",
+      "diterima": true,
+      "langkahGagal": null
+    },
+    {
+      "nama": "ijazah A, epoch 1",
+      "jalur": "eth_call",
+      "diterima": true,
+      "langkahGagal": null
+    },
+    {
+      "nama": "ijazah A, bukti dibuat epoch 1, diperiksa epoch 3",
+      "jalur": "eth_call",
+      "diterima": false,
+      "langkahGagal": "bukti non-revocation",
+      "alasan": "Root di luar jendela riwayat (W = 2)"
+    },
+    {
+      "nama": "ijazah B (dicabut), bukti dibuat epoch 1, diperiksa epoch 3",
+      "jalur": "eth_call",
+      "diterima": false,
+      "langkahGagal": "bukti non-revocation",
+      "alasan": "Root di luar jendela riwayat (W = 2)"
+    },
+    {
+      "nama": "ijazah B (dicabut), bukti baru",
+      "jalur": "tidak ada bukti",
+      "diterima": false,
+      "langkahGagal": "pembuatan bukti",
+      "alasan": "Error: Kredensial sudah dicabut: bukti non-revocation tidak dapat dibuat"
+    },
+    {
+      "nama": "ijazah A, bukti baru epoch 3",
+      "jalur": "eth_call",
+      "diterima": true,
+      "langkahGagal": null
+    },
+    {
+      "nama": "sertifikat, bukti baru",
+      "jalur": "eth_call",
+      "diterima": true,
+      "langkahGagal": null
+    }
+  ],
+  "pendanaan": [
+    "0x83be93ce4f7c712825692e1dd163179a3c94cfe9271ff2dd994d83307c8879e9",
+    "0x9db418a91214ad5b2829d433e76b2614b2e55ac9c5f66eec9cdc0fbe0ea683b1"
+  ],
+  "alamat": {
+    "deployer": "0x67dC22108543b7818Af82227B20079074E01871F",
+    "universitas": "0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+    "lpk": "0x299da9D4B748aB281Bec385718B05eB68a81053b",
+    "registry": "0x48f1a1A351F134Fd38EcAB4a27d8A1233E9295F2",
+    "verifier": "0x5c862069Ab3aA79D2948F08ae0D3eAf3B200A306",
+    "registriDid": "0x03d5003bf0e79C5F5223588F347ebA39AfbC3818"
+  },
+  "penerbitanTanpaTransaksi": false,
+  "sertifikatEpoch1": true,
+  "duaJalurSama": true,
+  "gasCheck": 233350,
+  "verifikasiTanpaTransaksi": false,
+  "ijazahEpoch1": true,
+  "toleransiEpoch2": true,
+  "kedaluwarsaEpoch3": true,
+  "rootKedaluwarsaDitolak": true,
+  "dicabutBuktiLamaDitolak": true,
+  "dicabutTakBisaBukti": true,
+  "sahEpoch3": true,
+  "ledger": {
+    "kemunculan": 0,
+    "pengirim": [
+      "0x67dc22108543b7818af82227b20079074e01871f",
+      "0x169fcf11972d46147001172f9559aa7ab825fe67",
+      "0x299da9d4b748ab281bec385718b05eb68a81053b"
+    ],
+    "semuaPengirimSah": true,
+    "verifierMengirim": false,
+    "perJenis": {
+      "transfer ETH": 2,
+      "deploy": 2,
+      "updateRoot": 4
+    }
+  },
+  "cDanCtxTidakDiChain": true,
+  "holderVerifierTanpaTransaksi": true,
+  "cekAsalUsul": {
+    "jumlah": 101,
+    "gagal": []
+  },
+  "semuaSesuai": false,
+  "transaksi": [
+    {
+      "label": "pendanaan issuer 1",
+      "hash": "0x83be93ce4f7c712825692e1dd163179a3c94cfe9271ff2dd994d83307c8879e9",
+      "blok": 12318863,
+      "dari": "0x67dC22108543b7818Af82227B20079074E01871F",
+      "status": 1,
+      "gasUsed": 204600,
+      "gasEksekusi": 183600,
+      "hargaGasWei": "10",
+      "biayaWei": "2046000",
+      "selector": "(kosong)",
+      "panjangData": 0
+    },
+    {
+      "label": "pendanaan issuer 2",
+      "hash": "0x9db418a91214ad5b2829d433e76b2614b2e55ac9c5f66eec9cdc0fbe0ea683b1",
+      "blok": 12318864,
+      "dari": "0x67dC22108543b7818Af82227B20079074E01871F",
+      "status": 1,
+      "gasUsed": 204600,
+      "gasEksekusi": 183600,
+      "hargaGasWei": "10",
+      "biayaWei": "2046000",
+      "selector": "(kosong)",
+      "panjangData": 0
+    },
+    {
+      "label": "deploy Groth16Verifier_d32",
+      "hash": "0x9bd9e74555d0a3346e27822fa5acd558368c966450a12dd2188559918d1562b3",
+      "blok": 12318869,
+      "dari": "0x67dC22108543b7818Af82227B20079074E01871F",
+      "status": 1,
+      "gasUsed": 2621461,
+      "gasEksekusi": 2575673,
+      "hargaGasWei": "12",
+      "biayaWei": "31457532",
+      "selector": "0x60806040",
+      "panjangData": 1592
+    },
+    {
+      "label": "deploy RevocationRegistry",
+      "hash": "0x8136eb9a22be1ecb0e4af6149a5b42f247dc1b7db26d0bde49572253bbb9d537",
+      "blok": 12318870,
+      "dari": "0x67dC22108543b7818Af82227B20079074E01871F",
+      "status": 1,
+      "gasUsed": 2250277,
+      "gasEksekusi": 2207089,
+      "hargaGasWei": "13",
+      "biayaWei": "29253601",
+      "selector": "0x60a06040",
+      "panjangData": 1491
+    },
+    {
+      "label": "updateRoot issuer 1, epoch 1 (genesis)",
+      "hash": "0x72ec53ea7232fffc717fb7b02eb813118251d9a65d45927445d6eac31cfaacda",
+      "blok": 12318877,
+      "dari": "0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+      "status": 1,
+      "gasUsed": 240280,
+      "gasEksekusi": 218716,
+      "hargaGasWei": "21",
+      "biayaWei": "5045880",
+      "selector": "0xbcfd3d47",
+      "panjangData": 36
+    },
+    {
+      "label": "updateRoot issuer 2, epoch 1 (genesis)",
+      "hash": "0xf798bb722122493c4da11905cd4c7afb4a26d2d1d89509590d5bcd8bca02094a",
+      "blok": 12318878,
+      "dari": "0x299da9D4B748aB281Bec385718B05eB68a81053b",
+      "status": 1,
+      "gasUsed": 240280,
+      "gasEksekusi": 218716,
+      "hargaGasWei": "21",
+      "biayaWei": "5045880",
+      "selector": "0xbcfd3d47",
+      "panjangData": 36
+    },
+    {
+      "label": "updateRoot issuer 1, epoch 2 (ijazah B dicabut)",
+      "hash": "0x2443b15ae029c49f3debe8aa981e81a5f7dfdc86e4be122ab624f4e40b5dbb80",
+      "blok": 12318900,
+      "dari": "0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+      "status": 1,
+      "gasUsed": 152360,
+      "gasEksekusi": 130796,
+      "hargaGasWei": "33",
+      "biayaWei": "5027880",
+      "selector": "0xbcfd3d47",
+      "panjangData": 36
+    },
+    {
+      "label": "updateRoot issuer 1, epoch 3 (tanpa pencabutan)",
+      "hash": "0x99503e4b51c5f6b66a36effbaa2aaf82edc98a29645040792f3dbb7c4759db44",
+      "blok": 12318905,
+      "dari": "0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+      "status": 1,
+      "gasUsed": 44440,
+      "gasEksekusi": 22876,
+      "hargaGasWei": "42",
+      "biayaWei": "1866480",
+      "selector": "0xbcfd3d47",
+      "panjangData": 36
+    }
+  ],
+  "chainId": "11155111",
+  "updateRootJumlah": 4,
+  "ringkasanIssuer": [
+    {
+      "nama": "Universitas Nusantara (fiktif)",
+      "alamat": "0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+      "epoch": 3,
+      "riwayat": [
+        {
+          "epoch": 1,
+          "txHash": "0x72ec53ea7232fffc717fb7b02eb813118251d9a65d45927445d6eac31cfaacda",
+          "gasUsed": 240280,
+          "pencabutan": 0
+        },
+        {
+          "epoch": 2,
+          "txHash": "0x2443b15ae029c49f3debe8aa981e81a5f7dfdc86e4be122ab624f4e40b5dbb80",
+          "gasUsed": 152360,
+          "pencabutan": 1
+        },
+        {
+          "epoch": 3,
+          "txHash": "0x99503e4b51c5f6b66a36effbaa2aaf82edc98a29645040792f3dbb7c4759db44",
+          "gasUsed": 44440,
+          "pencabutan": 0
+        }
+      ]
+    },
+    {
+      "nama": "Lembaga Pelatihan Digital (fiktif)",
+      "alamat": "0x299da9D4B748aB281Bec385718B05eB68a81053b",
+      "epoch": 1,
+      "riwayat": [
+        {
+          "epoch": 1,
+          "txHash": "0xf798bb722122493c4da11905cd4c7afb4a26d2d1d89509590d5bcd8bca02094a",
+          "gasUsed": 240280,
+          "pencabutan": 0
+        }
+      ]
+    }
+  ],
+  "tautan": {
+    "deployer": "https://sepolia.etherscan.io/address/0x67dC22108543b7818Af82227B20079074E01871F",
+    "universitas": "https://sepolia.etherscan.io/address/0x169fCf11972D46147001172F9559Aa7Ab825Fe67",
+    "lpk": "https://sepolia.etherscan.io/address/0x299da9D4B748aB281Bec385718B05eB68a81053b",
+    "registry": "https://sepolia.etherscan.io/address/0x48f1a1A351F134Fd38EcAB4a27d8A1233E9295F2",
+    "verifier": "https://sepolia.etherscan.io/address/0x5c862069Ab3aA79D2948F08ae0D3eAf3B200A306",
+    "registriDid": "https://sepolia.etherscan.io/address/0x03d5003bf0e79C5F5223588F347ebA39AfbC3818",
+    "pendanaan issuer 1": "https://sepolia.etherscan.io/tx/0x83be93ce4f7c712825692e1dd163179a3c94cfe9271ff2dd994d83307c8879e9",
+    "pendanaan issuer 2": "https://sepolia.etherscan.io/tx/0x9db418a91214ad5b2829d433e76b2614b2e55ac9c5f66eec9cdc0fbe0ea683b1",
+    "deploy Groth16Verifier_d32": "https://sepolia.etherscan.io/tx/0x9bd9e74555d0a3346e27822fa5acd558368c966450a12dd2188559918d1562b3",
+    "deploy RevocationRegistry": "https://sepolia.etherscan.io/tx/0x8136eb9a22be1ecb0e4af6149a5b42f247dc1b7db26d0bde49572253bbb9d537",
+    "updateRoot issuer 1, epoch 1 (genesis)": "https://sepolia.etherscan.io/tx/0x72ec53ea7232fffc717fb7b02eb813118251d9a65d45927445d6eac31cfaacda",
+    "updateRoot issuer 2, epoch 1 (genesis)": "https://sepolia.etherscan.io/tx/0xf798bb722122493c4da11905cd4c7afb4a26d2d1d89509590d5bcd8bca02094a",
+    "updateRoot issuer 1, epoch 2 (ijazah B dicabut)": "https://sepolia.etherscan.io/tx/0x2443b15ae029c49f3debe8aa981e81a5f7dfdc86e4be122ab624f4e40b5dbb80",
+    "updateRoot issuer 1, epoch 3 (tanpa pencabutan)": "https://sepolia.etherscan.io/tx/0x99503e4b51c5f6b66a36effbaa2aaf82edc98a29645040792f3dbb7c4759db44"
+  }
+}
