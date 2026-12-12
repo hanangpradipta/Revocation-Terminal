@@ -101,6 +101,8 @@ async function runSepolia({ provider, dompet, alamatRegistriDid, danaIssuerWei, 
   };
   const tautan = (rec) => (tautanTx ? `\n${" ".repeat(48)}${tautanTx(rec.hash)}` : ""); // tautan opsional di akhir baris
   const sinkron = () => tungguBlok(provider, blokTerakhir); // pastikan node sudah melaporkan blok terbaru sebelum membaca
+  const nonceAktor = async (verifier) => Promise.all([deployer, w1, w2].map((w) => w.address).concat(verifier.address).map((a) => provider.getTransactionCount(a, "latest"))); // jumlah transaksi terkirim tiap aktor (jaringan publik punya blok dari pihak lain, jadi nomor blok tidak boleh dipakai)
+  const sama = (x, y) => x.length === y.length && x.every((v, i) => v === y[i]); // dua daftar nonce sama?
   const ctxSesi = []; // semua ctx yang dipakai (dicari di blockchain pada langkah 8)
   const buktiSesi = []; // semua bukti yang dibuat (dicari di blockchain pada langkah 8)
   const sesi = async (holder, cred, verifier) => { // satu sesi: verifier minta, holder buat bukti
@@ -231,7 +233,7 @@ async function runSepolia({ provider, dompet, alamatRegistriDid, danaIssuerWei, 
       return cred; // kredensial di wallet holder
     };
     await aksi("Holder → Issuer 1 → Holder", "(di luar blockchain)", "Andi mengirim h; issuer 1 menerbitkan dua ijazah (A dan B) bertanda tangan ES256K; holder memeriksa dan menghitung ulang C"); // jeda
-    const blokSebelum = await provider.getBlockNumber(); // blok sebelum penerbitan
+    const nonceSebelum = await nonceAktor(verifier); // nonce deployer, issuer 1, issuer 2, verifier sebelum penerbitan
     const ijazahA = await issueTo(andi, uni, SAMPLE_SUBJECTS.ijazah(andi.name)); // ijazah A (tetap sah)
     const ijazahB = await issueTo(andi, uni, { ...SAMPLE_SUBJECTS.ijazah(andi.name), programStudi: "Teknik Informatika", gelar: "S.Kom.", nomorIjazah: "FIK/2026/000002" }); // ijazah B (akan dicabut)
     await aksi("Holder → Issuer 2 → Holder", "(di luar blockchain)", "Sari mengirim h; issuer 2 menerbitkan satu sertifikat pelatihan (berlaku s.d. 2027-10-01)"); // jeda
@@ -257,8 +259,9 @@ async function runSepolia({ provider, dompet, alamatRegistriDid, danaIssuerWei, 
     await buktiVC("ijazah A", ijazahA, uni); // bukti VC A
     await buktiVC("ijazah B", ijazahB, uni); // bukti VC B
     await buktiVC("sertifikat", sertifikat, lpk); // bukti VC sertifikat
-    baris("blok sebelum / sesudah penerbitan", `${blokSebelum} / ${await provider.getBlockNumber()}   tidak ada transaksi: ${tf(blokSebelum === (await provider.getBlockNumber()))}`); // penerbitan di luar blockchain
-    hasil.penerbitanTanpaTransaksi = blokSebelum === (await provider.getBlockNumber()); // untuk tes
+    const nonceSesudah = await nonceAktor(verifier); // nonce setelah penerbitan
+    hasil.penerbitanTanpaTransaksi = sama(nonceSebelum, nonceSesudah); // untuk tes
+    baris("nonce [deployer, issuer 1, issuer 2, verifier] sebelum / sesudah penerbitan", `[${nonceSebelum}] / [${nonceSesudah}]   tidak ada transaksi dari aktor: ${tf(hasil.penerbitanTanpaTransaksi)}`); // penerbitan di luar blockchain
     await aksi("Holder", "Issuer 1 dan 2 (HTTP lokal)", "POST /path {C, h} untuk tiap kredensial (lintasan non-inklusi epoch 1)"); // jeda
     await andi.syncPaths(); // lintasan ijazah A dan B
     await sari.syncPaths(); // lintasan sertifikat
@@ -286,7 +289,7 @@ async function runSepolia({ provider, dompet, alamatRegistriDid, danaIssuerWei, 
     baris("root kedua bukti lama", `0x${hex64(buktiALama.presentation.root)}   = root epoch 1 issuer 1: ${tf(BigInt(buktiALama.presentation.root) === rootEpoch1 && BigInt(buktiBLama.presentation.root) === rootEpoch1)}`); // root yang dipakai
     await aksi("Holder (Sari)", "Verifier", "bukti sertifikat dengan root epoch 1 issuer 2; verifier memanggil Registry.check() lewat eth_call"); // jeda
     await sinkron(); // tunggu node menyusul
-    const blokSblV = await provider.getBlockNumber(); // blok sebelum verifikasi
+    const nonceSblV = await nonceAktor(verifier); // nonce semua aktor sebelum verifikasi
     const sS = await sesi(sari, sertifikat, verifier); // sesi sertifikat
 
     /** Bukti satu sesi: tanda tangan permintaan, ctx dihitung ulang, public signal, dan eth_call mentah. */
@@ -319,12 +322,13 @@ async function runSepolia({ provider, dompet, alamatRegistriDid, danaIssuerWei, 
     rinci("estimateGas check()", `${gasCheck}   (Hardhat lokal fase 7: 235979; tidak dibayar)`); // gas verifikasi on-chain
     const nonceVerifier = await provider.getTransactionCount(verifier.address); // jumlah transaksi yang pernah dikirim verifier
     rinci("verifier: nonce / saldo (wei)", `${nonceVerifier} / ${await provider.getBalance(verifier.address)}   (tidak pernah mengirim transaksi: ${tf(bandingkan("verifier tanpa transaksi", nonceVerifier === 0))})`); // bukti verifier tidak punya jejak
-    baris("blok sebelum / sesudah verifikasi", `${blokSblV} / ${await provider.getBlockNumber()}   tidak ada transaksi: ${tf(blokSblV === (await provider.getBlockNumber()))}`); // eth_call tidak membuat transaksi
+    const nonceSslV = await nonceAktor(verifier); // nonce setelah verifikasi
+    hasil.verifikasiTanpaTransaksi = sama(nonceSblV, nonceSslV); // untuk tes
+    baris("nonce [deployer, issuer 1, issuer 2, verifier] sebelum / sesudah verifikasi", `[${nonceSblV}] / [${nonceSslV}]   tidak ada transaksi dari aktor: ${tf(hasil.verifikasiTanpaTransaksi)}`); // eth_call tidak membuat transaksi
     hasil.verifikasi.push({ nama: "sertifikat, epoch 1", jalur: "eth_call", diterima: dS.accepted, langkahGagal: dS.steps.find((s) => !s.ok)?.step ?? null }); // catat
     hasil.sertifikatEpoch1 = dS.accepted; // untuk tes
     hasil.duaJalurSama = offS === dS.accepted && offS === ecS.hasil; // untuk tes
     hasil.gasCheck = gasCheck; // untuk catatan
-    hasil.verifikasiTanpaTransaksi = blokSblV === (await provider.getBlockNumber()); // untuk tes
     const sA = await sesi(andi, ijazahA, verifier); // sesi ijazah A
     const dA = await verifier.verifyPresentation(sA.presentation, { nonce: sA.req.nonce, mode: "eth_call" }); // verifikasi
     langkahV(dA); // catatan langkah
